@@ -27,7 +27,7 @@ interface Analysis {
   mentions: number;
   accuracy: number;
   created_at: string;
-  sources: { model: string; sentiment: string; association: string; confidence: number }[] | null;
+  sources: { model: string; sentiment: string; association: string; score?: number; confidence?: number }[] | null;
   action_plan: { steps?: { title: string; priority?: string }[] } | null;
 }
 
@@ -299,7 +299,7 @@ const HomeHub = () => {
       .reverse();
   }, [analyses, latest]);
 
-  // Plan-unlocked models with no confidence data in the latest scan — either
+  // Plan-unlocked models with no per-model score in the latest scan — either
   // deselected in Settings' model picker, or (for older rows) the scan
   // predates `sources` being persisted at all. Surfaced below so "why does
   // this only show 3 of 6 models" is self-explanatory instead of a silent
@@ -314,7 +314,7 @@ const HomeHub = () => {
    * instead of waiting at the bottom in "Recent reports". Two real sources,
    * checked in order — never a filler alert when nothing is actually wrong:
    *
-   * 1. A real week-over-week confidence drop for one model, on the same
+   * 1. A real week-over-week score drop for one model, on the same
    *    brand (same previousForLatest comparison the score card's delta
    *    already uses) — the most concrete, current signal.
    * 2. Otherwise, the highest-priority step of the most recent scan that
@@ -327,13 +327,16 @@ const HomeHub = () => {
       for (const s of latest.sources) {
         const prevS = previousForLatest.sources.find(p => p.model === s.model);
         if (!prevS) continue;
-        const drop = prevS.confidence - s.confidence;
+        const previousScore = prevS.score ?? prevS.confidence;
+        const latestScore = s.score ?? s.confidence;
+        if (previousScore === undefined || latestScore === undefined) continue;
+        const drop = previousScore - latestScore;
         if (drop > 0 && (!worst || drop > worst.drop)) worst = { model: s.model, drop };
       }
       if (worst && worst.drop >= 10) {
         return {
           id: latest.id,
-          text: `Your visibility on ${worst.model} dropped by ${Math.round(worst.drop)}% this week.`,
+          text: `${worst.model}'s score for your brand dropped by ${Math.round(worst.drop)} points this week.`,
         };
       }
     }
@@ -490,22 +493,25 @@ const HomeHub = () => {
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-4">By AI model</p>
               <div className="space-y-2.5">
                 {visibleModels.map((m) => {
-                  // Real per-model confidence from the scan, when this report has it
+                  // Real per-model score from the scan, when this report has it
                   // (sources wasn't persisted before this was added — older rows are
                   // null). Never fabricate a number for a model that wasn't actually
                   // queried — offer "Enable & rescan" (or "not queried" while
                   // scanning is paused) instead of a misleading fake bar.
                   const source = latest.sources?.find(s => s.model === m.label);
-                  const conf = source ? Math.max(0, Math.min(100, Math.round(source.confidence))) : null;
+                  const rawModelScore = source?.score ?? source?.confidence;
+                  const modelScore = typeof rawModelScore === 'number'
+                    ? Math.max(0, Math.min(100, Math.round(rawModelScore)))
+                    : null;
                   return (
                     <div key={m.id} className="flex items-center gap-3">
-                      <span className={cn('text-sm w-20 shrink-0', conf !== null ? 'text-foreground' : 'text-muted-foreground')}>{m.label}</span>
-                      {conf !== null ? (
+                      <span className={cn('text-sm w-20 shrink-0', modelScore !== null ? 'text-foreground' : 'text-muted-foreground')}>{m.label}</span>
+                      {modelScore !== null ? (
                         <>
                           <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
-                            <div className="h-full rounded-full bg-primary/70" style={{ width: `${conf}%` }} />
+                            <div className="h-full rounded-full bg-primary/70" style={{ width: `${modelScore}%` }} />
                           </div>
-                          <span className="text-xs text-muted-foreground w-7 text-right tabular-nums">{conf}</span>
+                          <span className="text-xs text-muted-foreground w-7 text-right tabular-nums">{modelScore}</span>
                         </>
                       ) : scanningEnabled ? (
                         <button

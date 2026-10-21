@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { GEMINI_MODELS, parseModelJson, summariseFailures } from '../../netlify/functions/_lib/runScan.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GEMINI_MODELS, parseModelJson, runBrandScan, summariseFailures, validateModelResult } from '../../netlify/functions/_lib/runScan.js';
 
 describe('scan provider response parsing', () => {
   const result = {
@@ -25,6 +25,34 @@ describe('scan provider response parsing', () => {
     expect(() => parseModelJson('Analysis unavailable')).toThrow('invalid JSON response');
   });
 
+  it('accepts only complete 0–100 model scores and an association', () => {
+    expect(validateModelResult(result)).toEqual(result);
+    expect(() => validateModelResult({ ...result, authority: 101 }, 'GPT-4o')).toThrow('invalid authority score');
+    expect(() => validateModelResult({ ...result, association: '' }, 'GPT-4o')).toThrow('missing brand association');
+  });
+
+  it('returns the model score while keeping the legacy confidence alias', async () => {
+    vi.stubEnv('OPENROUTER_API_KEY', 'test-provider-key');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: JSON.stringify(result) } }] }),
+    }));
+
+    const scan = await runBrandScan({
+      target: 'Example brand',
+      models: [{ id: 'test/model', label: 'Test model' }],
+      openrouterEnabled: true,
+    });
+
+    expect(scan.sources).toEqual([{
+      model: 'Test model',
+      sentiment: 'Positive',
+      association: 'A useful brand',
+      score: 67,
+      confidence: 67,
+    }]);
+  });
+
   it('keeps the real provider error in diagnostics', () => {
     expect(summariseFailures([
       'Claude Opus: HTTP 401 — invalid x-api-key',
@@ -39,4 +67,9 @@ describe('scan provider response parsing', () => {
     ]);
     expect(GEMINI_MODELS.some(({ id }) => id === 'gemini-3.5-pro')).toBe(false);
   });
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });

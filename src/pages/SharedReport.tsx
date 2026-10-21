@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 interface ReportSource {
   model?: string;
   sentiment?: string;
+  score?: number;
   confidence?: number;
   association?: string;
 }
@@ -194,7 +195,10 @@ const SharedReport = () => {
           <section className="mb-10">
             <h2 className="mb-3 text-xs uppercase tracking-wider text-muted-foreground">What each AI model says</h2>
             <div className="space-y-2">
-              {report.sources.map((source, index) => <div key={`${source.model || 'model'}-${index}`} className="break-inside-avoid rounded-xl border border-border/60 px-4 py-3 print:border-black/10"><div className="flex items-center justify-between gap-3 text-sm"><span className="font-medium text-foreground print:text-black">{source.model || `Model ${index + 1}`}</span><span className="shrink-0 text-muted-foreground"><span className={`font-medium ${sentimentClass(source.sentiment)}`}>{source.sentiment || 'Unknown'}</span>{typeof source.confidence === 'number' ? ` · ${Math.round(source.confidence)}% confidence` : ''}</span></div>{source.association && <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground"><Quote className="mt-0.5 h-3 w-3 shrink-0 print:hidden" /><span>Associates the brand with: <span className="text-foreground/90 print:text-black">{source.association}</span></span></p>}</div>)}
+              {report.sources.map((source, index) => {
+                const modelScore = source.score ?? source.confidence;
+                return <div key={`${source.model || 'model'}-${index}`} className="break-inside-avoid rounded-xl border border-border/60 px-4 py-3 print:border-black/10"><div className="flex items-center justify-between gap-3 text-sm"><span className="font-medium text-foreground print:text-black">{source.model || `Model ${index + 1}`}</span><span className="shrink-0 text-muted-foreground"><span className={`font-medium ${sentimentClass(source.sentiment)}`}>{source.sentiment || 'Unknown'}</span>{typeof modelScore === 'number' ? ` · ${Math.round(modelScore)}% model score` : ''}</span></div>{source.association && <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground"><Quote className="mt-0.5 h-3 w-3 shrink-0 print:hidden" /><span>Associates the brand with: <span className="text-foreground/90 print:text-black">{source.association}</span></span></p>}</div>;
+              })}
             </div>
           </section>
         ) : null}

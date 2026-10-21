@@ -53,7 +53,7 @@ export const SourceTable = ({ sources }: SourceTableProps) => {
                 <span className={`px-2 py-0.5 rounded text-xs ${sentimentClass(row.sentiment)}`}>
                   {t(`sentiment_${String(row.sentiment || '').toLowerCase()}`) || row.sentiment}
                 </span>
-                <span className="text-xs font-data text-muted-foreground">{row.confidence}%</span>
+                <span className="text-xs font-data text-muted-foreground">{row.score}%</span>
               </div>
             </div>
             {row.association && (
@@ -83,7 +83,7 @@ export const SourceTable = ({ sources }: SourceTableProps) => {
                 </span>
               </td>
               <td className="p-4 text-muted-foreground">{row.association}</td>
-              <td className="p-4 text-right font-data">{row.confidence}%</td>
+              <td className="p-4 text-right font-data">{row.score}%</td>
             </tr>
           ))}
         </tbody>

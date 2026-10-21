@@ -20,7 +20,7 @@ export interface SourceResult {
   model: string;
   sentiment: 'Positive' | 'Neutral' | 'Negative';
   association: string;
-  confidence: number;
+  score: number;
 }
 
 export interface PricingTier {

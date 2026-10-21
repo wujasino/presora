@@ -17,6 +17,7 @@ import { verifyApiKey, checkRateLimitAndLog } from './_lib/apiKeyAuth.js';
 import { fireWebhooksForEvent } from './_lib/webhookDelivery.js';
 import { getScanSettings } from './_lib/appSettings.js';
 import { queueAnalysisLifecycle } from './_lib/resendLifecycle.js';
+import { getAnalysisLimit } from './_lib/analysisLimits.js';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -74,7 +75,30 @@ export const handler = async (event) => {
       return { statusCode: 503, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Scanning is temporarily paused. Please try again later.' }) };
     }
 
-    const { data: profile } = await supabaseAdmin.from('profiles').select('plan').eq('id', auth.userId).single();
+    const { data: profile, error: profileError } = await supabaseAdmin
+      .from('profiles')
+      .select('plan, analyses_this_month, analyses_reset_at')
+      .eq('id', auth.userId)
+      .single();
+    if (profileError) {
+      console.error('api-analyze: profile lookup failed:', profileError.message);
+      return { statusCode: 503, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Could not verify your analysis allowance. Please try again.' }) };
+    }
+
+    const allowance = getAnalysisLimit(profile);
+    if (!allowance.allowed) {
+      return {
+        statusCode: 429,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          error: 'Monthly analysis limit reached. Upgrade your plan to continue.',
+          analysisLimitReached: true,
+          limit: allowance.limit,
+          used: allowance.used,
+        }),
+      };
+    }
+
     const planTier = PLAN_TIER[String(profile?.plan || 'free').toLowerCase()] ?? 0;
     const models = OPENROUTER_MODELS.filter((m) => m.tier <= planTier);
 
@@ -111,7 +135,24 @@ export const handler = async (event) => {
       })
       .select('id, created_at')
       .single();
-    if (insertError) console.error('api-analyze: failed to save analysis:', insertError.message);
+    if (insertError) {
+      if (insertError.message.includes('Analysis limit reached')) {
+        return {
+          statusCode: 429,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ error: 'Monthly analysis limit reached. Upgrade your plan to continue.', analysisLimitReached: true }),
+        };
+      }
+      if (insertError.message.includes('Brand limit reached')) {
+        return {
+          statusCode: 409,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ error: 'Tracked brand limit reached for your plan.' }),
+        };
+      }
+      console.error('api-analyze: failed to save analysis:', insertError.message);
+      throw new Error('Analysis completed but could not be saved.');
+    }
 
     const responseBody = { id: saved?.id ?? null, brandName, createdAt: saved?.created_at ?? new Date().toISOString(), ...result };
 

@@ -162,6 +162,24 @@ export function parseModelJson(raw) {
   throw new Error(`invalid JSON response${lastError?.message ? ` — ${lastError.message}` : ''}`);
 }
 
+export function validateModelResult(result, label = 'Model') {
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
+    throw new Error(`${label}: invalid analysis object`);
+  }
+
+  for (const field of ['authority', 'sentiment', 'recency', 'mentions', 'accuracy', 'trustScore']) {
+    const value = result[field];
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100) {
+      throw new Error(`${label}: invalid ${field} score`);
+    }
+  }
+  if (typeof result.association !== 'string' || !result.association.trim()) {
+    throw new Error(`${label}: missing brand association`);
+  }
+
+  return result;
+}
+
 export async function runBrandScan({ supabaseAdmin, target, models, userId, openrouterEnabled = true }) {
   let parsed = null;
   /** Per-model rejection messages, surfaced to the caller for diagnosis. */
@@ -228,7 +246,7 @@ ${brandContext || '(no stored knowledge for this brand)'}
         `block types: ${blocks.map((b) => b?.type).join(', ') || 'none'})`
       );
     }
-    return { label, result: parseModelJson(text) };
+    return { label, result: validateModelResult(parseModelJson(text), label) };
   };
 
   /**
@@ -267,7 +285,7 @@ ${brandContext || '(no stored knowledge for this brand)'}
         `${label}: empty response (finish_reason: ${data?.candidates?.[0]?.finishReason ?? 'unknown'})`
       );
     }
-    return { label, result: parseModelJson(text) };
+    return { label, result: validateModelResult(parseModelJson(text), label) };
   };
 
   /** Averages whatever models did answer into a real (non-fallback) result. */
@@ -285,9 +303,10 @@ ${brandContext || '(no stored knowledge for this brand)'}
       trustScore: avg('trustScore'),
       sources: successes.map(({ label, result }) => ({
         model: label,
-        sentiment: sentimentLabel(Number(result.sentiment) || 50),
-        association: String(result.association || `${target} brand`).slice(0, 200),
-        confidence: Math.max(0, Math.min(100, Math.round(Number(result.trustScore) || 50))),
+        sentiment: sentimentLabel(result.sentiment),
+        association: result.association.slice(0, 200),
+        score: Math.round(result.trustScore),
+        confidence: Math.round(result.trustScore),
       })),
       isFallback: false,
     };
@@ -336,7 +355,7 @@ ${brandContext || '(no stored knowledge for this brand)'}
         }
         const text = data?.choices?.[0]?.message?.content;
         if (!text) throw new Error(`${label}: empty response (finish_reason: ${data?.choices?.[0]?.finish_reason ?? 'unknown'})`);
-        const result = parseModelJson(text);
+        const result = validateModelResult(parseModelJson(text), label);
         return { label, result };
       };
 

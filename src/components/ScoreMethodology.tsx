@@ -53,7 +53,7 @@ export const ScoreMethodology = ({ sources }: ScoreMethodologyProps) => {
                 Each row in the table above is one model's own answer, not the average — that's why the sentiment label (Positive / Neutral / Negative) can look inconsistent with the overall score: it's set per model (≥60 Positive, ≤40 Negative, in between Neutral) using that model's own rating, before any averaging happens.
               </p>
               <p>
-                A model that doesn't recognise the brand still answers — usually with a low confidence and a cautious, low score — and that answer is averaged in like any other. When models disagree a lot, the average confidence banner above says so; treat a low-confidence score as a starting estimate, not a verdict.
+                A model that doesn't recognise the brand still answers — often with a cautious, low score — and that answer is averaged in like any other. The spread indicator above shows when models disagree; treat a widely disputed average as a summary, not a verdict.
               </p>
             </div>
           </motion.div>

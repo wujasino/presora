@@ -595,9 +595,19 @@ export default function Settings() {
         if (error) { setDeleteError('Invalid 2FA code'); setDeleteStatus('idle'); return; }
       }
 
-      await supabase.from('profiles').delete().eq('id', user.id);
-      await supabase.from('analyses').delete().eq('user_id', user.id);
-      await supabase.auth.signOut();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Your session expired. Please sign in again.');
+
+      const response = await fetch('/.netlify/functions/delete-account', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || 'Could not delete your account. Please try again.');
+      }
+
+      await supabase.auth.signOut({ scope: 'local' });
       setDeleteStatus('done');
       setTimeout(() => navigate('/'), 1500);
     } catch (e: unknown) {

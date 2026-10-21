@@ -20,7 +20,7 @@ import { GoogleIcon } from '@/components/ui/google-icon';
 const FEATURES = [
   { icon: Zap,       text: 'Visibility audit in GPT-4, Claude, Gemini' },
   { icon: BarChart3, text: 'Sentiment trend tracking over time'         },
-  { icon: Shield,    text: 'Source credibility with confidence score'   },
+  { icon: Shield,    text: 'Per-model brand scores with source details'  },
 ];
 
 const pwdRules = [

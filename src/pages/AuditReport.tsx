@@ -19,7 +19,7 @@ interface AnalysisRow {
   mentions: number;
   accuracy: number;
   created_at: string;
-  sources: { model: string; sentiment: string; confidence: number; association?: string }[] | null;
+  sources: { model: string; sentiment: string; score?: number; confidence?: number; association?: string }[] | null;
   audit_summary: AuditSummary | null;
 }
 
@@ -465,22 +465,27 @@ const AuditReport = () => {
             <h2 className="text-xs uppercase tracking-wider text-muted-foreground print:text-black/60 mb-3">What each AI model says</h2>
             <div className="space-y-2">
               {analysis.sources.map(s => (
-                <div key={s.model} className={`rounded-xl border border-border/60 print:border-black/10 px-4 py-3 ${NO_SPLIT}`}>
-                  <div className="flex items-center justify-between text-sm gap-3">
-                    <span className="text-foreground print:text-black font-medium">{s.model}</span>
-                    <span className="flex items-center gap-1.5 text-muted-foreground print:text-black/60 shrink-0">
-                      <span className={`w-1.5 h-1.5 rounded-full print:hidden ${sentimentDotClass(s.sentiment)}`} />
-                      <span className={`${sentimentTextClass(s.sentiment)} print:text-black/70 font-medium`}>{s.sentiment}</span>
-                      · {Math.round(s.confidence)}% confidence
-                    </span>
-                  </div>
-                  {s.association && (
-                    <p className="flex items-start gap-1.5 text-xs text-muted-foreground print:text-black/60 mt-2 leading-relaxed">
-                      <Quote className="w-3 h-3 shrink-0 mt-0.5 print:hidden" />
-                      <span>Associates the brand with: <span className="text-foreground/90 print:text-black">{s.association}</span></span>
-                    </p>
-                  )}
-                </div>
+                (() => {
+                  const modelScore = s.score ?? s.confidence;
+                  return (
+                    <div key={s.model} className={`rounded-xl border border-border/60 print:border-black/10 px-4 py-3 ${NO_SPLIT}`}>
+                      <div className="flex items-center justify-between text-sm gap-3">
+                        <span className="text-foreground print:text-black font-medium">{s.model}</span>
+                        <span className="flex items-center gap-1.5 text-muted-foreground print:text-black/60 shrink-0">
+                          <span className={`w-1.5 h-1.5 rounded-full print:hidden ${sentimentDotClass(s.sentiment)}`} />
+                          <span className={`${sentimentTextClass(s.sentiment)} print:text-black/70 font-medium`}>{s.sentiment}</span>
+                          {typeof modelScore === 'number' ? ` · ${Math.round(modelScore)}% model score` : ''}
+                        </span>
+                      </div>
+                      {s.association && (
+                        <p className="flex items-start gap-1.5 text-xs text-muted-foreground print:text-black/60 mt-2 leading-relaxed">
+                          <Quote className="w-3 h-3 shrink-0 mt-0.5 print:hidden" />
+                          <span>Associates the brand with: <span className="text-foreground/90 print:text-black">{s.association}</span></span>
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()
               ))}
             </div>
           </section>

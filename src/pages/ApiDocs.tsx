@@ -196,10 +196,14 @@ const ApiDocs = () => {
       "model": "GPT-4o",
       "sentiment": "Positive",
       "association": "Tesla product",
+      "score": 85,
       "confidence": 85
     }
   ]
 }`}</CodeBlock>
+            <p className="text-xs text-muted-foreground">
+              <code className="font-data">score</code> is the model's own overall brand score. The legacy <code className="font-data">confidence</code> field remains as an alias for existing clients; it is not a confidence estimate.
+            </p>
             <p className="text-sm text-muted-foreground">
               Liczba modeli faktycznie odpytanych (a więc długość <code className="font-data text-foreground bg-muted px-1 rounded">sources</code>) zależy od Twojego planu — tak samo jak przy skanie w aplikacji.
             </p>

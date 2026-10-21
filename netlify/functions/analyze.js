@@ -6,6 +6,7 @@ import { OPENROUTER_MODELS, runBrandScan, summariseFailures } from './_lib/runSc
 import { fireWebhooksForEvent } from './_lib/webhookDelivery.js';
 import { getScanSettings, recordScanOutcome } from './_lib/appSettings.js';
 import { queueAnalysisLifecycle } from './_lib/resendLifecycle.js';
+import { getAnalysisLimit } from './_lib/analysisLimits.js';
 
 // supabase-js reaches for a global WebSocket (realtime) that Node doesn't
 // provide — without this the client construction throws in the Netlify
@@ -372,24 +373,27 @@ export const handler = async (event) => {
     if (authedUser) {
       const { data: profile, error: profileError } = await supabaseAdmin
         .from('profiles')
-        .select('plan')
+        .select('plan, analyses_this_month, analyses_reset_at')
         .eq('id', authedUser.id)
         .single();
 
       if (profileError) {
-        console.error('Profile fetch error:', profileError?.message || profileError);
+        console.error('Profile fetch error:', profileError.message);
+        return jsonResponse(503, { error: 'Could not verify your analysis allowance. Please try again.' });
       }
 
-      const PLAN_TIER = {
-        free: 0,
-        starter: 1,
-        solo: 1,
-        growth: 2,
-        enterprise: 2,
-        agency: 2,
-      };
+      const allowance = getAnalysisLimit(profile);
+      if (!allowance.allowed) {
+        return jsonResponse(429, {
+          error: 'Monthly analysis limit reached. Upgrade your plan to continue.',
+          analysisLimitReached: true,
+          limit: allowance.limit,
+          used: allowance.used,
+        });
+      }
 
-      planTier = PLAN_TIER[String(profile?.plan || 'free').toLowerCase()] ?? 0;
+      const PLAN_TIER = { free: 0, starter: 1, solo: 1, growth: 2, enterprise: 2, agency: 2 };
+      planTier = PLAN_TIER[String(profile.plan || 'free').toLowerCase()] ?? 0;
     }
 
     const allowedModels = OPENROUTER_MODELS.filter((m) => m.tier <= planTier);

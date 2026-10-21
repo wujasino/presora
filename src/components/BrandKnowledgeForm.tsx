@@ -15,7 +15,7 @@ interface Fragment {
 interface BrandKnowledgeFormProps {
   brandName: string;
   /** Bump this to force the form open and scroll it into view — used by the
-   *  low-confidence banner on the results screen, which is the natural
+   *  model-disagreement banner on the results screen, which is the natural
    *  bridge into "add context to improve this". */
   forceExpandSignal?: number;
 }

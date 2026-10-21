@@ -142,23 +142,22 @@ const ScoreHero = ({
   // Top model from sources
   const topModel = useMemo(() => {
     if (!result.sources?.length) return null;
-    return [...result.sources].sort((a, b) => b.confidence - a.confidence)[0];
+    return [...result.sources].sort((a, b) => b.score - a.score)[0];
   }, [result.sources]);
 
-  const avgConfidence = useMemo(() => {
+  const avgModelScore = useMemo(() => {
     if (!result.sources?.length) return 0;
-    return Math.round(result.sources.reduce((acc, s) => acc + s.confidence, 0) / result.sources.length);
+    return Math.round(result.sources.reduce((acc, s) => acc + s.score, 0) / result.sources.length);
   }, [result.sources]);
 
-  // Real spread across models, not a bare average — "62%" alone hides
-  // whether that's every model agreeing at 62, or one model at 90 dragging
-  // three vague ones up from 40. Feeds the confidence banner below.
-  const confidenceRange = useMemo(() => {
-    const values = (result.sources ?? []).map(s => s.confidence);
+  // A model's own score is not a confidence estimate. The range is shown
+  // only as an indication of how much the models disagree with one another.
+  const modelScoreRange = useMemo(() => {
+    const values = (result.sources ?? []).map(s => s.score);
     if (!values.length) return null;
     return { min: Math.min(...values), max: Math.max(...values) };
   }, [result.sources]);
-  const confidenceBand = bandOf(avgConfidence);
+  const modelScoreSpread = modelScoreRange ? modelScoreRange.max - modelScoreRange.min : 0;
 
   // Count, not a bare percentage — "Positive sentiment ratio: 0%" sitting
   // next to "Sentiment: 71%" read as two contradictory measurements of the
@@ -184,7 +183,7 @@ const ScoreHero = ({
       `AI visibility score: ${score} percent.`,
       `Strongest dimension: ${strongest[0]}, ${Math.round(strongest[1])} percent.`,
       `Weakest dimension: ${weakest[0]}, ${Math.round(weakest[1])} percent.`,
-      `Average model confidence: ${avgConfidence} percent.`,
+      `Average model score: ${avgModelScore} percent.`,
       `Positive sentiment: ${positiveRatio} percent.`,
     ];
     if (score < 60) lines.push('Note: AI recommends your competitors instead of you. Your brand is invisible in language model results.');
@@ -310,7 +309,7 @@ const ScoreHero = ({
               {t('dashboard_top_insights')}
             </div>
             <InsightRow label={t('dashboard_insight_1')} value={topModel?.model ?? '—'} />
-            <InsightRow label={t('dashboard_insight_2')} value={`${avgConfidence}%`} />
+            <InsightRow label={t('dashboard_insight_2')} value={`${avgModelScore}%`} />
             <InsightRow
               label={t('dashboard_insight_3')}
               value={totalModels > 0 ? `${posCount}/${totalModels}` : '—'}
@@ -319,12 +318,8 @@ const ScoreHero = ({
           </div>
         </div>
 
-        {/* Confidence banner — "Average confidence 62%" used to just sit in
-            the insights list, ignored, while the headline score rendered at
-            full visual confidence regardless. Low average model confidence
-            now visibly qualifies the score and bridges straight into brand
-            knowledge, the actual lever that raises it. */}
-        {(confidenceBand === 'weak' || confidenceBand === 'critical') && confidenceRange && (
+        {/* A score range describes model disagreement, not confidence. */}
+        {modelScoreSpread >= 25 && modelScoreRange && (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -337,20 +332,20 @@ const ScoreHero = ({
               </div>
               <div>
                 <p className="text-sm font-semibold text-foreground">
-                  Low confidence — {avgConfidence}% average, {confidenceRange.min}–{confidenceRange.max}% across models
+                  Models disagree — scores range from {modelScoreRange.min} to {modelScoreRange.max}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                  Some models returned vague answers about {result.brandName}. Add brand context so future scans have facts to draw from instead of guesses.
+                  Review the individual model answers below; the average is a summary, not a verdict.
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onImproveAccuracy}
-              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-medium hover:bg-amber-500/25 transition-colors"
-            >
-              Add brand context
-            </button>
+              <button
+                type="button"
+                onClick={onImproveAccuracy}
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-medium hover:bg-amber-500/25 transition-colors"
+              >
+                Add brand context
+              </button>
           </motion.div>
         )}
 
@@ -482,7 +477,7 @@ const Dashboard = ({ demoScan = false }: { demoScan?: boolean }) => {
     return () => { active = false; };
   }, [status, result?.brandName, result?.timestamp, isLoggedIn, sessionUser?.id]);
 
-  // Bumped by the low-confidence banner's CTA to force-expand and scroll to
+  // Bumped by the model-disagreement banner's CTA to force-expand and scroll to
   // the (now collapsed-by-default) brand knowledge section below.
   const [kbExpandSignal, setKbExpandSignal] = useState(0);
 

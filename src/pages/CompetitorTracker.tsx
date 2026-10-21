@@ -12,7 +12,7 @@ interface AnalysisRow {
   brand_name: string;
   trust_score: number;
   created_at: string;
-  sources: { model: string; sentiment: string; association: string; confidence: number }[] | null;
+  sources: { model: string; sentiment: string; association: string; score?: number; confidence?: number }[] | null;
 }
 
 interface TrackedCompetitor {

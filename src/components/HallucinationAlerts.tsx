@@ -19,9 +19,9 @@ import { cn } from '@/lib/utils';
  *     of", "as of my knowledge cutoff", etc.). That's a real signal read
  *     off the model's own words, not an invented confidence score.
  *
- * Low confidence alone is NOT treated as a hallucination signal here — a
- * model can be confidently wrong or hesitantly right. Only the accuracy
- * band and literal hedging phrases are used.
+ * A low overall model score alone is NOT treated as a hallucination signal
+ * here — a model can be wrong at any score. Only the accuracy band and
+ * literal hedging phrases are used.
  */
 
 const HEDGE_PATTERNS = [
