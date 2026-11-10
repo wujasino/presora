@@ -11,13 +11,10 @@ test.describe('Public pages', () => {
     // check for the wordmark instead — present in both layouts.
     await expect(page.getByRole('link', { name: 'Presora — AI brand visibility' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Outshine your competition in AI visibility.',
+      'Client GEO. Insights your team can act on.',
     );
-    await expect(page.getByText(
-      'We help make sure your business is visible in AI answers — now and in the future.',
-      { exact: true },
-    )).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'From score to reason to next move' })).toBeVisible();
+    await expect(page.getByText('The GEO workflow, all in one view')).toBeVisible();
+    await expect(page.getByText('Visibility score across five dimensions')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Your brand data stays yours' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
     if ((page.viewportSize()?.width ?? 0) >= 768) {
