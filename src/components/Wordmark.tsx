@@ -44,19 +44,21 @@ interface WordmarkProps {
   className?: string;
   /** Render only the mark, no "presora" text — used in collapsed nav states. */
   iconOnly?: boolean;
+  /** Render only the wordmark text, without the mark icon (Anthropic-style logotype). */
+  textOnly?: boolean;
 }
 
 /**
  * Brand lockup used across the app in place of a text-only logo.
  * Size/alignment is controlled by the caller via `className`.
  */
-export const Wordmark = ({ className, iconOnly }: WordmarkProps) => {
+export const Wordmark = ({ className, iconOnly, textOnly }: WordmarkProps) => {
   if (iconOnly) {
     return <Mark className={cn('h-6 w-6', className)} />;
   }
   return (
     <span className={cn('inline-flex items-center gap-2 font-wordmark font-semibold tracking-wide text-foreground uppercase text-xl', className)}>
-      <Mark className="h-[2.2em] w-[2.2em]" />
+      {!textOnly && <Mark className="h-[2.2em] w-[2.2em]" />}
       <span className="leading-none">presora</span>
     </span>
   );

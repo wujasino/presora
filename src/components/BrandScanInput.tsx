@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Search, Sparkles, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/lib/locale';
 
 interface BrandScanInputProps {
   onSubmit: (brand: string) => void;
@@ -19,12 +20,13 @@ interface BrandScanInputProps {
  */
 export const BrandScanInput = ({
   onSubmit,
-  placeholder = 'yourbrand.com',
+  placeholder,
   suggestions = [],
   className,
-  submitLabel = 'See my AI score',
+  submitLabel,
 }: BrandScanInputProps) => {
   const [value, setValue] = useState('');
+  const { t } = useTranslation();
 
   const submit = (brand: string) => {
     const v = brand.trim();
@@ -45,8 +47,8 @@ export const BrandScanInput = ({
             type="text"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder={placeholder}
-            aria-label="Brand name to scan"
+            placeholder={placeholder ?? t('brand_scan_placeholder')}
+            aria-label={t('brand_scan_aria')}
             required
             className="w-full bg-transparent text-foreground placeholder:text-muted-foreground text-base rounded-xl py-3 pl-10 pr-2 focus:outline-hidden"
           />
@@ -56,14 +58,14 @@ export const BrandScanInput = ({
           className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-xl text-sm font-semibold shadow-md shadow-primary/30 hover:shadow-lg hover:shadow-primary/40 hover:scale-[1.03] active:scale-[0.98] transition-all whitespace-nowrap"
         >
           <Sparkles className="w-4 h-4" />
-          <span>{submitLabel}</span>
+          <span>{submitLabel ?? t('brand_scan_submit')}</span>
           <ArrowRight className="w-4 h-4 hidden sm:inline" />
         </button>
       </form>
 
       {suggestions.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-          <span className="text-[11px] uppercase tracking-widest text-muted-foreground/60">Try</span>
+          <span className="text-[11px] uppercase tracking-widest text-muted-foreground/60">{t('brand_scan_try')}</span>
           {suggestions.map((s) => (
             <button
               key={s}

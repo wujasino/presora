@@ -8,7 +8,7 @@ import { LocaleProvider, useTranslation } from '@/lib/locale';
 // for keys the active dictionary is missing. Uses react-dom directly so no extra
 // testing-library dependency is required.
 
-let setLocaleRef: (l: 'en' | 'pl' | 'de') => void;
+let setLocaleRef: (l: 'en' | 'pl') => void;
 
 const Probe = () => {
   const { t, setLocale, locale } = useTranslation();
@@ -35,7 +35,7 @@ async function mount() {
   return {
     container,
     text,
-    async setLocale(l: 'en' | 'pl' | 'de') {
+    async setLocale(l: 'en' | 'pl') {
       await act(async () => { setLocaleRef(l); });
     },
     // Poll across microtask/macrotask ticks until the lazily imported dict lands.
@@ -67,14 +67,11 @@ describe('LocaleProvider lazy locale loading', () => {
     app.unmount();
   });
 
-  it('falls back to English for keys missing in a partial locale', async () => {
+  it('falls back to English when a previously supported locale is stored', async () => {
+    localStorage.setItem('bb_locale', 'de');
     const app = await mount();
-    await app.setLocale('de');
-    // Wait for the 'de' chunk so we prove the fallback holds even after it loads.
-    expect(await app.waitForText('home', 'Startseite')).toBe('Startseite');
-    expect(app.text('locale')).toBe('de');
-    // 'de' has no `analyze` key -> English value is used.
-    expect(app.text('analyze')).toBe('Analyze');
+    expect(app.text('locale')).toBe('en');
+    expect(app.text('home')).toBe('Home');
     app.unmount();
   });
 
@@ -82,6 +79,7 @@ describe('LocaleProvider lazy locale loading', () => {
     const app = await mount();
     await app.setLocale('pl');
     expect(localStorage.getItem('bb_locale')).toBe('pl');
+    expect(document.documentElement.lang).toBe('pl');
     app.unmount();
   });
 });

@@ -60,7 +60,17 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
 }) => {
   const { t } = useTranslation();
   const [showComparison, setShowComparison] = React.useState(false);
-  const allFeatures = Array.from(new Set(plans.flatMap(p => p.features.map(f => f.name))));
+  const localizedPlans = plans.map((plan) => ({
+    ...plan,
+    name: t(`pricing_plan_${plan.id}_name`),
+    description: t(`pricing_plan_${plan.id}_description`),
+    buttonLabel: t(`pricing_plan_${plan.id}_button`),
+    features: plan.features.map((feature, index) => ({
+      ...feature,
+      name: t(`pricing_plan_${plan.id}_feature_${index + 1}`),
+    })),
+  }));
+  const allFeatures = Array.from(new Set(localizedPlans.flatMap(p => p.features.map(f => f.name))));
 
   return (
     <div className={cn("w-full", className)} {...props}>
@@ -74,19 +84,19 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
             onValueChange={(value) => {
               if (value === 'monthly' || value === 'yearly') onCycleChange(value);
             }}
-            aria-label="Select billing cycle"
+            aria-label={t('billing_cycle_label')}
             className="border rounded-lg p-1 bg-muted/50"
           >
             <ToggleGroupItem
               value="monthly"
-              aria-label="Monthly billing"
+              aria-label={t('billing_cycle_monthly')}
               className="px-6 py-1.5 text-sm font-medium data-[state=on]:bg-background data-[state=on]:shadow-xs data-[state=on]:border data-[state=on]:ring-1 data-[state=on]:ring-ring/20 rounded-md transition-colors"
             >
               {t('billing_cycle_monthly')}
             </ToggleGroupItem>
             <ToggleGroupItem
               value="yearly"
-              aria-label="Annual billing"
+              aria-label={t('billing_cycle_yearly')}
               className="px-6 py-1.5 text-sm font-medium data-[state=on]:bg-background data-[state=on]:shadow-xs data-[state=on]:border data-[state=on]:ring-1 data-[state=on]:ring-ring/20 rounded-md transition-colors"
             >
               {t('billing_cycle_yearly')}
@@ -111,7 +121,7 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
             ? "sm:grid-cols-2 lg:grid-cols-4"
             : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
       )}>
-        {plans.map((plan, index) => {
+        {localizedPlans.map((plan, index) => {
           const currentPrice = billingCycle === 'monthly' ? plan.priceMonthly : plan.priceYearly;
           const currentPeriod = billingCycle === 'monthly' ? plan.periodMonthly : plan.periodYearly;
           const isLoading = loadingPlan === plan.id;
@@ -122,7 +132,7 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
           // one, repeated the LLM sources and sentiment trend it inherits
           // from Starter.
           const inheritedNames = new Set(
-            plans.slice(0, index).flatMap((p) => p.features.filter((f) => f.isIncluded).map((f) => f.name))
+            localizedPlans.slice(0, index).flatMap((p) => p.features.filter((f) => f.isIncluded).map((f) => f.name))
           );
           // features[0] is, by convention in src/lib/plans.ts, always the
           // plan's real usage quota (analyses/month, or "Unlimited") — shown
@@ -221,13 +231,13 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
                     onClick={() => setShowComparison(true)}
                     className="mt-3 text-sm text-primary hover:underline text-left"
                   >
-                    +{hiddenCount} more
+                    {t('pricing_more_features').replace('{count}', String(hiddenCount))}
                   </button>
                 )}
                 {prevName && (
                   <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
                     <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Everything in {prevName}
+                    {t('pricing_everything_in').replace('{plan}', prevName)}
                   </p>
                 )}
               </div>
@@ -246,7 +256,7 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
               aria-expanded={showComparison}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[hsl(var(--glass-border))] bg-card/60 text-sm font-medium text-foreground hover:bg-accent transition-colors"
             >
-              {showComparison ? 'Hide full comparison' : 'Compare all features'}
+              {showComparison ? t('pricing_hide_comparison') : t('pricing_compare_features')}
               <ChevronDown className={cn("h-4 w-4 transition-transform", showComparison && "rotate-180")} />
             </button>
           </div>
@@ -257,9 +267,9 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
                 <thead>
                   <tr className="pricing-card-muted bg-muted/30">
                     <th scope="col" className="px-5 py-3 text-left text-sm font-semibold text-foreground/80 min-w-[180px]">
-                      Feature
+                      {t('pricing_feature')}
                     </th>
-                    {plans.map((plan) => (
+                    {localizedPlans.map((plan) => (
                       <th
                         key={`th-${plan.id}`}
                         scope="col"
@@ -285,7 +295,7 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
                       <td className="px-5 py-2 text-left text-sm font-medium text-foreground/90">
                         {featureName}
                       </td>
-                      {plans.map((plan) => {
+                      {localizedPlans.map((plan) => {
                         const feature = plan.features.find(f => f.name === featureName);
                         const isIncluded = feature?.isIncluded ?? false;
                         const Icon = isIncluded ? Check : X;

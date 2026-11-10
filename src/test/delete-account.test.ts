@@ -4,6 +4,7 @@ const {
   getUser,
   getProfile,
   deleteUser,
+  signOut,
   listStorage,
   removeStorage,
   retrieveSubscription,
@@ -13,6 +14,7 @@ const {
   getUser: vi.fn(),
   getProfile: vi.fn(),
   deleteUser: vi.fn(),
+  signOut: vi.fn(),
   listStorage: vi.fn(),
   removeStorage: vi.fn(),
   retrieveSubscription: vi.fn(),
@@ -33,7 +35,7 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     auth: {
       getUser,
-      admin: { deleteUser },
+      admin: { deleteUser, signOut },
     },
     from: (table: string) => ({
       select: () => ({
@@ -69,6 +71,7 @@ describe('delete-account', () => {
       error: null,
     });
     deleteUser.mockReset().mockResolvedValue({ error: null });
+    signOut.mockReset().mockResolvedValue({ error: null });
     listStorage.mockReset().mockResolvedValue({
       data: [{ id: 'object-1', name: 'avatar.webp' }],
       error: null,
@@ -100,6 +103,7 @@ describe('delete-account', () => {
     expect(deleteRows).toHaveBeenCalledWith('newsletter_subscribers');
     expect(deleteRows).toHaveBeenCalledWith('password_reset_otps');
     expect(deleteUser).toHaveBeenCalledWith('user-1');
+    expect(signOut).toHaveBeenCalledWith('valid-token', 'global');
   });
 
   it('does not delete account data if storage cleanup fails', async () => {
@@ -113,6 +117,20 @@ describe('delete-account', () => {
 
     expect(response.statusCode).toBe(500);
     expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('removes all storage pages in batches before deleting the account', async () => {
+    listStorage.mockReset()
+      .mockResolvedValueOnce({ data: Array.from({ length: 1000 }, (_, i) => ({ id: `id-${i}`, name: `avatar-${i}` })), error: null })
+      .mockResolvedValueOnce({ data: [{ id: 'last', name: 'last.webp' }], error: null });
+    const { handler } = await import('../../netlify/functions/delete-account.js');
+    const response = await handler({ httpMethod: 'POST', headers: { authorization: 'Bearer valid-token' }, body: '' });
+    expect(response.statusCode).toBe(200);
+    expect(listStorage).toHaveBeenNthCalledWith(2, 'user-1', expect.objectContaining({ offset: 1000 }));
+    expect(removeStorage).toHaveBeenCalledTimes(2);
+    expect(removeStorage.mock.calls[0][0]).toHaveLength(1000);
+    expect(removeStorage.mock.calls[1][0]).toEqual(['user-1/last.webp']);
+    expect(deleteUser).toHaveBeenCalled();
   });
 
   it('does not delete the user if the subscription cannot be canceled', async () => {

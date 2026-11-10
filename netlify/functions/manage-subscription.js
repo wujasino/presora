@@ -22,7 +22,7 @@ export const handler = async (event) => {
     return { statusCode: 500, body: JSON.stringify({ error: 'Server misconfiguration' }) };
   }
 
-  const token = (event.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const token = (event.headers?.authorization || event.headers?.Authorization || '').replace(/^Bearer\s+/i, '').trim();
   if (!token) {
     return { statusCode: 401, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
@@ -40,7 +40,7 @@ export const handler = async (event) => {
 
   let action;
   try {
-    ({ action } = JSON.parse(event.body || '{}'));
+    action = JSON.parse(event.body || '{}')?.action;
   } catch {
     return { statusCode: 400, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
@@ -71,13 +71,19 @@ export const handler = async (event) => {
     }
 
     let updated;
+    const terminal = ['canceled', 'incomplete_expired'].includes(existing.status);
+    if (terminal && action !== 'cancel') {
+      return { statusCode: 409, body: JSON.stringify({ error: 'This subscription has ended. Choose a new plan to subscribe again.' }) };
+    }
     switch (action) {
       case 'cancel':
         // Graceful cancellation: access continues until the current period
         // ends (matches the pricing page FAQ: "cancel anytime, keep access
         // to the end of the billing period"). Never cancel immediately —
         // that would end access the customer already paid for.
-        updated = await stripe.subscriptions.update(subscriptionId, { cancel_at_period_end: true });
+        updated = terminal || existing.cancel_at_period_end
+          ? existing
+          : await stripe.subscriptions.update(subscriptionId, { cancel_at_period_end: true });
         break;
       case 'resume':
         updated = await stripe.subscriptions.update(subscriptionId, {
@@ -98,17 +104,18 @@ export const handler = async (event) => {
     // Best-effort local sync — stripe-webhook.js is the authoritative sync
     // path (customer.subscription.updated fires for this same change), this
     // just avoids a UI flash back to the old state before the webhook lands.
-    await supabase
+    const periodEnd = updated.current_period_end ?? updated.items?.data?.[0]?.current_period_end;
+    const currentPeriodEnd = periodEnd ? new Date(periodEnd * 1000).toISOString() : null;
+    const { error: syncError } = await supabase
       .from('profiles')
       .update({
-        cancel_at_period_end: updated.cancel_at_period_end,
-        subscription_status: updated.pause_collection
-          ? 'paused'
-          : updated.cancel_at_period_end
-            ? 'canceled'
-            : updated.status,
+        cancel_at_period_end: Boolean(updated.cancel_at_period_end),
+        subscription_status: terminal ? 'inactive' : updated.cancel_at_period_end
+          ? 'canceled' : updated.pause_collection ? 'paused' : updated.status,
+        current_period_end: currentPeriodEnd,
       })
       .eq('id', user.id);
+    if (syncError) console.error('Subscription changed in Stripe; profile sync pending:', syncError.message);
 
     return {
       statusCode: 200,
@@ -118,9 +125,7 @@ export const handler = async (event) => {
         status: updated.status,
         cancel_at_period_end: updated.cancel_at_period_end,
         paused: Boolean(updated.pause_collection),
-        current_period_end: updated.current_period_end
-          ? new Date(updated.current_period_end * 1000).toISOString()
-          : null,
+        current_period_end: currentPeriodEnd,
       }),
     };
   } catch (error) {

@@ -26,11 +26,11 @@ const CodeBlock = ({ children, lang = 'bash' }: { children: string; lang?: strin
     setTimeout(() => setCopied(false), 1800);
   };
   return (
-    <div className="relative rounded-xl border border-[hsl(var(--glass-border))] bg-slate-950/60 overflow-hidden my-3">
-      <div className="flex items-center justify-between px-3 py-1.5 border-b border-[hsl(var(--glass-border))] bg-black/30">
+    <div className="relative rounded-xl border border-border bg-card/60 overflow-hidden my-3">
+      <div className="flex items-center justify-between px-3 py-1.5 border-b border-border bg-muted/60">
         <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-data">{lang}</span>
         <button onClick={copy} className="text-muted-foreground hover:text-foreground transition-colors">
-          {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+          {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
         </button>
       </div>
       <pre className="px-4 py-3 overflow-x-auto text-xs font-data text-foreground/90 leading-relaxed">
@@ -48,9 +48,9 @@ const H = ({ id, children }: { id: string; children: React.ReactNode }) => (
 
 const Endpoint = ({ method, path }: { method: 'GET' | 'POST' | 'DELETE'; path: string }) => {
   const color =
-    method === 'GET' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
+    method === 'GET' ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' :
     method === 'POST' ? 'bg-primary/10 text-primary border-primary/30' :
-    'bg-red-500/10 text-red-400 border-red-500/30';
+    'bg-red-500/10 text-red-700 border-red-500/30';
   return (
     <div className="inline-flex items-center gap-2 my-2">
       <span className={cn('px-2 py-0.5 rounded text-[10px] font-data font-bold border', color)}>{method}</span>

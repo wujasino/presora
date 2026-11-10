@@ -7,6 +7,7 @@ import { fireWebhooksForEvent } from './_lib/webhookDelivery.js';
 import { getScanSettings, recordScanOutcome } from './_lib/appSettings.js';
 import { queueAnalysisLifecycle } from './_lib/resendLifecycle.js';
 import { getAnalysisLimit } from './_lib/analysisLimits.js';
+import { reserveScan, releaseScan } from './_lib/scanGuard.js';
 
 // supabase-js reaches for a global WebSocket (realtime) that Node doesn't
 // provide — without this the client construction throws in the Netlify
@@ -335,6 +336,7 @@ export const handler = async (event) => {
   }
 
   let target = 'unknown brand';
+  let scanToken;
 
   try {
     let payload = {};
@@ -405,6 +407,11 @@ export const handler = async (event) => {
       : allowedModels;
     const modelsToQuery = selectedModels.length > 0 ? selectedModels : allowedModels;
 
+    if (authedUser) {
+      const reservation = await reserveScan(supabaseAdmin, authedUser.id, target);
+      if (!reservation.token) return jsonResponse(reservation.statusCode, reservation.body);
+      scanToken = reservation.token;
+    }
     const result = await runBrandScan({
       supabaseAdmin,
       target,
@@ -462,6 +469,33 @@ export const handler = async (event) => {
     await recordScanOutcome(supabaseAdmin, { ok: true, knownFailureCount: scanSettings.failureCount });
 
     if (authedUser) {
+      const { data: saved, error: saveError } = await supabaseAdmin
+        .from('analyses')
+        .insert({
+          user_id: authedUser.id,
+          brand_name: target,
+          trust_score: result.trustScore,
+          authority: result.authority,
+          sentiment: result.sentiment,
+          recency: result.recency,
+          mentions: result.mentions,
+          accuracy: result.accuracy,
+          sources: result.sources,
+        })
+        .select('id, created_at')
+        .single();
+      if (saveError) {
+        if (saveError.message.includes('Analysis limit reached')) {
+          return jsonResponse(429, { error: 'Monthly analysis limit reached. Upgrade your plan to continue.', analysisLimitReached: true });
+        }
+        if (saveError.message.includes('Brand limit reached')) {
+          return jsonResponse(409, { error: 'Tracked brand limit reached for your plan.' });
+        }
+        throw saveError;
+      }
+      if (!saved?.id) throw new Error('Analysis save returned no id');
+      result.id = saved.id;
+      result.createdAt = saved.created_at;
       safeFireWebhook(supabaseAdmin, authedUser.id, 'analysis.completed', {
         brandName: target,
         ...result,
@@ -489,5 +523,7 @@ export const handler = async (event) => {
     return jsonResponse(500, {
       error: 'Analysis failed. Please try again.',
     });
+  } finally {
+    if (scanToken) await releaseScan(supabaseAdmin, authedUser.id, scanToken);
   }
 };

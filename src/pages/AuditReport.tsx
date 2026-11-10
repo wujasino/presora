@@ -44,8 +44,8 @@ interface ReportCompetitor {
 const DIMENSIONS: { key: keyof AnalysisRow; Icon: typeof ShieldCheck; name: string; what: string }[] = [
   { key: 'authority', Icon: ShieldCheck, name: 'Authority', what: 'How confidently the models treat the brand as a credible, established name in its category.' },
   { key: 'sentiment', Icon: Smile, name: 'Sentiment', what: 'Whether the language the models use about the brand is positive, neutral or negative.' },
-  { key: 'accuracy', Icon: Target, name: 'Accuracy', what: 'How factually correct the models are about what the brand actually does and sells.' },
-  { key: 'mentions', Icon: AtSign, name: 'Mentions', what: 'How readily the brand comes up at all when the models are asked about this category.' },
+  { key: 'accuracy', Icon: Target, name: 'Accuracy', what: 'How accurate the models judge their brand knowledge to be; not an independent fact check.' },
+  { key: 'mentions', Icon: AtSign, name: 'Mentions', what: 'How prominent the models judge the explicitly named brand to be; not an unprompted mention rate.' },
   { key: 'recency', Icon: Clock, name: 'Recency', what: 'How current the models’ knowledge is — whether they know the brand as it is today.' },
 ];
 
@@ -528,9 +528,10 @@ const AuditReport = () => {
                       {scannedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'long', year: 'numeric' })}.</>
                   : <>A panel of AI assistants was asked the same set of questions about {analysis.brand_name} on{' '}
                       {scannedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'long', year: 'numeric' })}.</>}
-                {' '}Their answers were scored independently across the five dimensions below, and the
-                trust score is the combined result on a 0–100 scale. No answer is discarded, so a single
-                unusual reply cannot move the headline number on its own.
+                {' '}Each model was asked to rate the brand across five dimensions and provide an overall
+                trust score on a 0–100 scale. Each reported number is the rounded arithmetic mean of the
+                corresponding scores from the models that returned valid responses. Failed or invalid
+                responses are excluded; a result may be based on just one model.
               </p>
             </div>
 
@@ -554,7 +555,10 @@ const AuditReport = () => {
                 {scannedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'long', year: 'numeric' })},
                 not a permanent ranking. Scores are most useful tracked over time and compared against
                 competitors measured the same way, which is why we recommend re-running it on a schedule.
-                Quote reference {referenceId} to have this exact audit re-run and compared.
+                These are model assessments, not independently verified facts, search rankings, or measured
+                recommendation frequencies. Uploaded account knowledge can influence the answers. Provider
+                fallback or a different model selection can change the comparison. Reference {referenceId}
+                identifies this saved report; a new scan is not guaranteed to reproduce it.
               </p>
             </div>
           </div>

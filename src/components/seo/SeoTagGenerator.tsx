@@ -119,8 +119,8 @@ export const SeoTagGenerator = ({
               className={cn(
                 'flex-1 rounded-md border px-2 py-1.5 text-[10px] capitalize',
                 compactView === view
-                  ? 'border-slate-600 bg-slate-700 text-white'
-                  : 'border-slate-800 text-slate-400',
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border text-muted-foreground',
               )}
             >
               {view === 'fields' ? 'Edit fields' : 'Preview tags'}

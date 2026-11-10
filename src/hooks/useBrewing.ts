@@ -100,6 +100,7 @@ export function useBrewing() {
     setProgress(0);
     setResult(null);
     setError(null);
+    setGuestLimitReached(false);
     setScansDisabled(false);
     setProviderUnavailable(false);
 
@@ -202,42 +203,14 @@ export function useBrewing() {
         status: 'completed'
       };
 
-      // Zapisz do Supabase
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        // .select('id').single() so analysisResult.id becomes the REAL row
-        // id instead of the crypto.randomUUID() placeholder above. Without
-        // this, "Client audit" (navigate to /audit/${result.id}) always
-        // pointed at an id that didn't exist in the database — the button
-        // looked like it worked but every click 404'd on AuditReport.
-        const { data: saved, error: dbError } = await supabase
-          .from('analyses')
-          .insert({
-            user_id: user.id,
-            brand_name: brandName,
-            trust_score: analysisResult.trustScore,
-            authority: analysisResult.dimensions.authority,
-            sentiment: analysisResult.dimensions.sentiment,
-            recency: analysisResult.dimensions.recency,
-            mentions: analysisResult.dimensions.mentions,
-            accuracy: analysisResult.dimensions.accuracy,
-            sources: analysisResult.sources
-          })
-          .select('id')
-          .single();
-
-        if (dbError) {
-          if (dbError.message.includes('Analysis limit reached')) {
-            throw new Error('Monthly analysis limit reached. Upgrade your plan to continue.');
-          } else if (dbError.message.includes('Brand limit reached')) {
-            throw new Error('Tracked brand limit reached for your plan.');
-          } else {
-            console.error('Failed to save analysis:', dbError.message);
-            throw new Error('Your analysis could not be saved. Please try again.');
-          }
-        } else if (saved?.id) {
-          analysisResult.id = saved.id;
-        }
+      // Authenticated scans are already saved by the server. Inserting here
+      // would charge the monthly allowance twice.
+      if (typeof data.id === 'string' && data.id) {
+        analysisResult.id = data.id;
+        analysisResult.timestamp = data.createdAt || analysisResult.timestamp;
+      } else {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) throw new Error('Your analysis could not be saved. Please try again.');
       }
 
       setProgress(100);

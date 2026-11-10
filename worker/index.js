@@ -18,6 +18,19 @@
 const NETLIFY_ORIGIN = 'https://presora-app.netlify.app';
 const SUPABASE_AUTH_CALLBACK = 'https://wxwdymchrmhxeiccnzg.supabase.co/auth/v1/callback';
 
+// Known crawlers that must be able to read public marketing pages even when
+// Cloudflare's edge bot management would otherwise challenge them. This is a
+// defence-in-depth fallback for the dashboard settings (Bot Fight Mode /
+// Turnstile scoped to /api/* and /dashboard/*) — the Worker itself never
+// blocks, but it stamps the right headers so a crawler that does get through
+// sees an indexable, cacheable response instead of an opaque challenge page.
+const CRAWLER_UA = /GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|Claude-SearchBot|anthropic-ai|PerplexityBot|Google-Extended|Googlebot|Bingbot|Slackbot|LinkedInBot|Twitterbot|facebookexternalhit|WhatsApp|TelegramBot|Discordbot/i;
+
+function isCrawler(request) {
+  const ua = request.headers.get('User-Agent') || '';
+  return CRAWLER_UA.test(ua);
+}
+
 function proxy(request, targetUrl) {
   const upstream = new URL(targetUrl);
   return fetch(new Request(upstream, request));
@@ -58,6 +71,31 @@ export default {
       return proxy(request, NETLIFY_ORIGIN + '/.netlify/functions/api-analyses' + url.search);
     }
 
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+
+    // Stamp crawler-friendly headers on public (non-API, non-dashboard) pages
+    // so search/citation bots and link-preview crawlers get an explicit
+    // indexable, cacheable signal. API/dashboard paths are left untouched.
+    const isPublicPage =
+      !url.pathname.startsWith('/.netlify/') &&
+      !url.pathname.startsWith('/api/') &&
+      !url.pathname.startsWith('/dashboard') &&
+      !url.pathname.startsWith('/settings') &&
+      !url.pathname.startsWith('/reports') &&
+      !url.pathname.startsWith('/profile') &&
+      !url.pathname.startsWith('/automations');
+
+    if (isPublicPage && isCrawler(request)) {
+      const headers = new Headers(response.headers);
+      headers.set('X-Robots-Tag', 'index, follow');
+      headers.set('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    }
+
+    return response;
   },
 };

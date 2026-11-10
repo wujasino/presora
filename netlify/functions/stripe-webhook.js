@@ -8,8 +8,8 @@ import { getLifecycleRecipient, lifecycleLinks, safeSendLifecycleEvent } from '.
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_KEY
+  process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
 const CREDIT_LINKS = {
@@ -38,7 +38,7 @@ async function creditsFromPaymentLink(paymentLinkId) {
     link = await stripe.paymentLinks.retrieve(paymentLinkId);
   } catch (err) {
     console.error('Could not resolve payment_link', paymentLinkId, err.message);
-    return 0;
+    throw err;
   }
   for (const [configured, credits] of Object.entries(CREDIT_LINKS)) {
     if (configured && configured === link.url) return credits;
@@ -53,6 +53,7 @@ async function creditsFromPaymentLink(paymentLinkId) {
 function profileFieldsFromSubscription(sub) {
   const priceId = sub.items?.data?.[0]?.price?.id || null;
   const plan = planForPriceId(priceId);
+  const periodEnd = sub.current_period_end ?? sub.items?.data?.[0]?.current_period_end;
   const status = sub.pause_collection
     ? 'paused'
     : sub.cancel_at_period_end
@@ -66,8 +67,13 @@ function profileFieldsFromSubscription(sub) {
     ...(plan ? { plan } : {}), // only touch `plan` when we recognize the price
     subscription_status: status,
     cancel_at_period_end: Boolean(sub.cancel_at_period_end),
-    current_period_end: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
+    current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
   };
+}
+
+async function requireWrite(query) {
+  const { error } = await query;
+  if (error) throw error;
 }
 
 async function sendBillingLifecycle(userId, eventName, extraPayload = {}) {
@@ -110,8 +116,8 @@ export const handler = async (event) => {
 
   if (claimError) {
     // Unique violation (Postgres code 23505) — another delivery already
-    // claimed this event id. Anything else is a real DB error; ack anyway
-    // since we can't safely record dedupe state, and Stripe will retry.
+    // claimed this event id. Anything else is a real DB error; return 500
+    // so Stripe retries instead of permanently acknowledging the event.
     if (claimError.code === '23505') {
       return { statusCode: 200, body: JSON.stringify({ received: true, duplicate: true }) };
     }
@@ -121,30 +127,19 @@ export const handler = async (event) => {
 
   try {
     switch (stripeEvent.type) {
-      case 'checkout.session.completed': {
+      case 'checkout.session.completed':
+      case 'checkout.session.async_payment_succeeded': {
         const session = stripeEvent.data.object;
         const userId = session.client_reference_id || session.metadata?.userId;
         const creditsToAdd = await creditsFromPaymentLink(session.payment_link);
 
-        if (creditsToAdd > 0 && userId) {
+        if (creditsToAdd > 0 && userId && session.payment_status === 'paid') {
           const { error } = await supabase.rpc('increment_credits', {
             p_user_id: userId,
             p_amount: creditsToAdd,
           });
 
-          if (error) {
-            console.error('increment_credits RPC error:', error.message);
-            const { data: profile } = await supabase
-              .from('profiles')
-              .select('credits')
-              .eq('id', userId)
-              .single();
-
-            await supabase
-              .from('profiles')
-              .update({ credits: (profile?.credits ?? 0) + creditsToAdd })
-              .eq('id', userId);
-          }
+          if (error) throw error;
           break;
         }
 
@@ -186,10 +181,10 @@ export const handler = async (event) => {
             }
           }
 
-          await supabase
+          await requireWrite(supabase
             .from('profiles')
             .update(profileFieldsFromSubscription(sub))
-            .eq('id', userId);
+            .eq('id', userId));
           await sendBillingLifecycle(userId, 'presora.subscription.started', {
             plan: planForPriceId(sub.items?.data?.[0]?.price?.id) || 'paid',
           });
@@ -212,19 +207,19 @@ export const handler = async (event) => {
         const sub = stripeEvent.data.object;
         const userId = sub.metadata?.userId;
         if (userId) {
-          await supabase
+          await requireWrite(supabase
             .from('profiles')
             .update(profileFieldsFromSubscription(sub))
-            .eq('id', userId);
+            .eq('id', userId));
         } else {
           // Fallback for subscriptions created before subscription_data.metadata
           // was set — look the profile up by the Stripe customer id instead.
           const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer?.id;
           if (customerId) {
-            await supabase
+            await requireWrite(supabase
               .from('profiles')
               .update(profileFieldsFromSubscription(sub))
-              .eq('stripe_customer_id', customerId);
+              .eq('stripe_customer_id', customerId));
           }
         }
         break;
@@ -239,7 +234,7 @@ export const handler = async (event) => {
 
         const match = userId ? { id: userId } : customerId ? { stripe_customer_id: customerId } : null;
         if (match) {
-          await supabase
+          await requireWrite(supabase
             .from('profiles')
             .update({
               plan: 'free',
@@ -247,7 +242,7 @@ export const handler = async (event) => {
               cancel_at_period_end: false,
               current_period_end: null,
             })
-            .match(match);
+            .match(match));
         }
         break;
       }
@@ -258,12 +253,13 @@ export const handler = async (event) => {
       // delayed, so the grace-period UI reacts immediately.
       case 'invoice.payment_failed': {
         const invoice = stripeEvent.data.object;
-        const subId = invoice.subscription;
+        const rawSub = invoice.subscription || invoice.parent?.subscription_details?.subscription;
+        const subId = typeof rawSub === 'string' ? rawSub : rawSub?.id;
         if (subId) {
-          await supabase
+          await requireWrite(supabase
             .from('profiles')
             .update({ subscription_status: 'past_due' })
-            .eq('stripe_subscription_id', subId);
+            .eq('stripe_subscription_id', subId));
           const { data: profile } = await supabase
             .from('profiles')
             .select('id, plan')

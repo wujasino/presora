@@ -146,6 +146,53 @@ Disallow: /reset-password
 Disallow: /auth/confirm
 Disallow: /onboarding
 
+# AI search/citation bots — explicitly allowed to read public marketing
+# pages and the sitemap so Presora (a GEO product) is itself citable by
+# the AI answer engines it measures. Authenticated/gated app views and
+# transactional flows stay out of scope. Set "ai-train=no" via meta tag if
+# training opt-out is ever wanted; search/citation access must remain on.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dashboard
+Disallow: /brand-visibility
+Disallow: /automations
+Disallow: /changelog
+Disallow: /profile
+Disallow: /settings
+Disallow: /reports
+Disallow: /developers
+Disallow: /reset-password
+Disallow: /auth/confirm
+Disallow: /onboarding
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /dashboard
+Disallow: /brand-visibility
+Disallow: /automations
+Disallow: /changelog
+Disallow: /profile
+Disallow: /settings
+Disallow: /reports
+Disallow: /developers
+Disallow: /reset-password
+Disallow: /auth/confirm
+Disallow: /onboarding
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /dashboard
+Disallow: /brand-visibility
+Disallow: /automations
+Disallow: /changelog
+Disallow: /profile
+Disallow: /settings
+Disallow: /reports
+Disallow: /developers
+Disallow: /reset-password
+Disallow: /auth/confirm
+Disallow: /onboarding
+
 User-agent: *
 Allow: /
 Disallow: /dashboard

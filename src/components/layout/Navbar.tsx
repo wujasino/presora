@@ -1,8 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { useTheme } from 'next-themes';
 import { motion, useReducedMotion } from 'framer-motion';
-import { LogOut, User, Settings, Code2, Sun, Moon, KeyRound, Mail, ArrowRight } from 'lucide-react';
+import { LogOut, User, Settings, Code2, KeyRound, Mail, ArrowRight, Globe2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -17,23 +16,21 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Wordmark } from '@/components/Wordmark';
 import { logoutAndClearSession } from '@/lib/auth';
 import { useSessionUser, useAvatarUrl } from '@/hooks/useAccountInfo';
+import { useTranslation, type Locale } from '@/lib/locale';
 
 interface NavbarProps {
-  /** Opt-in — only the landing page shows this; other pages using this navbar
-      (Terms/Privacy/etc.) have dark-only content that isn't theme-aware. */
-  showThemeToggle?: boolean;
   /** Opt-in — swaps the "Sign up" button copy for "Start free trial" on the
       landing page (Sign in stays the same either way). */
   landingCta?: boolean;
 }
 
-export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarProps) => {
+export const Navbar = ({ landingCta = false }: NavbarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const reduceMotion = useReducedMotion();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { t, locale, setLocale } = useTranslation();
   const { data: sessionUser, isLoading: authLoading } = useSessionUser();
   const userEmail = sessionUser?.email ?? null;
   const userName = sessionUser?.name ?? null;
@@ -60,7 +57,11 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
     : userEmail ? userEmail[0].toUpperCase() : '?';
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-[hsl(var(--glass-border))] bg-background/80 backdrop-blur-xl">
+    <header className={`fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-xl ${
+      landingCta
+        ? 'border-slate-300 bg-[#e8e7e5]/95'
+        : 'border-[hsl(var(--glass-border))] bg-background/80'
+    }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative flex h-16 items-center justify-between gap-4">
 
@@ -73,7 +74,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                   className="group size-8 md:hidden"
                   variant="ghost"
                   size="icon"
-                  aria-label="Toggle menu"
+                  aria-label={t('navbar_toggle_menu')}
                 >
                   <svg
                     className="pointer-events-none"
@@ -113,28 +114,28 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                     }`}
                   >
-                    Home
+                    {t('landing_nav_home')}
                   </Link>
                   <a
                     href="/#faq"
                     onClick={() => setMobileOpen(false)}
                     className="px-3 py-2 pl-6 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                   >
-                    FAQ
+                    {t('landing_nav_faq')}
                   </a>
                   <a
                     href="/contact"
                     onClick={() => setMobileOpen(false)}
                     className="px-3 py-2 pl-6 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                   >
-                    Contact
+                    {t('landing_nav_contact')}
                   </a>
                   <Link
                     to="/about"
                     onClick={() => setMobileOpen(false)}
                     className="px-3 py-2 pl-6 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                   >
-                    About
+                    {t('landing_nav_about')}
                   </Link>
                   <Link
                     to="/agencies"
@@ -145,7 +146,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                     }`}
                   >
-                    Agencies
+                    {t('landing_nav_agencies')}
                   </Link>
                   <Link
                     to="/features"
@@ -156,7 +157,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                     }`}
                   >
-                    Features
+                    {t('landing_nav_features')}
                   </Link>
                   <Link
                     to="/pricing"
@@ -167,7 +168,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                     }`}
                   >
-                    Pricing
+                    {t('pricing')}
                   </Link>
                   <div className="my-1 h-px bg-border" />
                   {!authLoading && (
@@ -177,7 +178,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                         className="flex items-center gap-2 px-3 py-2 rounded-md text-sm text-left text-muted-foreground hover:text-foreground hover:bg-accent"
                       >
                         <LogOut className="w-4 h-4" />
-                        Sign out
+                        {t('landing_nav_logout')}
                       </button>
                     ) : (
                       <>
@@ -187,7 +188,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                             onClick={() => setMobileOpen(false)}
                             className="px-3 py-2 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-accent underline-offset-2 hover:underline"
                           >
-                            Forgot password?
+                            {t('navbar_forgot_password')}
                           </Link>
                         )}
                         <Link
@@ -195,14 +196,14 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                           onClick={() => setMobileOpen(false)}
                           className="px-3 py-2 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-accent"
                         >
-                          Log in
+                          {t('landing_nav_login')}
                         </Link>
                         <Link
                           to="/register"
                           onClick={() => setMobileOpen(false)}
                           className="px-3 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 text-center"
                         >
-                          {landingCta ? 'Start free trial' : 'Sign up'}
+                          {landingCta ? t('landing_nav_trial') : t('landing_nav_signup')}
                         </Link>
                       </>
                     )
@@ -212,8 +213,8 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
             </Popover>
 
             {/* Wordmark */}
-            <Link to="/" aria-label="Presora — AI brand visibility" className="flex items-center gap-2 shrink-0">
-              <Wordmark className="text-2xl" />
+            <Link to="/" aria-label={t('site_brand_aria')} className="flex items-center gap-2 shrink-0">
+              <Wordmark textOnly className="text-2xl" />
             </Link>
           </div>
 
@@ -231,7 +232,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                     }`}
                   >
-                    Home
+                    {t('landing_nav_home')}
                   </NavigationMenuTrigger>
                   <NavigationMenuContent className="md:left-0 md:top-[calc(100%+0.5rem)]">
                     <motion.div
@@ -253,7 +254,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                             href="/#faq"
                             className="block px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                           >
-                            FAQ
+                            {t('landing_nav_faq')}
                           </a>
                         </li>
                         <li>
@@ -261,7 +262,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                             href="/contact"
                             className="block px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                           >
-                            Contact
+                            {t('landing_nav_contact')}
                           </a>
                         </li>
                         <li>
@@ -269,7 +270,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                             to="/about"
                             className="block px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                           >
-                            About
+                            {t('landing_nav_about')}
                           </Link>
                         </li>
                       </ul>
@@ -287,7 +288,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                     }`}
                   >
-                    Agencies
+                    {t('landing_nav_agencies')}
                   </Link>
                 </NavigationMenuItem>
 
@@ -303,7 +304,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                     }`}
                   >
-                    Features
+                    {t('landing_nav_features')}
                   </Link>
                 </NavigationMenuItem>
 
@@ -317,7 +318,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                     }`}
                   >
-                    Pricing
+                    {t('pricing')}
                   </Link>
                 </NavigationMenuItem>
               </NavigationMenuList>
@@ -326,17 +327,20 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
 
           {/* Right: theme toggle + auth */}
           <div className="flex items-center gap-2">
-            {showThemeToggle && (
-              <button
-                type="button"
-                onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-                className="flex items-center justify-center w-9 h-9 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors shrink-0"
-                aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                title={resolvedTheme === 'dark' ? 'Light mode' : 'Dark mode'}
+            <label className="sr-only" htmlFor="site-language">{t('landing_language_label')}</label>
+            <div className="flex h-9 items-center gap-1.5 rounded-lg border border-border px-2 text-muted-foreground">
+              <Globe2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <select
+                id="site-language"
+                value={locale}
+                onChange={(event) => setLocale(event.target.value as Locale)}
+                style={{ colorScheme: 'light' }}
+                className="h-full w-[4.25rem] cursor-pointer bg-transparent text-xs text-foreground outline-none"
               >
-                {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-            )}
+                <option className="bg-background text-foreground" value="en">English</option>
+                <option className="bg-background text-foreground" value="pl">Polski</option>
+              </select>
+            </div>
             {authLoading ? (
               <div className="hidden md:flex items-center gap-2">
                 <div className="w-16 h-8 rounded-lg bg-muted animate-pulse" />
@@ -344,7 +348,7 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
               </div>
             ) : isAuthed ? (
                 <Button size="sm" asChild>
-                  <Link to="/dashboard">Go to Dashboard</Link>
+                  <Link to="/dashboard">{t('navbar_dashboard_link')}</Link>
                 </Button>
               ) : (
                 <div className="hidden md:flex items-center gap-2">
@@ -355,41 +359,41 @@ export const Navbar = ({ showThemeToggle = false, landingCta = false }: NavbarPr
                           type="button"
                           className="text-xs text-muted-foreground hover:text-foreground transition-colors underline-offset-2 hover:underline"
                         >
-                          Forgot password?
+                          {t('navbar_forgot_password')}
                         </button>
                       </PopoverTrigger>
                       <PopoverContent align="end" className="w-72 p-4 space-y-3">
                         <div className="flex items-center gap-2">
                           <KeyRound className="w-4 h-4 text-primary" />
-                          <p className="text-sm font-medium text-foreground">Resetting your password</p>
+                          <p className="text-sm font-medium text-foreground">{t('navbar_reset_password_title')}</p>
                         </div>
                         <ol className="space-y-2 text-xs text-muted-foreground">
                           <li className="flex items-start gap-2">
                             <span className="shrink-0 w-4 h-4 rounded-full bg-primary/10 text-primary text-[10px] font-semibold flex items-center justify-center mt-0.5">1</span>
-                            Enter your account email
+                            {t('navbar_reset_password_step1')}
                           </li>
                           <li className="flex items-start gap-2">
                             <span className="shrink-0 w-4 h-4 rounded-full bg-primary/10 text-primary text-[10px] font-semibold flex items-center justify-center mt-0.5">2</span>
-                            We'll email you a 6-digit code — check your inbox (and spam folder)
+                            {t('navbar_reset_password_step2')}
                           </li>
                           <li className="flex items-start gap-2">
                             <span className="shrink-0 w-4 h-4 rounded-full bg-primary/10 text-primary text-[10px] font-semibold flex items-center justify-center mt-0.5">3</span>
-                            Enter the code and choose a new password
+                            {t('navbar_reset_password_step3')}
                           </li>
                         </ol>
                         <Button size="sm" className="w-full gap-1.5" asChild>
                           <Link to="/login?mode=forgot">
-                            <Mail className="w-3.5 h-3.5" /> Reset password <ArrowRight className="w-3.5 h-3.5" />
+                            <Mail className="w-3.5 h-3.5" /> {t('navbar_reset_password_button')} <ArrowRight className="w-3.5 h-3.5" />
                           </Link>
                         </Button>
                       </PopoverContent>
                     </Popover>
                   )}
                   <Button variant="outline" size="sm" asChild>
-                    <Link to="/login">Log in</Link>
+                    <Link to="/login">{t('landing_nav_login')}</Link>
                   </Button>
                   <Button size="sm" asChild>
-                    <Link to="/register">{landingCta ? 'Start free trial' : 'Sign up'}</Link>
+                    <Link to="/register">{landingCta ? t('landing_nav_trial') : t('landing_nav_signup')}</Link>
                   </Button>
                 </div>
               )}

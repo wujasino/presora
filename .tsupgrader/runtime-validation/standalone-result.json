@@ -1,0 +1,123 @@
+{
+  "planHash": "053cdf7818054155bbedd642edf7f6ab62306db0c831e620708da8e041263990",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-10-13T15:38:59.7451599Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "build-passes",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E vite_react_shadcn_ts@0.0.0 build\r\n\u003E vite build \u0026\u0026 node scripts/prerender-seo.mjs\r\n\r\n\u001B[33m(!) Your Vite config uses features that are unsupported by \u0060configLoader: \u0027native\u0027\u0060, which is planned to become the default in a future major version of Vite:\r\n  - \u0060__dirname\u0060 (vite.config.ts:65:32). Use \u0060import.meta.dirname\u0060 instead\r\nSet \u0060VITE_CONFIG_NATIVE_IGNORE_WARNING=true\u0060 to suppress this warning.\u001B[39m\r\n\u001B[36mvite v8.2.2 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\r\n\u001B[1m\u001B[33mwarn\u001B[39m\u001B[22m - The class \u0060ease-[cubic-bezier(.5,.85,.25,1.1)]\u0060 is ambiguous and matches multiple utilities.\r\n\u001B[1m\u001B[33mwarn\u001B[39m\u001B[22m - If this is content and not a class, replace it with \u0060ease-\u0026lsqb;cubic-bezier(.5,.85,.25,1.1)\u0026rsqb;\u0060 to silence this warning.\r\n\r\n\u001B[1m\u001B[33mwarn\u001B[39m\u001B[22m - The class \u0060ease-[cubic-bezier(.5,.85,.25,1.8)]\u0060 is ambiguous and matches multiple utilities.\r\n\u001B[1m\u001B[33mwarn\u001B[39m\u001B[22m - If this is content and not a class, replace it with \u0060ease-\u0026lsqb;cubic-bezier(.5,.85,.25,1.8)\u0026rsqb;\u0060 to silence this warning.\r\n\u2713 3424 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\ndist/index.html                                   11.90 kB \u2502 gzip:   3.75 kB\r\ndist/assets/index-DMyDKup5.css                   132.11 kB \u2502 gzip:  21.53 kB\r\ndist/assets/check-DSdXHn5L.js                      0.12 kB \u2502 gzip:   0.14 kB\r\ndist/assets/chevron-down-BuSftl5v.js               0.12 kB \u2502 gzip:   0.14 kB\r\ndist/assets/chevron-up-BS_gmaWa.js                 0.12 kB \u2502 gzip:   0.14 kB\r\ndist/assets/chevron-right-DUBX2f6v.js              0.12 kB \u2502 gzip:   0.14 kB\r\ndist/assets/circle-CALmCGlc.js                     0.13 kB \u2502 gzip:   0.13 kB\r\ndist/assets/play-Cl46e_f8.js                       0.13 kB \u2502 gzip:   0.14 kB\r\ndist/assets/loader-circle-CC_qKIAU.js              0.14 kB \u2502 gzip:   0.15 kB\r\ndist/assets/plus-0fHag_51.js                       0.15 kB \u2502 gzip:   0.15 kB\r\ndist/assets/googleAuth-CltRbLOP.js                 0.15 kB \u2502 gzip:   0.15 kB\r\ndist/assets/arrow-up-WDDQtlNr.js                   0.16 kB \u2502 gzip:   0.16 kB\r\ndist/assets/arrow-down-C_sYvW95.js                 0.16 kB \u2502 gzip:   0.16 kB\r\ndist/assets/arrow-left-DH4TRxaE.js                 0.16 kB \u2502 gzip:   0.16 kB\r\ndist/assets/arrow-right-4XK6pw92.js                0.16 kB \u2502 gzip:   0.16 kB\r\ndist/assets/search-COdA0VLW.js                     0.17 kB \u2502 gzip:   0.16 kB\r\ndist/assets/circle-check-DTtvyznB.js               0.17 kB \u2502 gzip:   0.16 kB\r\ndist/assets/message-square-CqtrtJ3r.js             0.17 kB \u2502 gzip:   0.16 kB\r\ndist/assets/clock-CDJcyJEz.js                      0.18 kB \u2502 gzip:   0.17 kB\r\ndist/assets/megaphone-CVVZD_jP.js                  0.19 kB \u2502 gzip:   0.18 kB\r\ndist/assets/user-CcROfKBI.js                       0.19 kB \u2502 gzip:   0.18 kB\r\ndist/assets/info-Bix4O3D5.js                       0.20 kB \u2502 gzip:   0.17 kB\r\ndist/assets/trending-up-CsTwmi1r.js                0.20 kB \u2502 gzip:   0.18 kB\r\ndist/assets/circle-x-CDD3w_AT.js                   0.20 kB \u2502 gzip:   0.18 kB\r\ndist/assets/lock-DKS_opx9.js                       0.20 kB \u2502 gzip:   0.19 kB\r\ndist/assets/trending-down-CT-aTx04.js              0.20 kB \u2502 gzip:   0.17 kB\r\ndist/assets/bell-lAT3ndmC.js                       0.20 kB \u2502 gzip:   0.18 kB\r\ndist/assets/mail-CKzxyihF.js                       0.21 kB \u2502 gzip:   0.20 kB\r\ndist/assets/target-n-cNk1md.js                     0.22 kB \u2502 gzip:   0.16 kB\r\ndist/assets/activity-B9roYni7.js                   0.23 kB \u2502 gzip:   0.20 kB\r\ndist/assets/presentation-BRc7JLNz.js               0.23 kB \u2502 gzip:   0.19 kB\r\ndist/assets/copy-BZrUbq9V.js                       0.23 kB \u2502 gzip:   0.21 kB\r\ndist/assets/globe-mEoVqeXe.js                      0.24 kB \u2502 gzip:   0.19 kB\r\ndist/assets/menu-sliuNzqg.js                       0.24 kB \u2502 gzip:   0.17 kB\r\ndist/assets/circle-alert-DOe0swL0.js               0.24 kB \u2502 gzip:   0.18 kB\r\ndist/assets/chart-column-Dx3kT9z7.js               0.25 kB \u2502 gzip:   0.19 kB\r\ndist/assets/external-link-l1JeUXa_.js              0.25 kB \u2502 gzip:   0.19 kB\r\ndist/assets/eye-Z3gyq94k.js                        0.25 kB \u2502 gzip:   0.20 kB\r\ndist/asse\n\u2026[truncated]",
+        "durationMs": 7129
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E vite_react_shadcn_ts@0.0.0 test\r\n\u003E vitest run\r\n\r\n\u001B[33m(!) Your Vite config uses features that are unsupported by \u0060configLoader: \u0027native\u0027\u0060, which is planned to become the default in a future major version of Vite:\r\n  - \u0060__dirname\u0060 (vitest.config.ts:33:32). Use \u0060import.meta.dirname\u0060 instead\r\nSet \u0060VITE_CONFIG_NATIVE_IGNORE_WARNING=true\u0060 to suppress this warning.\u001B[39m\r\n\r\n RUN  v4.1.11 C:/Users/patry/OneDrive/Pulpit/presora/presora\r\n\r\n\r\n Test Files  2 passed (2)\r\n      Tests  5 passed (5)\r\n   Start at  17:38:51\r\n   Duration  8.51s (transform 78ms, setup 2.63s, import 164ms, tests 32ms, environment 13.15s)\r\n\r\n",
+        "durationMs": 10169,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 5,
+          "testsPassed": 5,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "homepage-responds",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003C!-- Dark variant by default (app is dark-first); useFaviconTheme swaps these\r\n         to the light set on the light-only landing page. --\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/png\u0022 sizes=\u0022512x512\u0022 href=\u0022/presora-favicon-512-dark.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/png\u0022 sizes=\u0022192x192\u0022 href=\u0022/android-chrome-192-dark.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/png\u0022 sizes=\u002264x64\u0022 href=\u0022/favicon-64-dark.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/png\u0022 sizes=\u002232x32\u0022 href=\u0022/favicon-32-dark.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/png\u0022 sizes=\u002216x16\u0022 href=\u0022/favicon-16-dark.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 href=\u0022/favicon-dark.ico\u0022 sizes=\u002232x32\u0022 type=\u0022image/x-icon\u0022 /\u003E\r\n    \u003Clink rel=\u0022apple-touch-icon\u0022 sizes=\u0022180x180\u0022 href=\u0022/apple-touch-icon.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022manifest\u0022 href=\u0022/site.webmanifest\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#0F0F23\u0022 media=\u0022(prefers-color-scheme: dark)\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#F5F5F7\u0022 media=\u0022(prefers-color-scheme: light)\u0022 /\u003E\r\n\r\n    \u003Ctitle\u003EWhy Competitors Get Recommended by AI | Presora\u003C/title\u003E\n    \u003Cmeta name=\u0022description\u0022\n      content=\u0022Find out why competitors get recommended by ChatGPT, Claude and Gemini \u2014 and get a prioritized action plan to outrank them.\u0022 /\u003E\n    \u003Cmeta name=\u0022keywords\u0022 content=\u0022AI brand visibility, ChatGPT brand, AI brand monitoring, GPT-4 brand scanner, GEO, AIO, generative engine optimization, LLM brand scoring, Presora\u0022 /\u003E\r\n    \u003Cmeta name=\u0022robots\u0022 content=\u0022index, follow, max-snippet:-1, max-image-preview:large\u0022 /\u003E\r\n    \u003Cmeta name=\u0022author\u0022 content=\u0022Presora\u0022 /\u003E\r\n    \u003Clink rel=\u0022canonical\u0022 href=\u0022https://www.presora.app/\u0022 /\u003E\r\n\r\n    \u003C!-- Open Graph --\u003E\r\n    \u003Cmeta property=\u0022og:title\u0022 content=\u0022Find Why Competitors Get Recommended by AI | Presora\u0022 /\u003E\n    \u003Cmeta property=\u0022og:description\u0022\n      content=\u0022Compare your brand with the competitors AI recommends, understand why they win, and get a prioritized plan to close the gap.\u0022 /\u003E\n    \u003Cmeta property=\u0022og:type\u0022 content=\u0022website\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:url\u0022 content=\u0022https://www.presora.app/\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:image\u0022 content=\u0022https://www.presora.app/og-image.png\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:image:width\u0022 content=\u00221200\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:image:height\u0022 content=\u0022630\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:image:alt\u0022 content=\u0022Presora \u2014 see how AI perceives your brand across ChatGPT, Claude and Gemini\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:locale\u0022 content=\u0022en_US\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:site_name\u0022 content=\u0022Presora\u0022 /\u003E\r\n\r\n    \u003C!-- Twitter / X --\u003E\r\n    \u003Cmeta name=\u0022twitter:card\u0022 content=\u0022summary_large_image\u0022 /\u003E\r\n    \u003Cmeta name=\u0022twitter:title\u0022 content=\u0022Find Why Competitors Get Recommended by AI | Presora\u0022 /\u003E\n    \u003Cmeta name=\u0022twitter:description\u0022\n      content=\u0022Measure the gap, understand why competitors win, take action, and measure again.\u0022 /\u003E\n    \u003Cmeta name=\u0022twitter:image\u0022 content=\u0022https://www.presora.app/og-image.png\u0022 /\u003E\r\n\r\n    \u003C!-- Performance: preconnect to critical origins --\u003E\r\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022 /\u003E\r\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.gstatic.com\u0022 crossorigin /\u003E\r\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://wxwdymchrmhxeiccnzg.supabase.co\u0022 /\u003E\r\n    \u003Clink rel=\u0022dns-prefetch\u0022 href=\u0022https://accounts.google.com\u0022 /\u003E\r\n\r\n    \u003C!-- Fonts \u2014 Inter for body, Space Grotesk for display/headings, Michroma (geometric,\r\n         all-caps techno-sans) for the \u0022presora\u0022 wordmark, Libre Baskerville for the \u0022AI\r\n         presence\u0022 accent, Plus Jakarta Sans for the landing page body/headings.\r\n         display=swap prevents render blocking --\u003E\r\n    \u003C!-- Michroma removed \u2014 replaced by Space Grotesk for the wordmark (see\r\n         CLAUDE.md\u0027s Wordmark font note) and no longer referenced anywhe\n\u2026[truncated]",
+        "durationMs": 8
+      }
+    ],
+    "executions": [
+      {
+        "source": "devServer",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--strictPort"
+        ],
+        "cwd": "C:\\Users\\patry\\OneDrive\\Pulpit\\presora\\presora",
+        "env": {
+          "VITE_SUPABASE_URL": "https://e2e-placeholder.supabase.co",
+          "VITE_SUPABASE_ANON_KEY": "e2e-placeholder-anon-key"
+        },
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "build-passes",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\patry\\OneDrive\\Pulpit\\presora\\presora",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\patry\\OneDrive\\Pulpit\\presora\\presora",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "homepage-responds",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--strictPort"
+        ],
+        "cwd": "C:\\Users\\patry\\OneDrive\\Pulpit\\presora\\presora",
+        "env": {
+          "VITE_SUPABASE_URL": "https://e2e-placeholder.supabase.co",
+          "VITE_SUPABASE_ANON_KEY": "e2e-placeholder-anon-key"
+        },
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

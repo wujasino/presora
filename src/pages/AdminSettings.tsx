@@ -307,7 +307,7 @@ const AdminSettings = () => {
                   )}
                 </div>
                 <Button
-                  variant={enabled ? 'outline-solid' : 'default'}
+                  variant={enabled ? 'outline' : 'default'}
                   disabled={status === 'saving'}
                   onClick={() => toggle(!enabled)}
                   className="gap-1.5 shrink-0"

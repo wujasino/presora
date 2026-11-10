@@ -1,20 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="light">
   <head>
     <meta charset="UTF-8" />
-    <!-- Dark variant by default (app is dark-first); useFaviconTheme swaps these
-         to the light set on the light-only landing page. -->
-    <link rel="icon" type="image/png" sizes="512x512" href="/presora-favicon-512-dark.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192-dark.png" />
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64-dark.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-dark.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16-dark.png" />
-    <link rel="icon" href="/favicon-dark.ico" sizes="32x32" type="image/x-icon" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/presora-favicon-512.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" type="image/x-icon" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0F0F23" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f4f3f1" />
 
     <title>Autonomous AI Reputation Guard | Presora</title>
     <meta name="description"
@@ -23,6 +20,21 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
     <meta name="author" content="Presora" />
     <link rel="canonical" href="https://www.presora.app/" />
+    <style>
+      .seo-snapshot { max-width: 760px; margin: 0 auto; padding: 3rem 1.25rem; color: #1f2937; font: 16px/1.7 system-ui, sans-serif; }
+      .seo-snapshot h1, .seo-snapshot h2, .seo-snapshot h3 { color: #111827; line-height: 1.25; }
+      .seo-snapshot h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0.75rem 0 1rem; }
+      .seo-snapshot h2 { font-size: 1.4rem; margin: 2rem 0 0.75rem; }
+      .seo-snapshot h3 { font-size: 1.05rem; margin: 1rem 0 0.25rem; }
+      .seo-snapshot p { margin: 0.75rem 0; }
+      .seo-snapshot ul, .seo-snapshot ol { padding-left: 1.5rem; }
+      .seo-snapshot li { margin: 0.4rem 0; }
+      .seo-snapshot a { color: #6d28d9; text-underline-offset: 0.2em; }
+      .seo-snapshot details { border: 1px solid #d1d5db; border-radius: 0.75rem; margin: 0.75rem 0; padding: 0.9rem 1rem; }
+      .seo-snapshot summary { cursor: pointer; font-weight: 600; }
+      .seo-snapshot table { border-collapse: collapse; width: 100%; }
+      .seo-snapshot th, .seo-snapshot td { border-bottom: 1px solid #d1d5db; padding: 0.75rem; text-align: left; vertical-align: top; }
+    </style>
 
     <!-- Open Graph -->
     <meta property="og:title" content="Your Autonomous AI Reputation Guard | Presora" />
@@ -57,29 +69,19 @@
     <!-- Michroma removed — replaced by Space Grotesk for the wordmark (see
          CLAUDE.md's Wordmark font note) and no longer referenced anywhere
          in src/index.css, so it was dead weight on every page load. -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet" />
-
-    <!-- Theme init — runs before React to prevent flash of wrong theme -->
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem('bb_theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = stored === 'dark' || (stored === 'system' || !stored) && prefersDark;
-          if (isDark) document.documentElement.classList.add('dark');
-        } catch (e) {}
-      })();
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Libre+Baskerville:ital@1&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
 
     <!-- Structured data: Organization -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Organization",
+      "@id": "https://www.presora.app/#organization",
       "name": "Presora",
       "url": "https://www.presora.app",
       "logo": "https://www.presora.app/presora-mark.png",
-      "description": "Presora shows why competitors get recommended by AI, explains the signals behind the gap, and recommends prioritized actions to outrank them in generative search.",
+      "description": "Presora measures how AI assistants describe and recommend brands, compares competitors and provides prioritized recommendations without guaranteeing visibility results.",
+      "slogan": "Your Autonomous AI Reputation Guard",
       "foundingDate": "2024",
       "founder": {
         "@type": "Person",
@@ -102,7 +104,9 @@
         "AIO",
         "AI brand monitoring",
         "ChatGPT brand analysis",
-        "LLM brand scoring"
+        "LLM brand scoring",
+        "Generative Engine Optimization",
+        "AI reputation monitoring"
       ]
     }
     </script>
@@ -112,15 +116,11 @@
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": "https://www.presora.app/#website",
       "name": "Presora",
       "url": "https://www.presora.app",
       "description": "Autonomous AI visibility and reputation management platform that monitors brand perception, detects evidence-backed risks and prioritizes recovery actions.",
-      "inLanguage": "en",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://www.presora.app/dashboard?brand={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
+      "inLanguage": "en"
     }
     </script>
 
@@ -152,56 +152,6 @@
         { "@type": "Offer", "price": "59",    "priceCurrency": "USD", "name": "Solo plan — 15 analyses/month, brand knowledge + CSV export" },
         { "@type": "Offer", "price": "99",    "priceCurrency": "USD", "name": "Business plan — all 6 models, competitor comparison, API" },
         { "@type": "Offer", "price": "199",   "priceCurrency": "USD", "name": "Agency plan — $199/month, for agencies managing multiple client accounts" }
-      ]
-    }
-    </script>
-
-    <!-- Structured data: FAQPage — helps AI models learn Q&A about Presora -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is Presora?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Presora is a competitive intelligence platform for generative AI. It shows which competitors ChatGPT, Claude, Gemini, Perplexity, Mistral and Llama recommend, explains the signals that put them ahead, and generates prioritized actions to close the gap."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What are GEO and AIO?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "GEO (Generative Engine Optimization) and AIO (AI Optimization) are new marketing disciplines responding to the fact that users increasingly ask ChatGPT, Claude and Gemini instead of typing queries into Google. AI models answer from their own knowledge — either your brand is mentioned, or it is invisible. Presora measures that visibility and shows what to improve."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Which AI models does Presora check?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Presora checks brand visibility in: GPT-4o (OpenAI / ChatGPT), Claude 3.5 Sonnet (Anthropic), Gemini 1.5 Pro (Google), Perplexity AI, Mistral Large and Llama 3.1 (Meta). The Free plan uses GPT-4o, Starter and Solo add Claude and Gemini, Business unlocks all 6 models."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How can I improve my brand visibility in AI?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "After each analysis Presora generates concrete recommendations: what content to add to your site, how to describe your brand so AI understands it better, and which phrases models most often use in your category. Key factors include structured data (schema.org), rich brand descriptions across the web, mentions in sources used to train models, and clear product category positioning."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How much does Presora cost?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Presora offers a Free plan (3 analyses per month, GPT-4o), Starter at $39/month (5 analyses, adds Claude and Gemini), Solo at $59/month (15 analyses, brand knowledge RAG, CSV export), Business at $99/month (all 6 models, competitor comparison, API and webhooks), and an Agency plan at $199/month for agencies managing multiple client accounts, with white-label PDF reports."
-          }
-        }
       ]
     }
     </script>

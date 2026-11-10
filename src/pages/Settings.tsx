@@ -115,12 +115,15 @@ export default function Settings() {
   // Billing / subscription — synced from `profiles` (kept up to date by
   // stripe-webhook.js) and mutated only through manage-subscription.js,
   // which is the one place that actually calls the Stripe API.
-  const [subStatus, setSubStatus] = useState<'active' | 'paused' | 'canceled' | 'inactive' | 'past_due'>('inactive');
+  const [subStatus, setSubStatus] = useState<'active' | 'paused' | 'canceled' | 'inactive' | 'past_due' | 'trialing' | 'unpaid' | 'incomplete' | 'incomplete_expired'>('inactive');
   const [currentPeriodEnd, setCurrentPeriodEnd] = useState<string | null>(null);
   const [subHistory, setSubHistory] = useState<Array<{ status: typeof subStatus; label: string; timestamp: string }>>([]);
   const [exportFormat, setExportFormat] = useState<'csv' | 'json'>('csv');
   const [subActionLoading, setSubActionLoading] = useState(false);
   const [subError, setSubError] = useState('');
+  const [hasSubscription, setHasSubscription] = useState(false);
+  const [showCancelSubscription, setShowCancelSubscription] = useState(false);
+  const [subMessage, setSubMessage] = useState('');
 
   // Referral program — see netlify/functions/referral.js
   const [referral, setReferral] = useState<ReferralStatus | null>(null);
@@ -316,11 +319,12 @@ export default function Settings() {
     (async () => {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('subscription_status, current_period_end')
+        .select('subscription_status, current_period_end, stripe_subscription_id, cancel_at_period_end')
         .eq('id', uid)
         .maybeSingle();
+      setHasSubscription(Boolean(profile?.stripe_subscription_id));
       if (profile?.subscription_status) {
-        setSubStatus(profile.subscription_status as typeof subStatus);
+        setSubStatus(profile.cancel_at_period_end ? 'canceled' : profile.subscription_status as typeof subStatus);
       }
       setCurrentPeriodEnd(profile?.current_period_end ?? null);
 
@@ -342,39 +346,52 @@ export default function Settings() {
     canceled: 'bg-red-500 ring-red-500/30',
     inactive: 'bg-muted-foreground/40 ring-muted-foreground/10',
     past_due: 'bg-red-500 ring-red-500/30',
+    trialing: 'bg-emerald-400 ring-emerald-400/30',
+    unpaid: 'bg-red-500 ring-red-500/30',
+    incomplete: 'bg-amber-400 ring-amber-400/30',
+    incomplete_expired: 'bg-muted-foreground/40 ring-muted-foreground/10',
   } as const;
   const SUB_STATUS_LABEL = {
     active: 'Active', paused: 'Paused', canceled: 'Cancels at period end',
     inactive: 'No active subscription', past_due: 'Payment failed — update your card',
+    trialing: 'Trial', unpaid: 'Payment overdue', incomplete: 'Payment pending', incomplete_expired: 'Subscription expired',
   } as const;
 
   const updateSub = async (action: 'cancel' | 'resume' | 'pause' | 'unpause') => {
     setSubActionLoading(true);
     setSubError('');
+    setSubMessage('');
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
+      if (!session) throw new Error('Please sign in again to manage your subscription.');
       const res = await fetch('/.netlify/functions/manage-subscription', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ action }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok !== true) {
         setSubError(data?.error || 'Could not update your subscription.');
         return;
       }
 
-      const nextStatus: typeof subStatus = data.paused ? 'paused' : data.cancel_at_period_end ? 'canceled' : data.status;
+      const nextStatus: typeof subStatus = data.cancel_at_period_end ? 'canceled' : ['canceled', 'incomplete_expired'].includes(data.status) ? 'inactive' : data.paused ? 'paused' : data.status;
       setSubStatus(nextStatus);
       setCurrentPeriodEnd(data.current_period_end ?? null);
+      if (action === 'cancel') {
+        setShowCancelSubscription(false);
+        setSubMessage(data.cancel_at_period_end
+          ? 'Subscription canceled. Automatic renewal is off. Your access continues until the end of your paid period.'
+          : 'Your subscription has ended. No further subscription payments will be taken.');
+        if (!data.cancel_at_period_end) setHasSubscription(false);
+      }
 
       const label = SUB_STATUS_LABEL[nextStatus] ?? nextStatus;
       const next = [{ status: nextStatus, label, timestamp: new Date().toISOString() }, ...subHistory].slice(0, 20);
       setSubHistory(next);
-      localStorage.setItem('subscriptionHistory', JSON.stringify(next));
-    } catch {
-      setSubError('Connection error. Please try again.');
+      try { localStorage.setItem('subscriptionHistory', JSON.stringify(next)); } catch { /* optional history */ }
+    } catch (error) {
+      setSubError(error instanceof Error ? error.message : 'Connection error. Please try again.');
     } finally {
       setSubActionLoading(false);
     }
@@ -1194,8 +1211,9 @@ export default function Settings() {
               {activeTab === 'billing' && (
                 <div className="space-y-5">
                   {subError && (
-                    <p className="text-sm text-destructive">{subError}</p>
+                    <p role="alert" className="text-sm text-destructive">{subError}</p>
                   )}
+                  {subMessage && <p role="status" className="text-sm text-emerald-500">{subMessage}</p>}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-[hsl(var(--glass-border))] bg-card/40">
                     <div className="flex items-center gap-3">
                       <span className={`inline-flex h-2.5 w-2.5 rounded-full ring-2 ${SUB_DOT[subStatus]} animate-pulse`} />
@@ -1214,26 +1232,47 @@ export default function Settings() {
                       {subStatus === 'active' && (
                         <>
                           <Button size="sm" variant="outline" disabled={subActionLoading} onClick={() => updateSub('pause')}>Pause</Button>
-                          <Button size="sm" variant="outline" disabled={subActionLoading} onClick={() => updateSub('cancel')}>Cancel</Button>
                         </>
-                      )}
-                      {subStatus === 'past_due' && (
-                        <Button size="sm" variant="outline" disabled={subActionLoading} onClick={() => updateSub('cancel')}>Cancel</Button>
                       )}
                       {subStatus === 'paused' && (
                         <>
                           <Button size="sm" disabled={subActionLoading} onClick={() => updateSub('unpause')}>Resume</Button>
-                          <Button size="sm" variant="outline" disabled={subActionLoading} onClick={() => updateSub('cancel')}>Cancel</Button>
                         </>
                       )}
                       {subStatus === 'canceled' && (
                         <Button size="sm" disabled={subActionLoading} onClick={() => updateSub('resume')}>Resume</Button>
+                      )}
+                      {hasSubscription && subStatus !== 'canceled' && (
+                        <Button size="sm" variant="outline" disabled={subActionLoading} onClick={() => { setSubError(''); setShowCancelSubscription(true); }}>
+                          Cancel subscription
+                        </Button>
                       )}
                       {subStatus === 'inactive' && (
                         <Button size="sm" onClick={() => navigate('/pricing')}>View plans</Button>
                       )}
                     </div>
                   </div>
+
+                  <Dialog open={showCancelSubscription} onOpenChange={open => { if (!subActionLoading) setShowCancelSubscription(open); }}>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Cancel your subscription?</DialogTitle>
+                        <DialogDescription>
+                          Automatic renewal will stop. You keep your paid features until{' '}
+                          {currentPeriodEnd ? new Date(currentPeriodEnd).toLocaleDateString() : 'the end of your current billing period'}.
+                          {' '}Your account will stay available on the Free plan afterward.
+                        </DialogDescription>
+                      </DialogHeader>
+                      {subError && <p role="alert" className="text-sm text-destructive">{subError}</p>}
+                      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                        <Button variant="outline" disabled={subActionLoading} onClick={() => setShowCancelSubscription(false)}>Keep subscription</Button>
+                        <Button variant="destructive" disabled={subActionLoading} onClick={() => updateSub('cancel')}>
+                          {subActionLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                          Confirm cancellation
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
 
                   <a
                     href={STRIPE_BILLING_PORTAL_URL}

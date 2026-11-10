@@ -19,6 +19,7 @@ const AppShell = lazy(() =>
 // Route-level code splitting — each page loads only when navigated to
 const Landing        = lazy(() => import("./pages/Landing"));
 const About          = lazy(() => import("./pages/About"));
+const KnowledgeBase  = lazy(() => import("./pages/KnowledgeBase"));
 const Contact        = lazy(() => import("./pages/Contact"));
 const Agencies       = lazy(() => import("./pages/Agencies"));
 const Features       = lazy(() => import("./pages/Features"));
@@ -86,6 +87,9 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/about" element={<About />} />
+            <Route path="/faq" element={<KnowledgeBase />} />
+            <Route path="/blog" element={<KnowledgeBase />} />
+            <Route path="/blog/:slug" element={<KnowledgeBase />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/status" element={<Status />} />
             <Route path="/agencies" element={<Agencies />} />

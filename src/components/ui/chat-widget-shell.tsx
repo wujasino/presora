@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle, X, ArrowUp, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ChatMessageContent } from './chat-message-content';
+import { useTranslation } from '@/lib/locale';
 
 export interface ChatMsg {
   role: 'user' | 'assistant';
@@ -59,6 +60,7 @@ export function ChatWidgetShell({
   positionClassName = 'bottom-24 right-6',
   hideUntilScrolled = false,
 }: ChatWidgetShellProps) {
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -134,13 +136,13 @@ export function ChatWidgetShell({
                 type="button"
                 onClick={() => { onOpenChange(false); launcherRef.current?.focus(); }}
                 className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-                aria-label="Close chat"
+                aria-label={t('chat_close')}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div ref={scrollRef} role="log" aria-label="Conversation" aria-live="polite" className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-5 space-y-5">
+            <div ref={scrollRef} role="log" aria-label={t('chat_conversation')} aria-live="polite" className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-5 space-y-5">
               {messages.map((m, i) => (
                 <div key={i} className="space-y-1.5">
                   <div className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
@@ -169,14 +171,14 @@ export function ChatWidgetShell({
                 <div className="flex justify-start">
                   <div role="status" className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/60 rounded-xl px-3 py-2">
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground" />
-                    Thinking…
+                    {t('chat_thinking')}
                   </div>
                 </div>
               )}
               {error && (
                 <div role="alert" className="text-xs text-destructive bg-destructive/5 border border-destructive/20 rounded-lg px-3 py-3">
                   <p>{error}</p>
-                  {onRetry && <button type="button" onClick={onRetry} disabled={loading} className="mt-2 font-semibold underline underline-offset-4 disabled:opacity-50">Try again</button>}
+                  {onRetry && <button type="button" onClick={onRetry} disabled={loading} className="mt-2 font-semibold underline underline-offset-4 disabled:opacity-50">{t('chat_retry')}</button>}
                 </div>
               )}
               {messages.length === 1 && !loading && suggestions && suggestions.length > 0 && (
@@ -209,8 +211,8 @@ export function ChatWidgetShell({
                     if (!loading && input.trim()) onSend(input);
                   }
                 }}
-                placeholder="Ask a question…"
-                aria-label="Ask a question"
+                placeholder={t('chat_input_placeholder')}
+                aria-label={t('chat_input_aria')}
                 maxLength={2000}
                 className="flex-1 min-w-0 resize-none px-3 py-2 rounded-xl bg-background border border-[hsl(var(--glass-border))] text-base sm:text-sm text-foreground placeholder:text-muted-foreground/60 outline-hidden focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
               />
@@ -218,7 +220,7 @@ export function ChatWidgetShell({
                 type="submit"
                 disabled={loading || !input.trim()}
                 className="w-9 h-9 shrink-0 rounded-lg bg-primary text-primary-foreground flex items-center justify-center disabled:opacity-40 transition-opacity active:scale-[0.96]"
-                aria-label="Send"
+                aria-label={t('chat_send')}
               >
                 <ArrowUp className="w-4 h-4" />
               </button>
@@ -237,7 +239,7 @@ export function ChatWidgetShell({
         onClick={() => onOpenChange(!open)}
         whileTap={{ scale: 0.94 }}
         className="w-12 h-12 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 flex items-center justify-center hover:bg-primary/90 transition-colors"
-        aria-label={open ? 'Close chat' : 'Open chat'}
+        aria-label={open ? t('chat_close') : t('chat_open')}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.span

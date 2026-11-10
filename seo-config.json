@@ -1,15 +1,15 @@
 {
   "/": {
     "title": "Autonomous AI Reputation Guard | Presora",
-    "description": "Presora continuously monitors how leading AI models describe and recommend your brand, detects evidence-backed risks and turns them into prioritized actions. Built for SEO teams and digital agencies."
+    "description": "Presora measures how AI assistants describe, mention and recommend your brand, then turns evidence from those answers into prioritized actions. Built for SEO teams and digital agencies."
   },
   "/about": {
-    "title": "About Presora | AI Brand Visibility Scanner",
-    "description": "Presora is a SaaS tool, founded in 2024, that measures how ChatGPT, Claude, Gemini and other AI models perceive a brand across 5 dimensions: authority, sentiment, accuracy, mentions and recency."
+    "title": "About Presora | Autonomous AI Reputation Guard",
+    "description": "Learn what Presora measures, who builds it and the high-level technology behind its AI brand visibility platform."
   },
   "/pricing": {
     "title": "Pricing | Presora",
-    "description": "Compare Presora plans — Free, Solo and Growth. Weekly AI visibility monitoring, competitor comparison, API access and alerts across ChatGPT, Claude and Gemini."
+    "description": "Compare Presora plans for AI brand visibility analysis, competitor research, monitoring and API access."
   },
   "/contact": {
     "title": "Contact | Presora",
@@ -26,6 +26,30 @@
   "/features": {
     "title": "Features | Presora",
     "description": "Set up brand monitoring by describing it in plain language, and see how Presora compares to typical AI visibility trackers."
+  },
+  "/faq": {
+    "title": "AI Brand Visibility FAQ | Presora",
+    "description": "Answers to common questions about ChatGPT brand mentions, AI visibility measurement, Perplexity, GEO, SEO and Presora."
+  },
+  "/blog": {
+    "title": "AI Visibility Guides & Research | Presora",
+    "description": "Practical guides to AI brand visibility, GEO, Perplexity, structured data and interpreting AI Visibility Scores."
+  },
+  "/blog/how-to-check-brand-mentions-in-chatgpt": {
+    "title": "How to Check Whether ChatGPT Mentions Your Brand | Presora",
+    "description": "A repeatable way to check brand mentions in ChatGPT, record the evidence and compare results over time."
+  },
+  "/blog/what-affects-ai-visibility-score": {
+    "title": "What Affects an AI Visibility Score? | Presora",
+    "description": "Learn what Presora's five AI visibility dimensions measure and why scores differ between products and prompts."
+  },
+  "/blog/ai-visibility-vs-seo-and-orm": {
+    "title": "AI Visibility vs. SEO vs. Online Reputation Management | Presora",
+    "description": "Compare AI brand visibility, traditional SEO and online reputation management: what each measures and where they overlap."
+  },
+  "/blog/improve-brand-visibility-in-perplexity": {
+    "title": "How to Improve Brand Visibility in Perplexity | Presora",
+    "description": "A practical checklist for making brand information clear, accessible and well-sourced for Perplexity and other answer engines."
   },
   "/docs/api": {
     "title": "API & Webhooks Documentation | Presora",

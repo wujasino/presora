@@ -1,0 +1,528 @@
+{
+  "/": {
+    "title": "Autonomous AI Reputation Guard | Presora",
+    "description": "Presora measures how AI assistants describe, mention and recommend your brand, then turns evidence from those answers into prioritized actions.",
+    "schemaType": "WebPage",
+    "eyebrow": "Your Autonomous AI Reputation Guard",
+    "h1": "See how AI describes your brand",
+    "intro": "Presora is a brand visibility platform for generative AI. It checks how AI assistants mention and describe your brand, compares those answers with competitors, and highlights practical ways to improve your presence.",
+    "sections": [
+      {
+        "title": "What Presora measures",
+        "paragraphs": [
+          "A Presora analysis evaluates brand answers across five dimensions: authority, sentiment, accuracy, mentions and recency. The score is a Presora product metric, not a universal ranking shared by AI providers.",
+          "Presora supports six AI model sources on eligible plans: GPT-4o, Claude, Gemini, Perplexity, Mistral and Llama. A scan typically takes about 15 seconds; model availability and response times can vary."
+        ],
+        "bullets": [
+          "Authority: whether answers support the brand with credible sources.",
+          "Sentiment: how positively or negatively the brand is described.",
+          "Accuracy: whether model answers get facts about the brand right.",
+          "Mentions: whether the brand appears in relevant category answers.",
+          "Recency: whether answers reflect current information."
+        ]
+      },
+      {
+        "title": "From AI visibility measurement to action",
+        "paragraphs": [
+          "Presora keeps the underlying model answers alongside the score so teams can inspect what a model said, compare brand and competitor visibility, and prioritize the next steps. Recurring monitoring and alerts help teams notice changes over time."
+        ],
+        "links": [
+          { "label": "Explore Presora features", "href": "/features" },
+          { "label": "Compare plans and current prices", "href": "/pricing" },
+          { "label": "Read answers to common questions", "href": "/faq" },
+          { "label": "Explore the Presora knowledge base", "href": "/blog" }
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "What does Presora actually do?",
+        "answer": "Presora asks AI assistants which brands they recommend in a category, compares your brand with competitors, explains the signals behind the gap, and ranks practical actions to address it."
+      },
+      {
+        "question": "How long does a Presora analysis take?",
+        "answer": "A scan typically takes about 15 seconds. Actual response times can vary with model and provider availability."
+      },
+      {
+        "question": "Which AI assistants can Presora check?",
+        "answer": "Eligible plans can analyze six sources: GPT-4o, Claude, Gemini, Perplexity, Mistral and Llama. The models available depend on the plan."
+      },
+      {
+        "question": "What is an AI visibility score?",
+        "answer": "Presora's AI Visibility Score summarizes five product-specific signals: authority, sentiment, accuracy, mentions and recency. It is not a universal score issued by ChatGPT or another AI provider."
+      },
+      {
+        "question": "Can I compare my brand with competitors?",
+        "answer": "Yes. Eligible plans let you compare how your brand and competitors appear in AI answers using the same analysis criteria."
+      },
+      {
+        "question": "Does structured data guarantee that AI will recommend my brand?",
+        "answer": "No. Structured data can help systems interpret a page, but it does not guarantee rankings, citations or recommendations in any AI answer."
+      }
+    ]
+  },
+  "/about": {
+    "title": "About Presora | Autonomous AI Reputation Guard",
+    "description": "Learn what Presora measures, who builds it and the high-level technology behind its AI brand visibility platform.",
+    "schemaType": "AboutPage",
+    "eyebrow": "About Presora",
+    "h1": "A clearer view of your brand in AI answers",
+    "intro": "Presora is an independently operated SaaS product founded in 2024 by Patryk Rybacki. It helps teams understand how AI assistants describe, mention and recommend brands.",
+    "sections": [
+      {
+        "title": "What the product does",
+        "paragraphs": [
+          "Presora runs brand queries across supported AI models, keeps the answers behind its measurements, and evaluates results across five dimensions: authority, sentiment, accuracy, mentions and recency. A typical scan takes about 15 seconds, although response times vary."
+        ],
+        "bullets": [
+          "Measure visibility in six AI model sources on eligible plans.",
+          "Compare brand answers with competitor answers.",
+          "Review evidence and prioritized recommendations.",
+          "Track changes with recurring monitoring and alerts."
+        ]
+      },
+      {
+        "title": "People and technology",
+        "paragraphs": [
+          "Presora is founded and operated by Patryk Rybacki. The product is built with React, TypeScript and Vite, with PostgreSQL and Supabase for data and authentication, Netlify Functions for server-side tasks, and external AI model providers for analysis."
+        ],
+        "links": [
+          { "label": "Contact the Presora team", "href": "/contact" },
+          { "label": "Read the privacy policy", "href": "/polityka-prywatnosci" }
+        ]
+      },
+      {
+        "title": "Independent and evidence-led",
+        "paragraphs": [
+          "Presora does not publish fabricated customer quotes, case-study outcomes or industry-wide score claims. Product metrics describe what Presora measures; they do not guarantee that an AI assistant will mention or recommend a brand."
+        ]
+      }
+    ]
+  },
+  "/pricing": {
+    "title": "Pricing | Presora",
+    "description": "Compare Presora plans for AI brand visibility analysis, competitor research, monitoring and API access.",
+    "schemaType": "WebPage",
+    "eyebrow": "Presora plans",
+    "h1": "Choose a plan for your AI visibility work",
+    "intro": "Presora plans range from a free starting point to team and agency options. Prices below are the published monthly USD prices; check the pricing page for annual billing, availability and current terms.",
+    "offers": [
+      { "name": "Free", "price": "0", "priceCurrency": "USD", "description": "3 free brand analyses." },
+      { "name": "Starter", "price": "39", "priceCurrency": "USD", "description": "5 brand analyses per month." },
+      { "name": "Solo", "price": "59", "priceCurrency": "USD", "description": "15 brand analyses per month, brand knowledge context and CSV export." },
+      { "name": "Business", "price": "99", "priceCurrency": "USD", "description": "50 analyses per month, all six model sources, competitor comparison and API access." },
+      { "name": "Agency", "price": "199", "priceCurrency": "USD", "description": "Unlimited analyses, multiple client brands and white-label PDF reports." }
+    ],
+    "sections": [
+      {
+        "title": "What is included",
+        "paragraphs": [
+          "All plans start with brand visibility analysis. Higher plans add more monthly analyses, additional model sources, brand knowledge context, competitor comparison, exports, API access or agency reporting."
+        ],
+        "bullets": [
+          "Free: 3 analyses to try the product.",
+          "Starter: 5 analyses per month and three model sources.",
+          "Solo: 15 analyses per month, brand knowledge context and CSV export.",
+          "Business: 50 analyses per month, six model sources, competitor comparison and API access.",
+          "Agency: unlimited analyses, multi-client use and white-label PDF reports."
+        ],
+        "links": [
+          { "label": "See all current plan details", "href": "/pricing" },
+          { "label": "Start a free brand scan", "href": "/brand-visibility" }
+        ]
+      }
+    ]
+  },
+  "/features": {
+    "title": "Features | Presora",
+    "description": "See how Presora measures AI brand visibility, compares competitors and turns model answers into prioritized actions.",
+    "schemaType": "WebPage",
+    "eyebrow": "Product",
+    "h1": "Measure, understand and improve AI brand visibility",
+    "intro": "Presora combines multi-model brand analysis with evidence from model answers, competitor comparison and practical recommendations.",
+    "sections": [
+      {
+        "title": "A five-dimension visibility score",
+        "paragraphs": [
+          "Presora evaluates authority, sentiment, accuracy, mentions and recency. The score is a product-specific measurement that helps teams compare scans over time; it is not an official score from an AI provider."
+        ]
+      },
+      {
+        "title": "Answers, competitors and next steps",
+        "paragraphs": [
+          "Review the model responses behind a result, see how eligible competitors appear in the same category, and use prioritized recommendations to plan what to improve. Monitoring features can repeat scans and alert teams to changes."
+        ],
+        "links": [
+          { "label": "Learn about API access", "href": "/docs/api" },
+          { "label": "Compare plans", "href": "/pricing" }
+        ]
+      }
+    ]
+  },
+  "/docs/api": {
+    "title": "API & Webhooks Documentation | Presora",
+    "description": "Learn how to integrate Presora's REST API and webhooks to run AI brand visibility scans and retrieve analysis results.",
+    "schemaType": "WebPage",
+    "eyebrow": "Documentation",
+    "h1": "Presora API and webhooks",
+    "intro": "Presora provides a REST API for programmatic brand analysis and webhooks for event notifications. API access depends on the selected plan.",
+    "sections": [
+      {
+        "title": "Base URL and format",
+        "paragraphs": [
+          "The Presora API uses HTTPS and JSON request and response bodies. The base URL is https://www.presora.app/api/v1."
+        ],
+        "code": "https://www.presora.app/api/v1"
+      },
+      {
+        "title": "Authentication",
+        "paragraphs": [
+          "Create an API key in the Developers area and send it as a Bearer token in the Authorization header. Keys are shown once when created; store them in a secret manager and never commit them to source control."
+        ],
+        "code": "Authorization: Bearer YOUR_API_KEY"
+      },
+      {
+        "title": "Run a brand analysis",
+        "paragraphs": [
+          "POST /api/v1/analyze runs a brand visibility analysis and returns its result in the same response. It is synchronous and typically takes 5–15 seconds. The number of model sources depends on the plan."
+        ],
+        "code": "curl -X POST https://www.presora.app/api/v1/analyze -H \"Authorization: Bearer $PRESORA_API_KEY\" -H \"Content-Type: application/json\" -d '{\"brand\":\"Example brand\"}'"
+      },
+      {
+        "title": "Analysis response",
+        "paragraphs": [
+          "A successful response contains the analysis ID, brand name, creation time, overall score, five dimension scores and the model-level sources returned for the selected plan."
+        ],
+        "code": "{\\n  \"id\": \"analysis-id\",\\n  \"brandName\": \"Example brand\",\\n  \"createdAt\": \"2026-10-29T12:00:00Z\",\\n  \"trustScore\": 87,\\n  \"authority\": 85,\\n  \"sentiment\": 78,\\n  \"accuracy\": 73,\\n  \"mentions\": 70,\\n  \"recency\": 78,\\n  \"sources\": [{ \"model\": \"GPT-4o\", \"sentiment\": \"Positive\", \"score\": 85 }]\\n}"
+      },
+      {
+        "title": "Retrieve one analysis",
+        "paragraphs": [
+          "GET /api/v1/analyses?id={id} returns a previously stored analysis only when it belongs to the account authenticated by the API key."
+        ],
+        "code": "curl \"https://www.presora.app/api/v1/analyses?id=ANALYSIS_ID\" -H \"Authorization: Bearer $PRESORA_API_KEY\""
+      },
+      {
+        "title": "List analyses",
+        "paragraphs": [
+          "GET /api/v1/analyses returns up to the 50 newest analyses for the authenticated account. Pagination and filters are not currently available."
+        ],
+        "code": "curl https://www.presora.app/api/v1/analyses -H \"Authorization: Bearer $PRESORA_API_KEY\""
+      },
+      {
+        "title": "Webhooks",
+        "paragraphs": [
+          "Register a destination URL in the Developers area and select the events to receive. Presora sends a JSON POST request with an X-Presora-Signature header. A delivery times out after 8 seconds; a non-2xx response or timeout is marked as failed. Automatic retries are not currently available, so check Recent deliveries in the dashboard."
+        ],
+        "code": "{\\n  \"event\": \"analysis.completed\",\\n  \"timestamp\": \"2026-10-29T12:00:00Z\",\\n  \"data\": { \"id\": \"analysis-id\", \"brandName\": \"Example brand\", \"trustScore\": 87 }\\n}"
+      },
+      {
+        "title": "Webhook events",
+        "paragraphs": [
+          "Available events are analysis.completed, analysis.failed, sentiment.dropped and score.changed. sentiment.dropped fires when sentiment falls below its threshold (60 by default); score.changed fires when visibility changes by at least five points compared with the previous analysis."
+        ],
+        "bullets": [
+          "analysis.completed — an analysis finished successfully.",
+          "analysis.failed — an analysis did not complete successfully.",
+          "sentiment.dropped — sentiment fell below its configured threshold.",
+          "score.changed — the visibility score changed by at least five points."
+        ]
+      },
+      {
+        "title": "Errors and rate limits",
+        "paragraphs": [
+          "The API returns standard HTTP status codes. POST /api/v1/analyze is limited to 10 requests per minute per account and returns 429 when the limit is exceeded. Monthly analysis limits follow the account plan."
+        ],
+        "bullets": [
+          "400 — invalid request body or a required field is missing.",
+          "401 — API key is missing, invalid or revoked.",
+          "404 — the resource does not exist or is not owned by the account.",
+          "429 — the rate limit was exceeded.",
+          "500 — an internal error occurred."
+        ],
+        "links": [
+          { "label": "Review plans with API access", "href": "/pricing" }
+        ]
+      }
+    ]
+  },
+  "/faq": {
+    "title": "AI Brand Visibility FAQ | Presora",
+    "description": "Answers to common questions about ChatGPT brand mentions, AI visibility measurement, Perplexity, GEO, SEO and Presora.",
+    "schemaType": "FAQPage",
+    "eyebrow": "Frequently asked questions",
+    "h1": "AI brand visibility: questions and answers",
+    "intro": "Clear answers about measuring brand mentions in AI assistants, understanding Presora's score and improving the information available about your brand.",
+    "sections": [
+      {
+        "title": "About AI brand visibility",
+        "paragraphs": [
+          "AI answers can vary by model, prompt, date and available sources. Treat a scan as a dated measurement, keep the prompt and context consistent, and verify important claims against the cited source."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "What is Presora?",
+        "answer": "Presora is an AI brand visibility platform. It checks how supported AI assistants mention and describe a brand, compares the results with competitors, and prioritizes practical actions."
+      },
+      {
+        "question": "How can I check whether ChatGPT mentions my brand?",
+        "answer": "Ask a clear, non-leading question about your category in a fresh ChatGPT conversation, then record the exact prompt, date, model and answer. Repeat the same check later and compare the results. Presora automates repeatable brand analysis across supported models."
+      },
+      {
+        "question": "How can I improve my brand's visibility in Perplexity?",
+        "answer": "Publish useful, original pages with clear facts and sources; make sure important content is available as readable HTML; keep your brand description consistent; and earn accurate references from relevant publishers. Then measure changes over time. These steps can improve clarity and discoverability, but cannot guarantee a Perplexity citation."
+      },
+      {
+        "question": "How does AI visibility differ from traditional SEO?",
+        "answer": "Traditional SEO focuses on how pages appear in search results. AI visibility measures whether and how assistants mention a brand in generated answers. The practices can overlap, but a strong search ranking does not guarantee that an AI assistant will mention the brand."
+      },
+      {
+        "question": "How is AI visibility different from online reputation management?",
+        "answer": "Online reputation management focuses on public perception and feedback such as reviews and media coverage. AI visibility analysis focuses on how AI answers represent a brand. Reputation signals can influence what people publish and what models retrieve, but the two disciplines measure different things."
+      },
+      {
+        "question": "How does Presora's AI Visibility Score work?",
+        "answer": "Presora summarizes five product-specific dimensions: authority, sentiment, accuracy, mentions and recency. The score helps compare brand scans; it is not a universal industry standard or an official score from an AI provider."
+      },
+      {
+        "question": "Does adding Schema.org markup guarantee AI recommendations?",
+        "answer": "No. Structured data describes page content in a machine-readable format. It can help search systems interpret a page, but it does not guarantee indexing, rich results, citations or recommendations."
+      },
+      {
+        "question": "Does Presora publish customer case studies?",
+        "answer": "Presora does not currently publish customer case studies or quantified customer outcomes. Product metrics such as five scoring dimensions and supported model sources describe the product, not customer results."
+      }
+    ],
+    "links": [
+      { "label": "Explore the Presora guides", "href": "/blog" },
+      { "label": "Learn about the product and its team", "href": "/about" }
+    ]
+  },
+  "/blog": {
+    "title": "AI Visibility Guides & Research | Presora",
+    "description": "Practical guides to AI brand visibility, GEO, Perplexity, structured data and interpreting AI Visibility Scores.",
+    "schemaType": "CollectionPage",
+    "eyebrow": "Presora knowledge base",
+    "h1": "Guides to AI brand visibility",
+    "intro": "Original, practical explainers for teams learning how AI assistants describe brands. The guidance separates measurable product facts from recommendations and avoids promising rankings or citations.",
+    "sections": [
+      {
+        "title": "Guides",
+        "paragraphs": [
+          "Each guide includes a publication date and references to primary documentation where applicable. Presora will add customer case studies only when results can be substantiated and published with permission."
+        ]
+      }
+    ],
+    "articles": [
+      {
+        "href": "/blog/how-to-check-brand-mentions-in-chatgpt",
+        "title": "How to check whether ChatGPT mentions your brand",
+        "description": "A repeatable manual method for checking brand mentions and keeping useful evidence."
+      },
+      {
+        "href": "/blog/what-affects-ai-visibility-score",
+        "title": "What affects an AI Visibility Score?",
+        "description": "Understand the five signals Presora measures and why AI visibility is not one universal score."
+      },
+      {
+        "href": "/blog/ai-visibility-vs-seo-and-orm",
+        "title": "AI visibility vs. SEO vs. online reputation management",
+        "description": "What each discipline measures, where they overlap and why one does not replace the others."
+      },
+      {
+        "href": "/blog/improve-brand-visibility-in-perplexity",
+        "title": "How to improve the information Perplexity can find about your brand",
+        "description": "A practical checklist for crawlable, well-sourced pages without promising citations."
+      }
+    ]
+  },
+  "/blog/how-to-check-brand-mentions-in-chatgpt": {
+    "title": "How to Check Whether ChatGPT Mentions Your Brand | Presora",
+    "description": "A repeatable way to check brand mentions in ChatGPT, record the evidence and compare results over time.",
+    "schemaType": "BlogPosting",
+    "author": "Presora",
+    "eyebrow": "AI visibility guide",
+    "h1": "How to check whether ChatGPT mentions your brand",
+    "intro": "A single AI answer is only a snapshot: responses can change with the prompt, model, date and available sources. Use a consistent process to make comparisons more useful.",
+    "datePublished": "2026-10-29",
+    "sections": [
+      {
+        "title": "Keep a simple evidence log",
+        "paragraphs": [
+          "Record the exact question, the date, the model or product selected, the complete answer and any cited sources. Note whether your brand appears, how it is described, and which alternatives are recommended. Do not treat one response as a representative market-wide measurement."
+        ],
+        "bullets": [
+          "Save the full answer rather than only a screenshot of the first sentence.",
+          "Separate direct citations from unsourced statements.",
+          "Repeat the check with the same prompt before changing the wording."
+        ]
+      },
+      {
+        "title": "What a manual check cannot tell you",
+        "paragraphs": [
+          "A manual conversation does not show how often a brand appears across many prompts, model providers or competitors. It is useful for qualitative inspection, but repeated and comparable measurements are needed to identify patterns. Presora analyzes supported models and stores answers with the corresponding results."
+        ],
+        "links": [
+          { "label": "Read the AI visibility FAQ", "href": "/faq" },
+          { "label": "See how Presora works", "href": "/features" }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "name": "Choose a specific category question",
+        "text": "Write a neutral question a potential customer might ask, such as asking for products or providers in a clearly defined category and market."
+      },
+      {
+        "name": "Run it in a fresh conversation",
+        "text": "Use the same AI product and model setting each time. Avoid adding information that suggests the answer you want."
+      },
+      {
+        "name": "Record the prompt and answer",
+        "text": "Save the exact prompt, date, selected model, full response and any citations so the result can be checked later."
+      },
+      {
+        "name": "Compare brands and repeat",
+        "text": "Note which brands appear, how they are described and which sources are cited. Repeat with the same setup on a later date before drawing conclusions."
+      }
+    ],
+    "sources": [
+      {
+        "label": "OpenAI bot documentation",
+        "href": "https://platform.openai.com/docs/bots"
+      }
+    ]
+  },
+  "/blog/what-affects-ai-visibility-score": {
+    "title": "What Affects an AI Visibility Score? | Presora",
+    "description": "Learn what Presora's five AI visibility dimensions measure and why scores differ between products and prompts.",
+    "schemaType": "BlogPosting",
+    "author": "Presora",
+    "eyebrow": "Measurement guide",
+    "h1": "What affects an AI Visibility Score?",
+    "intro": "There is no single industry-wide AI Visibility Score defined by model providers. Presora's score is a product metric that summarizes five dimensions of the answers collected in a scan.",
+    "datePublished": "2026-10-29",
+    "sections": [
+      {
+        "title": "Five dimensions Presora measures",
+        "paragraphs": [
+          "Each dimension describes a different pattern in model answers. Together they help teams inspect results; they should not be read as a promise of search rank or future AI recommendations."
+        ],
+        "bullets": [
+          "Authority: whether the answers present the brand as a credible reference.",
+          "Sentiment: whether the brand is described positively, neutrally or negatively.",
+          "Accuracy: whether factual statements about the brand are correct.",
+          "Mentions: whether the brand appears in relevant category answers.",
+          "Recency: whether the answers reflect current information about the brand."
+        ]
+      },
+      {
+        "title": "Why scores can change",
+        "paragraphs": [
+          "Generative answers are not fixed search-result positions. Providers update models and retrieval systems, and responses can vary by question, context and date. Compare the same prompts and model sources over time, inspect the underlying answers, and verify citations before treating a change as meaningful."
+        ],
+        "links": [
+          { "label": "Compare Presora plans", "href": "/pricing" },
+          { "label": "Read the full FAQ", "href": "/faq" }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "label": "Google Search Central: structured data introduction",
+        "href": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data"
+      }
+    ]
+  },
+  "/blog/ai-visibility-vs-seo-and-orm": {
+    "title": "AI Visibility vs. SEO vs. Online Reputation Management | Presora",
+    "description": "Compare AI brand visibility, traditional SEO and online reputation management: what each measures and where they overlap.",
+    "schemaType": "BlogPosting",
+    "author": "Presora",
+    "eyebrow": "GEO explainer",
+    "h1": "AI visibility vs. SEO vs. online reputation management",
+    "intro": "These disciplines overlap, but they answer different questions. A search ranking, a review rating and a brand mention in an AI answer are not interchangeable measurements.",
+    "datePublished": "2026-10-29",
+    "sections": [
+      {
+        "title": "Traditional search engine optimization",
+        "paragraphs": [
+          "SEO improves the accessibility, relevance and presentation of pages in traditional search results. Teams commonly track rankings, organic visits, indexing and conversions. A page ranking in search does not guarantee that an AI answer will cite or recommend its brand."
+        ]
+      },
+      {
+        "title": "Online reputation management",
+        "paragraphs": [
+          "ORM monitors and responds to public perceptions, reviews, press coverage and other reputation signals. These sources can shape what customers and AI systems encounter, but ORM does not by itself measure how models represent a brand in generated answers."
+        ]
+      },
+      {
+        "title": "AI visibility and GEO",
+        "paragraphs": [
+          "AI visibility asks whether and how a brand appears in generated answers, which competitors appear instead and what sources are cited. GEO is a common name for work that makes brand information clearer and more useful across generative search experiences. Results vary by model, prompt and time, so measurement should include the underlying answer rather than a score alone."
+        ],
+        "links": [
+          { "label": "See Presora's five measurement dimensions", "href": "/about" },
+          { "label": "Learn how to check brand mentions", "href": "/blog/how-to-check-brand-mentions-in-chatgpt" }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "label": "Google Search Central: SEO starter guide",
+        "href": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"
+      }
+    ]
+  },
+  "/blog/improve-brand-visibility-in-perplexity": {
+    "title": "How to Improve Brand Visibility in Perplexity | Presora",
+    "description": "A practical checklist for making brand information clear, accessible and well-sourced for Perplexity and other answer engines.",
+    "schemaType": "BlogPosting",
+    "author": "Presora",
+    "eyebrow": "Practical checklist",
+    "h1": "How to improve the information Perplexity can find about your brand",
+    "intro": "No site change can guarantee that Perplexity cites a page. You can, however, make important information easier to crawl, understand and verify.",
+    "datePublished": "2026-10-29",
+    "sections": [
+      {
+        "title": "Make important facts easy to access",
+        "paragraphs": [
+          "Put essential explanations in readable HTML instead of relying entirely on scripts, images or interactive widgets. Use a clear page title, one descriptive main heading, descriptive subheadings, and short paragraphs that answer specific questions."
+        ],
+        "bullets": [
+          "State the organization's name, product category and current product facts consistently.",
+          "Use descriptive links and keep key pages reachable through normal navigation.",
+          "Keep robots.txt and any CDN or firewall rules aligned with the crawlers you choose to allow.",
+          "Add structured data only when it accurately describes content visible on the page.",
+          "Cite primary sources for claims and update content when facts change."
+        ]
+      },
+      {
+        "title": "Measure before and after",
+        "paragraphs": [
+          "Capture the questions, date, model and sources used for a baseline. After changes, repeat the same questions and compare the actual answers. Search and AI systems make independent decisions; improved accessibility and clarity do not guarantee a mention, citation or ranking."
+        ],
+        "links": [
+          { "label": "Learn about Schema.org software markup", "href": "https://schema.org/SoftwareApplication" },
+          { "label": "Read Perplexity's crawler guidance", "href": "https://docs.perplexity.ai/guides/bots" }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "label": "Google Search Central: JavaScript SEO basics",
+        "href": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics"
+      },
+      {
+        "label": "Perplexity crawler documentation",
+        "href": "https://docs.perplexity.ai/guides/bots"
+      },
+      {
+        "label": "Schema.org",
+        "href": "https://schema.org/"
+      }
+    ]
+  }
+}

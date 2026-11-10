@@ -18,6 +18,7 @@ import { fireWebhooksForEvent } from './_lib/webhookDelivery.js';
 import { getScanSettings } from './_lib/appSettings.js';
 import { queueAnalysisLifecycle } from './_lib/resendLifecycle.js';
 import { getAnalysisLimit } from './_lib/analysisLimits.js';
+import { reserveScan, releaseScan } from './_lib/scanGuard.js';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -57,6 +58,7 @@ export const handler = async (event) => {
   }
 
   let brandName;
+  let scanToken;
   try {
     const body = JSON.parse(event.body || '{}');
     brandName = String(body.brand || '').trim().slice(0, 500);
@@ -102,6 +104,9 @@ export const handler = async (event) => {
     const planTier = PLAN_TIER[String(profile?.plan || 'free').toLowerCase()] ?? 0;
     const models = OPENROUTER_MODELS.filter((m) => m.tier <= planTier);
 
+    const reservation = await reserveScan(supabaseAdmin, auth.userId, brandName);
+    if (!reservation.token) return { statusCode: reservation.statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(reservation.body) };
+    scanToken = reservation.token;
     const result = await runBrandScan({ supabaseAdmin, target: brandName, models, userId: auth.userId, openrouterEnabled: scanSettings.openrouterEnabled });
 
     // A fallback result is fabricated (deterministic, not from any real
@@ -172,5 +177,7 @@ export const handler = async (event) => {
     fireWebhooksForEvent(supabaseAdmin, { userId: auth.userId, event: 'analysis.failed', payload: { brandName, error: err.message } })
       .catch(() => {});
     return { statusCode: 500, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Analysis failed. Please try again.' }) };
+  } finally {
+    if (scanToken) await releaseScan(supabaseAdmin, auth.userId, scanToken);
   }
 };

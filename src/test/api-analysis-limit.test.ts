@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { runBrandScan } = vi.hoisted(() => ({
   runBrandScan: vi.fn(),
@@ -48,10 +48,16 @@ vi.mock('../../netlify/functions/_lib/resendLifecycle.js', () => ({
 
 describe('api-analyze monthly limit', () => {
   beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-10-21T10:00:00.000Z'));
     vi.resetModules();
     runBrandScan.mockReset();
     vi.stubEnv('SUPABASE_URL', 'https://example.supabase.co');
     vi.stubEnv('SUPABASE_SERVICE_KEY', 'service-role-placeholder');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('rejects an exhausted plan before calling any AI provider', async () => {

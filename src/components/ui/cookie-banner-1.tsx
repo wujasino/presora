@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Cookie, Shield, Info, X, ChevronDown, ChevronUp, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/lib/locale";
 type Prefs = {
   necessary: boolean;
   functional: boolean;
@@ -22,16 +23,17 @@ interface CookiePanelProps {
 }
 
 const CookiePanel = (props: CookiePanelProps) => {
+  const { t } = useTranslation();
   const {
-    title = "This site uses cookies",
-    message = "We use cookies to enhance your experience, analyze traffic and personalize content.",
-    acceptText = "Accept all",
-    customizeText = "Customize",
     icon = "cookie",
     className,
     privacyHref = "/privacy",
     termsHref = "/terms",
   } = props;
+  const title = props.title ?? t('cookie_title');
+  const message = props.message ?? t('cookie_message');
+  const acceptText = props.acceptText ?? t('cookie_accept');
+  const customizeText = props.customizeText ?? t('cookie_customize');
 
   const [visible, setVisible] = useState(false);
   const [render, setRender] = useState(false);
@@ -61,7 +63,7 @@ const CookiePanel = (props: CookiePanelProps) => {
     if (storedPrefs) {
       try {
         const parsed = JSON.parse(storedPrefs) as Prefs;
-        setPrefs({ necessary: true, ...parsed, necessary: true });
+        setPrefs({ ...parsed, necessary: true });
       } catch {
         // malformed stored prefs — ignore and keep defaults
       }
@@ -120,14 +122,14 @@ const CookiePanel = (props: CookiePanelProps) => {
             : "bg-background border-border hover:bg-accent cursor-pointer"
         )}
         aria-pressed={prefs[field]}
-        aria-label={`${title} cookie preference`}
+        aria-label={`${title} ${t('cookie_preference_suffix')}`}
       >
         {prefs[field] && <Check className="size-4" />}
       </button>
 
       <div className="flex-1">
         <div className="text-xs font-medium">
-          {title} {locked && <span className="text-[10px] text-muted-foreground">(required)</span>}
+          {title} {locked && <span className="text-[10px] text-muted-foreground">({t('cookie_required')})</span>}
         </div>
 
         <p className="text-[10px] text-muted-foreground mt-0.5">{desc}</p>
@@ -139,7 +141,7 @@ const CookiePanel = (props: CookiePanelProps) => {
     <div
       role="dialog"
       aria-live="polite"
-      aria-label="Cookie consent"
+      aria-label={t('cookie_dialog')}
       className="fixed inset-x-0 bottom-0 z-50"
     >
       <div
@@ -164,19 +166,19 @@ const CookiePanel = (props: CookiePanelProps) => {
               <div className="min-w-0">
                 <h2 className="text-sm font-semibold leading-5">{title}</h2>
                 <p className="text-xs leading-5 text-muted-foreground mt-0.5">
-                  {message} See our{" "}
+                  {message} {t('cookie_see_our')}{" "}
                   <a
                     href={privacyHref}
                     className="underline underline-offset-4 hover:text-foreground cursor-pointer"
                   >
-                    Privacy Policy
+                    {t('cookie_privacy')}
                   </a>{" "}
-                  and{" "}
+                  {t('cookie_and')}{" "}
                   <a
                     href={termsHref}
                     className="underline underline-offset-4 hover:text-foreground cursor-pointer"
                   >
-                    Terms & Conditions
+                    {t('cookie_terms')}
                   </a>
                   .
                 </p>
@@ -221,7 +223,7 @@ const CookiePanel = (props: CookiePanelProps) => {
             type="button"
             onClick={() => closeWithExit()}
             className="absolute top-2.5 right-3 sm:top-3.5 inline-flex size-7 items-center justify-center rounded-md hover:bg-foreground/5 cursor-pointer"
-            aria-label="Close"
+            aria-label={t('cookie_close')}
           >
             <X className="size-4 text-muted-foreground" />
           </button>
@@ -237,27 +239,27 @@ const CookiePanel = (props: CookiePanelProps) => {
             {showPrefs && (
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
               <PrefRow
-                title="Strictly necessary"
-                desc="Required for site functionality."
+                title={t('cookie_necessary_title')}
+                desc={t('cookie_necessary_desc')}
                 field="necessary"
                 locked
               />
 
               <PrefRow
-                title="Functional"
-                desc="Remembers your preferences."
+                title={t('cookie_functional_title')}
+                desc={t('cookie_functional_desc')}
                 field="functional"
               />
 
               <PrefRow
-                title="Analytics"
-                desc="Helps us improve the site."
+                title={t('cookie_analytics_title')}
+                desc={t('cookie_analytics_desc')}
                 field="analytics"
               />
 
               <PrefRow
-                title="Marketing"
-                desc="Personalized ads."
+                title={t('cookie_marketing_title')}
+                desc={t('cookie_marketing_desc')}
                 field="marketing"
               />
 
@@ -267,7 +269,7 @@ const CookiePanel = (props: CookiePanelProps) => {
                   onClick={() => setShowPrefs(false)}
                   className="px-2.5 py-1 rounded-md border border-border bg-muted text-muted-foreground text-xs hover:bg-muted/80 cursor-pointer"
                 >
-                  Cancel
+                  {t('cookie_cancel')}
                 </button>
 
                 <button
@@ -275,7 +277,7 @@ const CookiePanel = (props: CookiePanelProps) => {
                   onClick={savePreferences}
                   className="px-2.5 py-1 rounded-md bg-primary text-primary-foreground text-xs hover:bg-primary/90 cursor-pointer"
                 >
-                  Save preferences
+                  {t('cookie_save')}
                 </button>
               </div>
               </div>

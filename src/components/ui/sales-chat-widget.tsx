@@ -1,56 +1,54 @@
 import { useRef, useState } from 'react';
 import { ChatWidgetShell, type ChatMsg } from '@/components/ui/chat-widget-shell';
+import { useTranslation } from '@/lib/locale';
 
-const GREETING: ChatMsg = {
-  role: 'assistant',
-  text: "Hi, welcome to Presora. I can help you understand competitor insights, explore plans, or find the right next step for your team.\n\nWhat would you like to know?",
-};
-
-const SUGGESTIONS = [
-  'How can Presora help my agency?',
-  'How much does it cost?',
-  'Which AI models do you check?',
-];
-
-const getRouteLink = (text: string): ChatMsg['link'] => {
+const getRouteLink = (text: string, t: (key: string) => string): ChatMsg['link'] => {
   const question = text.toLowerCase();
 
   if (/\b(price|pricing|cost|plan|plans|cena|cennik|koszt|pakiet)\b/.test(question)) {
-    return { label: 'See all plans and pricing', href: '/pricing' };
+    return { label: t('sales_chat_link_pricing'), href: '/pricing' };
   }
   if (/\b(agency|agencies|agencj|white.label|client|clients)\b/.test(question)) {
-    return { label: 'Explore Presora for agencies', href: '/agencies' };
+    return { label: t('sales_chat_link_agencies'), href: '/agencies' };
   }
   if (/\b(api|webhook|integration|integrat|developer|developers)\b/.test(question)) {
-    return { label: 'See product features', href: '/features' };
+    return { label: t('sales_chat_link_features'), href: '/features' };
   }
   if (/\b(model|models|chatgpt|claude|gemini|perplexity|mistral|llama)\b/.test(question)) {
-    return { label: 'See the AI models we query', href: '/#hero-input' };
+    return { label: t('sales_chat_link_models'), href: '/#sample-report' };
   }
   if (/\b(report|reports|sample|action plan|recommendation)\b/.test(question)) {
-    return { label: 'View a sample report', href: '/#sample-report' };
+    return { label: t('sales_chat_link_report'), href: '/#sample-report' };
   }
   if (/\b(sign up|signup|register|start|free|trial|zał[oó]ż|zaczn)\b/.test(question)) {
-    return { label: 'Start your free audit', href: '/register' };
+    return { label: t('sales_chat_link_start'), href: '/register' };
   }
 
   return undefined;
 };
 
 export function SalesChatWidget() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMsg[]>([GREETING]);
+  const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const inFlight = useRef(false);
+  const greeting: ChatMsg = { role: 'assistant', text: t('sales_chat_greeting') };
+  const suggestions = [
+    t('sales_chat_suggestion_agency'),
+    t('sales_chat_suggestion_price'),
+    t('sales_chat_suggestion_models'),
+  ];
 
   const send = async (text: string, retry = false) => {
     const trimmed = text.trim();
     if (!trimmed || inFlight.current) return;
     inFlight.current = true;
     setError('');
-    const next = retry ? messages : [...messages, { role: 'user' as const, text: trimmed }];
+    const currentMessages = messages.length ? messages : [greeting];
+    const next = retry ? currentMessages : [...currentMessages, { role: 'user' as const, text: trimmed }];
     setMessages(next);
     setInput('');
     setLoading(true);
@@ -70,21 +68,22 @@ export function SalesChatWidget() {
         signal: controller.signal,
       });
       if (!res.ok) throw new Error(res.status === 429
-        ? 'You’ve sent a few questions quickly. Please wait a moment, then try again.'
-        : 'Presora couldn’t answer just now. Please try again.');
+        ? t('sales_chat_rate_limit')
+        : t('sales_chat_error'));
       const data = await res.json();
-      if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('The reply was empty. Please try again.');
+      if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error(t('sales_chat_empty_reply'));
       setMessages(m => [...m, {
         role: 'assistant',
         text: data.reply.trim(),
-        link: getRouteLink(trimmed),
+        link: getRouteLink(trimmed, t),
       }]);
     } catch (err) {
+      console.error('Sales chat request failed:', err);
       setError(err instanceof Error && err.name === 'AbortError'
-        ? 'This answer is taking longer than expected. Please try again.'
+        ? t('sales_chat_timeout')
         : err instanceof TypeError || err instanceof SyntaxError
-          ? 'We couldn’t connect to the assistant. Please try again.'
-          : err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+          ? t('sales_chat_connection_error')
+          : err instanceof Error ? err.message : t('sales_chat_error'));
     } finally {
       window.clearTimeout(timeout);
       inFlight.current = false;
@@ -94,19 +93,19 @@ export function SalesChatWidget() {
 
   return (
     <ChatWidgetShell
-      title="Ask Presora"
-      subtitle="AI assistant · Product & pricing"
+      title={t('sales_chat_title')}
+      subtitle={t('sales_chat_subtitle')}
       onRetry={() => {
         const last = messages[messages.length - 1];
         if (last?.role === 'user') void send(last.text, true);
       }}
-      messages={messages}
+      messages={messages.length ? messages : [greeting]}
       loading={loading}
       error={error}
       input={input}
       onInputChange={setInput}
       onSend={send}
-      suggestions={SUGGESTIONS}
+      suggestions={suggestions}
       open={open}
       onOpenChange={setOpen}
       hideUntilScrolled

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Instagram } from 'lucide-react';
 import { Wordmark } from '@/components/Wordmark';
+import { useTranslation } from '@/lib/locale';
 
 // lucide-react doesn't ship a TikTok glyph — hand-drawn to match the stroke
 // weight/viewBox of the lucide icons it sits next to in the socials row.
@@ -24,33 +25,35 @@ const DiscordIcon = ({ className }: { className?: string }) => (
 
 const LINK_GROUPS = [
   {
-    title: 'Product',
+    titleKey: 'footer_product',
     links: [
-      { label: 'Features', to: '/features' },
-      { label: 'Dashboard', to: '/dashboard' },
-      { label: 'Pricing', to: '/pricing' },
-      { label: 'For Agencies', to: '/agencies' },
+      { labelKey: 'landing_footer_features', to: '/features' },
+      { labelKey: 'footer_dashboard', to: '/dashboard' },
+      { labelKey: 'footer_pricing', to: '/pricing' },
+      { labelKey: 'landing_footer_agencies', to: '/agencies' },
     ],
   },
   {
-    title: 'Resources',
+    titleKey: 'landing_footer_resources',
     links: [
-      { label: 'API Docs', to: '/docs/api' },
-      { label: 'System Status', to: '/status' },
+      { labelKey: 'footer_docs', to: '/docs/api' },
+      { labelKey: 'landing_footer_system_status', to: '/status' },
+      { labelKey: 'landing_nav_faq', to: '/faq' },
+      { labelKey: 'footer_guides', to: '/blog' },
     ],
   },
   {
-    title: 'Company',
+    titleKey: 'footer_company',
     links: [
-      { label: 'About', to: '/about' },
-      { label: 'Contact', to: '/contact' },
+      { labelKey: 'footer_about', to: '/about' },
+      { labelKey: 'footer_contact', to: '/contact' },
     ],
   },
   {
-    title: 'Legal',
+    titleKey: 'footer_legal',
     links: [
-      { label: 'Privacy Policy', to: '/polityka-prywatnosci' },
-      { label: 'Terms of Service', to: '/regulamin' },
+      { labelKey: 'footer_privacy', to: '/polityka-prywatnosci' },
+      { labelKey: 'footer_terms', to: '/regulamin' },
     ],
   },
 ];
@@ -65,15 +68,17 @@ const SOCIALS = [
 ];
 
 export const Footer = () => {
+  const { t } = useTranslation();
+
   return (
     <footer className="border-t border-[hsl(var(--glass-border))] bg-card/20 px-4 py-12">
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1.1fr_2fr] lg:gap-16">
         <div>
           <Link to="/" className="flex w-fit items-center gap-2.5">
-            <Wordmark className="text-2xl" />
+            <Wordmark textOnly className="text-2xl" />
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            Monitor how leading AI models describe and recommend your brand.
+            {t('footer_tagline')}
           </p>
           <div className="mt-5 flex items-center gap-3">
             {SOCIALS.map(({ href, Icon, label }) => (
@@ -93,15 +98,15 @@ export const Footer = () => {
 
         <div className="grid grid-cols-2 gap-x-8 gap-y-9 sm:grid-cols-4">
           {LINK_GROUPS.map((group) => (
-            <nav key={group.title} aria-label={`${group.title} links`}>
+            <nav key={group.titleKey} aria-label={`${t(group.titleKey)} ${t('footer_links')}`}>
               <h2 className="font-data text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground">
-                {group.title}
+                {t(group.titleKey)}
               </h2>
               <ul className="mt-4 space-y-3">
-                {group.links.map(({ label, to }) => (
-                  <li key={label}>
-                    <Link to={to} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-                      {label}
+                {group.links.map((link) => (
+                  <li key={link.to}>
+                    <Link to={link.to} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                      {'labelKey' in link ? t(link.labelKey) : link.label}
                     </Link>
                   </li>
                 ))}
@@ -112,8 +117,8 @@ export const Footer = () => {
       </div>
 
       <div className="mx-auto mt-10 flex max-w-6xl flex-col gap-2 border-t border-[hsl(var(--glass-border))] pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>© 2026 Presora. All rights reserved.</p>
-        <p>AI visibility and reputation management.</p>
+        <p>{t('copyright')}</p>
+        <p>{t('landing_footer_bottom_tagline')}</p>
       </div>
     </footer>
   );

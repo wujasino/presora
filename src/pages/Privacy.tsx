@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Languages } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { formatLegalDocument } from '@/lib/legalDocument';
 
 const STYLE_BLOCK = `<style>.legal-doc a { color: #6366F1; } .legal-doc a:hover { color: #4F46E5; } @media (max-width: 640px) { .legal-doc, .legal-doc table { display: block !important; width: 100% !important; max-width: 100% !important; } .legal-doc tr, .legal-doc thead, .legal-doc tbody { display: block !important; width: 100% !important; } .legal-doc td, .legal-doc th { display: block !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; text-align: left !important; } .legal-doc svg { width: 40px !important; height: 40px !important; } }</style>`;
 
@@ -717,6 +718,7 @@ ${STYLE_BLOCK}
 const Privacy = () => {
   const navigate = useNavigate();
   const [lang, setLang] = useState<'pl' | 'en'>('pl');
+  const legalHtml = useMemo(() => formatLegalDocument(lang === 'pl' ? PL_HTML : EN_HTML), [lang]);
 
   // Keeps screen readers / browser tooling in sync with whichever legal
   // text is actually on screen — useSeo.ts sets 'pl' on route entry (see
@@ -760,11 +762,9 @@ const Privacy = () => {
           </button>
         </div>
       </div>
-      <div
-        className="p-4 sm:p-8"
-        style={{ background: '#111827', border: '1px solid #334155', borderRadius: 12 }}
-        dangerouslySetInnerHTML={{ __html: lang === 'pl' ? PL_HTML : EN_HTML }}
-      />
+      <article className="rounded-xl border border-border bg-card p-5 text-foreground sm:p-8">
+        <div dangerouslySetInnerHTML={{ __html: legalHtml }} />
+      </article>
     </div>
     <Footer />
   </div>

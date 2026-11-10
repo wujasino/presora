@@ -1,0 +1,48 @@
+{
+  "projectType": "webapp",
+  "devServer": {
+    "command": "npm",
+    "args": ["run", "dev", "--", "--host", "127.0.0.1", "--strictPort"],
+    "url": "http://127.0.0.1:5173/",
+    "readyTimeoutSeconds": 120,
+    "env": {
+      "VITE_SUPABASE_URL": "https://e2e-placeholder.supabase.co",
+      "VITE_SUPABASE_ANON_KEY": "e2e-placeholder-anon-key"
+    }
+  },
+  "setup": [],
+  "assertions": [
+    {
+      "name": "build-passes",
+      "kind": "process",
+      "command": "npm",
+      "args": ["run", "build"],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "tests-pass",
+      "kind": "process",
+      "command": "npm",
+      "args": ["test"],
+      "verificationMethod": "test-results",
+      "expected": "0",
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "homepage-responds",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["run", "dev", "--", "--host", "127.0.0.1", "--strictPort"],
+      "url": "http://127.0.0.1:5173/",
+      "env": {
+        "VITE_SUPABASE_URL": "https://e2e-placeholder.supabase.co",
+        "VITE_SUPABASE_ANON_KEY": "e2e-placeholder-anon-key"
+      },
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    }
+  ]
+}

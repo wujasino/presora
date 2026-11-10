@@ -7,21 +7,26 @@ const removeUserStorageObjects = async (bucket, userId) => {
 
   while (pendingFolders.length > 0) {
     const folder = pendingFolders.pop();
-    const { data, error } = await bucket.list(folder, { limit: 1000 });
-    if (error) throw new Error(`Could not list account storage objects: ${error.message}`);
-
-    for (const item of data ?? []) {
-      if (!item.name || item.name.includes('/') || item.name.includes('\\')) {
-        throw new Error('Storage returned an invalid account object path.');
+    let offset = 0;
+    let page;
+    do {
+      const { data, error } = await bucket.list(folder, { limit: 1000, offset, sortBy: { column: 'name', order: 'asc' } });
+      if (error) throw new Error(`Could not list account storage objects: ${error.message}`);
+      page = data ?? [];
+      offset += page.length;
+      for (const item of page) {
+        if (!item.name || item.name.includes('/') || item.name.includes('\\')) {
+          throw new Error('Storage returned an invalid account object path.');
+        }
+        const path = `${folder}/${item.name}`;
+        if (item.id === null) pendingFolders.push(path);
+        else objectPaths.push(path);
       }
-      const path = `${folder}/${item.name}`;
-      if (item.id === null) pendingFolders.push(path);
-      else objectPaths.push(path);
-    }
+    } while (page.length === 1000);
   }
 
-  if (objectPaths.length > 0) {
-    const { error } = await bucket.remove(objectPaths);
+  for (let start = 0; start < objectPaths.length; start += 1000) {
+    const { error } = await bucket.remove(objectPaths.slice(start, start + 1000));
     if (error) throw new Error(`Could not remove account storage objects: ${error.message}`);
   }
 };
@@ -87,6 +92,8 @@ export const handler = async (event) => {
       }
     }
 
+    const { error: signOutError } = await supabase.auth.admin.signOut(token, 'global');
+    if (signOutError) throw new Error(`Could not revoke account sessions: ${signOutError.message}`);
     const { error: deleteError } = await supabase.auth.admin.deleteUser(user.id);
     if (deleteError) throw new Error(`Could not delete auth user: ${deleteError.message}`);
 

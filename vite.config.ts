@@ -1,4 +1,4 @@
-import { defineConfig, type Connect, type ViteDevServer } from "vite";
+import { defineConfig, loadEnv, type Connect, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import { createRequire } from "module";
@@ -51,46 +51,55 @@ function netlifyFunctionsPlugin() {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  server: {
-    host: "::",
-    port: 5173,
-    hmr: { overlay: false },
-  },
-  plugins: [
-    react(),
-    mode === "development" && netlifyFunctionsPlugin()
-  ].filter(Boolean),
-  resolve: {
-    alias: { "@": path.resolve(__dirname, "./src") },
-  },
-  build: {
-    sourcemap: false,
-    target: 'es2020',
-    cssCodeSplit: true,
-    rollupOptions: {
-      // No `manualChunks` here on purpose. The hand-written version this
-      // replaces was actively hurting first load: rolldown does not honour
-      // manualChunks for CommonJS modules, so React's CJS build ended up
-      // inside the `vendor-charts` chunk (and react/jsx-runtime inside
-      // `vendor-motion`) no matter where the react rule sat in that
-      // function — confirmed by decoding the emitted chunk sourcemaps.
-      // Because React lived in the charts chunk, every page had to preload
-      // it, so the landing page — which renders no charts at all — was
-      // downloading ~446 KiB of recharts before it could paint.
-      //
-      // Measured on the landing page, uncompressed JS over the wire:
-      //   with manualChunks: 28 requests, 1362.5 KiB
-      //   rolldown default:  67 requests,  865.5 KiB   (-36%)
-      // Adding explicit advancedChunks groups on top of this was tested
-      // and changed nothing (byte-identical output), so none are kept.
-      // The extra requests are content-hashed, immutable assets served
-      // over HTTP/2 — see netlify.toml's /assets/* cache rule.
-      treeshake: {
-        moduleSideEffects: false,
-        propertyReadSideEffects: false,
-      },
+export default defineConfig(({ mode }) => {
+  if (mode === 'development') {
+    const env = loadEnv(mode, process.cwd(), '');
+    for (const key of ['SUPABASE_URL', 'VITE_SUPABASE_URL', 'SUPABASE_ANON_KEY', 'VITE_SUPABASE_ANON_KEY']) {
+      if (process.env[key] === undefined && env[key]) process.env[key] = env[key];
+    }
+  }
+
+  return {
+    server: {
+      host: "::",
+      port: 5173,
+      hmr: { overlay: false },
     },
-    chunkSizeWarningLimit: 600,
-  },
-}));
+    plugins: [
+      react(),
+      mode === "development" && netlifyFunctionsPlugin()
+    ].filter(Boolean),
+    resolve: {
+      alias: { "@": path.resolve(__dirname, "./src") },
+    },
+    build: {
+      sourcemap: false,
+      target: 'es2020',
+      cssCodeSplit: true,
+      rollupOptions: {
+        // No `manualChunks` here on purpose. The hand-written version this
+        // replaces was actively hurting first load: rolldown does not honour
+        // manualChunks for CommonJS modules, so React's CJS build ended up
+        // inside the `vendor-charts` chunk (and react/jsx-runtime inside
+        // `vendor-motion`) no matter where the react rule sat in that
+        // function — confirmed by decoding the emitted chunk sourcemaps.
+        // Because React lived in the charts chunk, every page had to preload
+        // it, so the landing page — which renders no charts at all — was
+        // downloading ~446 KiB of recharts before it could paint.
+        //
+        // Measured on the landing page, uncompressed JS over the wire:
+        //   with manualChunks: 28 requests, 1362.5 KiB
+        //   rolldown default:  67 requests,  865.5 KiB   (-36%)
+        // Adding explicit advancedChunks groups on top of this was tested
+        // and changed nothing (byte-identical output), so none are kept.
+        // The extra requests are content-hashed, immutable assets served
+        // over HTTP/2 — see netlify.toml's /assets/* cache rule.
+        treeshake: {
+          moduleSideEffects: false,
+          propertyReadSideEffects: false,
+        },
+      },
+      chunkSizeWarningLimit: 600,
+    },
+  };
+});

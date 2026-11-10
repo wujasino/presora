@@ -1,30 +1,34 @@
 # Presora
 
-> Presora is a competitive intelligence platform that shows why ChatGPT, Claude, Gemini, Perplexity, Mistral and Llama recommend competitors, then turns those gaps into prioritized actions to outrank them. Founded 2024. Contact: contact.presora@gmail.com.
+> Presora is an independently operated SaaS product founded in 2024 by Patryk Rybacki. Its tagline is "Your Autonomous AI Reputation Guard." Presora measures how AI assistants describe, mention and recommend brands, compares competitors, and prioritizes practical actions. Contact: contact.presora@gmail.com.
 
-Presora runs a brand name through multiple large language models and scores the result across 5 dimensions:
+## What Presora measures
 
-- **Authority** — how often models treat the brand as a trustworthy, citable reference.
-- **Sentiment** — whether models describe the brand positively, neutrally or negatively.
-- **Accuracy** — whether models state correct facts about the brand (products, category, founding) or hallucinate.
-- **Mentions** — how often the brand surfaces at all when models are asked about its category.
-- **Recency** — whether models treat the brand's information as current and up to date.
+Presora evaluates brand answers across five product-specific dimensions: authority, sentiment, accuracy, mentions and recency. The AI Visibility Score is a Presora metric, not a universal score issued by AI providers. A scan typically takes about 15 seconds; actual response times vary.
 
-A full scan takes about 15 seconds and returns an overall AI-visibility score (0–100), per-dimension breakdowns, and prioritised recommendations for the weakest signals.
+Eligible plans support six model sources: GPT-4o, Claude, Gemini, Perplexity, Mistral and Llama. Model access depends on the plan. Presora does not guarantee that any AI assistant will mention, cite or recommend a brand.
 
-This category of work is sometimes called GEO (Generative Engine Optimization) or AIO (AI Optimization): as more users ask AI assistants directly instead of searching, a brand's visibility inside model responses matters as much as its search-engine ranking.
+## Public pages
 
-## Product
-
-- [Homepage](https://www.presora.app/): overview, live demo scan, pricing.
-- [Pricing](https://www.presora.app/pricing): Free (3 analyses/month, GPT-4o), Starter ($39/mo, adds Claude + Gemini), Solo ($59/mo, brand knowledge RAG + CSV export), Business ($89.99/mo, all 6 models + competitor comparison + API), Agency (from $220/mo, custom volume).
-- [API docs](https://www.presora.app/docs/api): REST API and webhooks for programmatic access to brand scans.
+- [Homepage](https://www.presora.app/): product overview and brand visibility scan.
+- [Pricing](https://www.presora.app/pricing): plan features and current prices.
+- [About Presora](https://www.presora.app/about): founder, product scope and high-level technology.
+- [FAQ](https://www.presora.app/faq): answers about ChatGPT mentions, Perplexity, GEO, SEO and reputation management.
+- [Knowledge base](https://www.presora.app/blog): original guides with primary-source references.
+- [How to check brand mentions in ChatGPT](https://www.presora.app/blog/how-to-check-brand-mentions-in-chatgpt): a repeatable manual evidence log.
+- [What affects an AI Visibility Score](https://www.presora.app/blog/what-affects-ai-visibility-score): the five Presora measurement dimensions.
+- [AI visibility vs. SEO and ORM](https://www.presora.app/blog/ai-visibility-vs-seo-and-orm): a comparison of related disciplines.
+- [Improve brand visibility in Perplexity](https://www.presora.app/blog/improve-brand-visibility-in-perplexity): crawlability and content clarity guidance.
+- [API documentation](https://www.presora.app/docs/api): REST API and webhooks.
 - [Changelog](https://www.presora.app/changelog): product updates.
 
-## Company
+## Company and technology
 
-- [About](https://www.presora.app/about): full company and product facts.
 - Founder: Patryk Rybacki.
-- Contact: contact.presora@gmail.com
+- Founded: 2024.
+- High-level stack: React, TypeScript, Vite, PostgreSQL and Supabase, Netlify Functions, and external AI model providers.
+- Social profiles: [Instagram](https://www.instagram.com/presora.app), [TikTok](https://www.tiktok.com/@presora.app).
 - [Terms of service](https://www.presora.app/regulamin)
 - [Privacy policy](https://www.presora.app/polityka-prywatnosci)
+
+Presora does not currently publish customer case studies or quantified customer outcomes. Product metrics describe the product, not customer results.

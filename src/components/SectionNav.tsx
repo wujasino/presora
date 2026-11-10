@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/lib/locale';
 
 /**
  * Sticky in-page navigation for the Landing page's main sections.
@@ -25,12 +26,13 @@ export interface NavSection {
 }
 
 export const SectionNav = ({ sections }: { sections: NavSection[] }) => {
+  const { t } = useTranslation();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
 
   // Show only after the hero has scrolled away.
   useEffect(() => {
-    const hero = document.getElementById('hero-input');
+    const hero = document.getElementById('landing-hero');
     if (!hero) return;
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0),
@@ -70,7 +72,7 @@ export const SectionNav = ({ sections }: { sections: NavSection[] }) => {
 
   return (
     <nav
-      aria-label="Page sections"
+      aria-label={t('landing_section_nav')}
       className={cn(
         // `fixed`, not `sticky`, on purpose: src/index.css sets
         // `overflow-x: hidden` on html (deliberately — see the comment there),

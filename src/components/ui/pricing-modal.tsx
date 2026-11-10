@@ -234,7 +234,7 @@ export function PricingModal({ open, onClose, currentPlan = 'free' }: Props) {
                       </p>
                       <Button
                         className="w-full mt-auto"
-                        variant={pack.popular ? 'default' : 'outline-solid'}
+                        variant={pack.popular ? 'default' : 'outline'}
                         onClick={() => handleCreditsBuy(pack.id)}
                         disabled={!!loadingCredits}
                       >

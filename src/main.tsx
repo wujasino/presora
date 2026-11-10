@@ -70,7 +70,7 @@ import("./App.tsx")
     });
 
     root.render(
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="bb_theme">
+      <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" enableSystem={false} storageKey="bb_theme">
         <LocaleProvider>
           <App />
         </LocaleProvider>
@@ -83,12 +83,12 @@ import("./App.tsx")
       createElement('div', {
         style: {
           minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: '#0B0F19', color: '#F8FAFC', fontFamily: 'system-ui, sans-serif', padding: '2rem',
+          background: '#f4f3f1', color: '#1e293b', fontFamily: 'system-ui, sans-serif', padding: '2rem',
         },
       },
         createElement('div', { style: { maxWidth: '28rem', textAlign: 'center' } },
           createElement('h1', { style: { fontSize: '1.25rem', fontWeight: 600, marginBottom: '0.5rem' } }, 'Configuration error'),
-          createElement('p', { style: { fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.6 } },
+          createElement('p', { style: { fontSize: '0.875rem', color: '#64748b', lineHeight: 1.6 } },
             err instanceof Error ? err.message : String(err)),
         ),
       )

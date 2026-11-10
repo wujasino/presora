@@ -559,7 +559,7 @@ const Pricing = () => {
                 <Button
                   onClick={() => handleCreditsBuy(pack.id)}
                   disabled={loadingCredits === pack.id}
-                  variant={pack.popular ? 'default' : 'outline-solid'}
+                  variant={pack.popular ? 'default' : 'outline'}
                   className="w-full"
                 >
                   {loadingCredits === pack.id ? 'Loading...' : 'Buy pack'}

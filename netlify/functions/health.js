@@ -6,8 +6,6 @@
  * uptime percentage here, since nothing collects that yet. Never returns
  * secret values, only booleans/timings.
  */
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-
 const ALLOWED_ORIGINS = new Set(['https://presora.app', 'https://www.presora.app']);
 
 const corsHeaders = (origin) => ({
@@ -20,22 +18,29 @@ const corsHeaders = (origin) => ({
 });
 
 const checkSupabase = async () => {
-  if (!SUPABASE_URL) return { status: 'down', latencyMs: null };
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseAnonKey) return { status: 'down', latencyMs: null };
+
   const start = Date.now();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
     // GoTrue's own public health endpoint — no auth required, no data touched.
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/health`, { signal: controller.signal });
-    clearTimeout(timeout);
+    const res = await fetch(`${supabaseUrl}/auth/v1/health`, {
+      headers: { apikey: supabaseAnonKey },
+      signal: controller.signal,
+    });
     return { status: res.ok ? 'operational' : 'degraded', latencyMs: Date.now() - start };
   } catch {
     return { status: 'down', latencyMs: Date.now() - start };
+  } finally {
+    clearTimeout(timeout);
   }
 };
 
-exports.handler = async (event) => {
-  const headers = corsHeaders(event.headers.origin || '');
+export const handler = async (event) => {
+  const headers = corsHeaders(event.headers?.origin || '');
 
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers };
   if (event.httpMethod !== 'GET') {

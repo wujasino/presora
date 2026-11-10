@@ -426,6 +426,7 @@ const PromptInputActions: React.FC<PromptInputActionsProps> = ({ children, class
 );
 
 interface PromptInputActionProps extends React.ComponentProps<typeof Tooltip> {
+  className?: string;
   tooltip: React.ReactNode;
   children: React.ReactNode;
   side?: "top" | "bottom" | "left" | "right";

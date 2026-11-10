@@ -108,4 +108,35 @@ describe('manage-subscription', () => {
     expect(response.statusCode).toBe(500);
     expect(JSON.parse(response.body)).toMatchObject({ error: 'Could not update your subscription. Please try again.' });
   });
+
+  it.each(['trialing', 'past_due', 'paused', 'unpaid', 'incomplete'])('allows cancellation for a %s subscription', async (status) => {
+    retrieveSubscription.mockResolvedValue({ id: 'sub-1', status, metadata: { userId: 'user-1' } });
+    const { handler } = await import('../../netlify/functions/manage-subscription.js');
+    const response = await handler({ httpMethod: 'POST', headers: { Authorization: 'Bearer valid-token' }, body: '{"action":"cancel"}' });
+    expect(response.statusCode).toBe(200);
+    expect(updateSubscription).toHaveBeenCalledWith('sub-1', { cancel_at_period_end: true });
+  });
+
+  it('returns success for a subscription that already ended without mutating Stripe', async () => {
+    retrieveSubscription.mockResolvedValue({ id: 'sub-1', status: 'canceled', metadata: { userId: 'user-1' } });
+    const { handler } = await import('../../netlify/functions/manage-subscription.js');
+    expect((await handler({ httpMethod: 'POST', headers: { authorization: 'Bearer valid-token' }, body: '{"action":"cancel"}' })).statusCode).toBe(200);
+    expect(updateSubscription).not.toHaveBeenCalled();
+    expect(updateProfile).toHaveBeenCalledWith(expect.objectContaining({ subscription_status: 'inactive' }));
+  });
+
+  it('persists the period end and scheduled cancellation even while payment collection is paused', async () => {
+    updateSubscription.mockResolvedValue({ id: 'sub-1', status: 'active', cancel_at_period_end: true,
+      pause_collection: { behavior: 'void' }, items: { data: [{ current_period_end: 1800000000 }] } });
+    const { handler } = await import('../../netlify/functions/manage-subscription.js');
+    const response = await handler({ httpMethod: 'POST', headers: { authorization: 'Bearer valid-token' }, body: '{"action":"cancel"}' });
+    expect(JSON.parse(response.body).current_period_end).toBe(new Date(1800000000000).toISOString());
+    expect(updateProfile).toHaveBeenCalledWith(expect.objectContaining({ subscription_status: 'canceled', current_period_end: new Date(1800000000000).toISOString() }));
+  });
+
+  it('rejects unauthenticated cancellation without changing billing', async () => {
+    const { handler } = await import('../../netlify/functions/manage-subscription.js');
+    expect((await handler({ httpMethod: 'POST', headers: {}, body: '{"action":"cancel"}' })).statusCode).toBe(401);
+    expect(updateSubscription).not.toHaveBeenCalled();
+  });
 });

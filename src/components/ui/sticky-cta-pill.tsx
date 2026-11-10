@@ -2,22 +2,20 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/lib/locale';
 
 /**
  * A small floating "Compare my brand" pill that appears once the reader has
- * scrolled past the hero (so it never duplicates the hero's own CTA) and
- * hides again near the footer (so it doesn't stack with the newsletter
- * form / footer CTA down there). Clicking it scrolls back UP to the same
- * #hero-input the "Learn more" and mid-page CTAs already target, rather
- * than navigating away — the point is to bring a scrolling-but-undecided
- * reader back to the one action that matters, without ever leaving this
- * page.
+ * scrolled past the hero and hides again near the footer (so it doesn't
+ * stack with the newsletter form / footer CTA down there). Clicking it
+ * takes readers to the sample report rather than starting a scan.
  *
  * Mirrors SalesChatWidget's bottom-24 offset (clears the cookie consent
  * bar the same way) but on the opposite corner, so the two floating
  * elements never compete for the same space.
  */
 export const StickyCtaPill = () => {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -35,8 +33,8 @@ export const StickyCtaPill = () => {
     };
   }, []);
 
-  const scrollToScan = () => {
-    document.getElementById('hero-input')?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToReport = () => {
+    document.getElementById('sample-report')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -44,7 +42,7 @@ export const StickyCtaPill = () => {
       {visible && (
         <motion.button
           type="button"
-          onClick={scrollToScan}
+          onClick={scrollToReport}
           initial={{ opacity: 0, y: 12, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12, scale: 0.95 }}
@@ -55,7 +53,7 @@ export const StickyCtaPill = () => {
           )}
         >
           <Sparkles className="w-4 h-4" />
-          Compare my brand
+          {t('landing_sticky_report')}
         </motion.button>
       )}
     </AnimatePresence>

@@ -129,6 +129,34 @@
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
   }
+
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at top, rgba(99, 102, 241, 0.10), transparent 30%),
+      linear-gradient(180deg, rgba(248, 250, 252, 1) 0%, rgba(241, 245, 249, 1) 100%);
+    color: hsl(var(--foreground));
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .dark body {
+    background:
+      radial-gradient(circle at top, rgba(99, 102, 241, 0.16), transparent 30%),
+      linear-gradient(180deg, rgba(2, 6, 23, 1) 0%, rgba(15, 23, 42, 1) 100%);
+    color: hsl(var(--foreground));
+  }
+
+  ::selection {
+    background: rgba(99, 102, 241, 0.25);
+    color: inherit;
+  }
 }
 
 @utility glass-card {
@@ -282,7 +310,6 @@
 @utility font-display {
   @apply tracking-tight font-medium;
   font-family:
-    'Space Grotesk',
     'Inter',
     system-ui,
     -apple-system,
@@ -295,9 +322,8 @@
 }
 
 @utility font-wordmark {
-  /* ── Wordmark ───────────────────────────────────────────────── */
+  /* ── Wordmark — Inter (clean SaaS) ───────────────────────────── */
   font-family:
-    'Space Grotesk',
     'Inter',
     system-ui,
     -apple-system,
@@ -305,14 +331,8 @@
 }
 
 @utility font-landing {
-  /* ── Landing page ───────────────────────────────────────────── */
-  /* Body/paragraph text stays Plus Jakarta Sans (friendlier, humanist).
-     Headings (.font-display) deliberately fall through to the app-wide
-     .font-display rule (Space Grotesk) instead of being overridden here,
-     so the hero headline reads as the same family as the wordmark next
-     to the new logo mark — see Wordmark.tsx. */
+  /* ── Landing page — Inter everywhere ─────────────────────────── */
   font-family:
-    'Plus Jakarta Sans',
     'Inter',
     system-ui,
     -apple-system,
@@ -321,117 +341,11 @@
 
 @utility hero-headline {
   font-family:
-    'Plus Jakarta Sans',
     'Inter',
     system-ui,
     -apple-system,
     sans-serif;
   font-weight: 700;
-}
-
-@utility landing-product-mockup-light {
-  /* The landing preview contains a compact, app-like demo with its own
-     palette. Keep its existing hierarchy in dark mode while translating the
-     shared surfaces and typography when the page switches to light mode. */
-  & [class~='bg-[#101725]'] {
-    background-color: hsl(var(--card)) !important;
-  }
-  & [class~='bg-[#0b101b]'] {
-    background-color: hsl(var(--card)) !important;
-  }
-  & [class~='bg-[#151d2b]'] {
-    background-color: hsl(var(--card)) !important;
-  }
-  & [class~='bg-background'] {
-    background-color: transparent !important;
-  }
-  & [class~='bg-[#0c121e]'] {
-    background-color: hsl(var(--muted)) !important;
-  }
-  & [class~='bg-[#101722]'] {
-    background-color: hsl(var(--muted)) !important;
-  }
-  & [class~='border-slate-700'] {
-    border-color: hsl(var(--border)) !important;
-  }
-  & [class~='border-slate-700/80'] {
-    border-color: hsl(var(--border)) !important;
-  }
-  & [class~='border-slate-800'] {
-    border-color: hsl(var(--border)) !important;
-  }
-  & [class~='text-slate-100'] {
-    color: hsl(var(--foreground)) !important;
-  }
-  & [class~='text-slate-200'] {
-    color: hsl(var(--foreground)) !important;
-  }
-  & [class~='text-slate-300'] {
-    color: hsl(var(--foreground)) !important;
-  }
-  & [class~='text-slate-400'] {
-    color: hsl(var(--muted-foreground)) !important;
-  }
-  & [class~='text-slate-500'] {
-    color: hsl(var(--muted-foreground)) !important;
-  }
-  & [class~='text-slate-600'] {
-    color: hsl(var(--muted-foreground)) !important;
-  }
-  & [class*='bg-slate-700'] {
-    background-color: hsl(var(--muted)) !important;
-  }
-  & [class*='bg-slate-800'] {
-    background-color: hsl(var(--muted)) !important;
-  }
-  & [class*='bg-slate-600'] {
-    background-color: hsl(var(--secondary)) !important;
-    color: hsl(var(--foreground)) !important;
-  }
-  & [class*='border-slate-700'] {
-    border-color: hsl(var(--border)) !important;
-  }
-  & [class*='border-slate-800'] {
-    border-color: hsl(var(--border)) !important;
-  }
-  & [class*='text-white'] {
-    color: hsl(var(--foreground)) !important;
-  }
-  & button[class*='bg-slate-700'] {
-    background-color: hsl(var(--accent)) !important;
-    color: hsl(var(--accent-foreground)) !important;
-  }
-  & button[class*='bg-slate-200'] {
-    background-color: hsl(var(--primary)) !important;
-    color: hsl(var(--primary-foreground)) !important;
-  }
-  & button:disabled {
-    background-color: hsl(var(--secondary)) !important;
-    color: hsl(var(--secondary-foreground)) !important;
-    border: 1px solid hsl(var(--border)) !important;
-  }
-  & input {
-    color: hsl(var(--foreground)) !important;
-    border-color: hsl(var(--border)) !important;
-    background-color: hsl(var(--background)) !important;
-  }
-  & textarea {
-    color: hsl(var(--foreground)) !important;
-    border-color: hsl(var(--border)) !important;
-    background-color: hsl(var(--background)) !important;
-  }
-  & [class*='divide-slate-800'] > :not([hidden]) ~ :not([hidden]) {
-    border-color: hsl(var(--border)) !important;
-  }
-}
-
-@utility landing-product-mockup {
-  /* Real app screens rendered inside the fixed-height preview carry their
-     own full-page min-height. Remove it only in the preview so Brand Scan
-     cannot create an unbounded nested scroll area. */
-  & [class~='min-h-screen'] {
-    min-height: 0 !important;
-  }
 }
 
 @utility ai-presence-accent {
@@ -506,60 +420,55 @@
 }
 
 @layer base {
-  /* ── Light theme (default) — Presora: ink / violet / lavender ── */
+  /* ── Global light theme — shared warm-neutral palette from the hero ── */
   :root {
-    --background: 240 20% 97%;
-    --foreground: 240 40% 10%;
+    color-scheme: light;
+    --background: 30 8% 96%;
+    --foreground: 222 30% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 240 40% 10%;
+    --card-foreground: 222 30% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 40% 10%;
+    --popover-foreground: 222 30% 12%;
 
-    /* Buttons/links/focus went from indigo to graphite — matches the new
-       monochrome logo mark. Score-tier "medium" text (previously
-       text-primary in several scoreColor() helpers) was carved out to its
-       own amber color instead of following this change, so 3-tier score
-       displays (emerald/amber/red) don't lose their middle band to gray —
-       see AuditReport.tsx, Reports.tsx, Profile.tsx, HomeHub.tsx. */
-    --primary: 240 10% 16%;
+    --primary: 222 18% 20%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 15% 92%;
-    --secondary-foreground: 240 20% 25%;
+    --secondary: 30 6% 91%;
+    --secondary-foreground: 222 20% 24%;
 
-    --muted: 240 12% 93%;
-    --muted-foreground: 253 8% 45%;
+    --muted: 30 6% 92%;
+    --muted-foreground: 220 9% 42%;
 
-    --accent: 249 100% 92%;
-    --accent-foreground: 249 60% 40%;
+    --accent: 30 8% 90%;
+    --accent-foreground: 222 30% 12%;
 
     --destructive: 0 84% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 15% 87%;
-    --input: 240 12% 88%;
-    --ring: 240 10% 16%;
+    --border: 220 13% 86%;
+    --input: 220 13% 86%;
+    --ring: 222 18% 20%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 240 20% 96%;
-    --sidebar-foreground: 240 15% 30%;
-    --sidebar-primary: 240 10% 16%;
+    --sidebar-background: 30 8% 96%;
+    --sidebar-foreground: 222 20% 24%;
+    --sidebar-primary: 222 18% 20%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 249 100% 94%;
-    --sidebar-accent-foreground: 240 40% 10%;
-    --sidebar-border: 249 70% 58% / 0.15;
-    --sidebar-ring: 240 10% 16%;
+    --sidebar-accent: 30 8% 90%;
+    --sidebar-accent-foreground: 222 30% 12%;
+    --sidebar-border: 220 13% 82% / 0.8;
+    --sidebar-ring: 222 18% 20%;
 
-    --violet: 249 87% 72%;
+    --violet: 16 64% 58%;
     --violet-muted: 249 100% 92%;
-    --surface: 240 20% 95%;
-    --surface-hover: 240 15% 92%;
-    --glass: 0 0% 100% / 0.7;
-    --glass-border: 249 70% 58% / 0.18;
-    --glass-border-hover: 249 70% 58% / 0.45;
+    --surface: 30 8% 95%;
+    --surface-hover: 30 6% 91%;
+    --glass: 0 0% 100% / 0.8;
+    --glass-border: 220 13% 82% / 0.8;
+    --glass-border-hover: 16 64% 58% / 0.45;
   }
 
   /* ── Dark theme — Presora SaaS dark palette ────────────────────
@@ -609,13 +518,13 @@
     --sidebar-border: 215 25% 27%;
     --sidebar-ring: 220 9% 82%;
 
-    --violet: 239 84% 67%;
+    --violet: 16 64% 58%;
     --violet-muted: 217 33% 17%;
     --surface: 221 39% 11%;
     --surface-hover: 217 33% 17%;
     --glass: 221 39% 11% / 0.4;
     --glass-border: 215 25% 27% / 0.6;
-    --glass-border-hover: 239 84% 67% / 0.4;
+    --glass-border-hover: 16 64% 58% / 0.4;
   }
 }
 
@@ -625,6 +534,7 @@
   }
 
   html, body {
+    color-scheme: light;
     /* Belt-and-braces against accidental horizontal scroll on mobile.
        Found via the legal pages (/regulamin, /polityka-prywatnosci):
        the sr-only "GEO content" block in index.html (position:absolute,
@@ -644,6 +554,111 @@
 }
 
 @layer components {
+  .legal-document {
+    @apply text-foreground;
+    line-height: 1.75;
+  }
+
+  .legal-document[style],
+  .legal-doc[style] {
+    background-color: #f4f3f1 !important;
+    color: hsl(var(--foreground)) !important;
+  }
+
+  .legal-document th[style],
+  .legal-document td[style],
+  .legal-doc th[style],
+  .legal-doc td[style] {
+    background-color: #ffffff !important;
+    border-color: hsl(var(--border)) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+
+  .landing-page {
+    color-scheme: light;
+    --background: 30 8% 96%;
+    --foreground: 222 30% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 30% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 30% 12%;
+    --primary: 222 18% 20%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 30 6% 91%;
+    --secondary-foreground: 222 20% 24%;
+    --muted: 30 6% 92%;
+    --muted-foreground: 220 9% 42%;
+    --accent: 30 8% 90%;
+    --accent-foreground: 222 30% 12%;
+    --border: 220 13% 86%;
+    --input: 220 13% 86%;
+    --ring: 222 18% 20%;
+    --glass: 0 0% 100% / 0.8;
+    --glass-border: 220 13% 82% / 0.8;
+    --glass-border-hover: 16 64% 58% / 0.45;
+    background-color: #f4f3f1;
+    color: #1e293b;
+  }
+
+  .dark .landing-page .badge {
+    background: rgba(100, 116, 139, 0.1);
+    border-color: rgba(100, 116, 139, 0.24);
+    color: #475569;
+  }
+
+  .dark .landing-page .glass-card {
+    box-shadow: 0 8px 30px -8px rgba(30, 41, 59, 0.1);
+  }
+
+  .legal-document h1 {
+    @apply mb-5 text-3xl font-semibold tracking-tight;
+  }
+
+  .legal-document h2 {
+    @apply mb-2 mt-7 text-xl font-semibold tracking-tight;
+  }
+
+  .legal-document h3 {
+    @apply mb-2 mt-5 text-lg font-semibold;
+  }
+
+  .legal-document p {
+    @apply my-3;
+  }
+
+  .legal-document ul,
+  .legal-document ol {
+    @apply my-3 pl-6;
+  }
+
+  .legal-document ul {
+    list-style: disc;
+  }
+
+  .legal-document ol {
+    list-style: decimal;
+  }
+
+  .legal-document li + li {
+    @apply mt-1;
+  }
+
+  .legal-document a {
+    @apply text-primary underline underline-offset-2;
+  }
+
+  .legal-document-section {
+    @apply mb-5;
+  }
+
+  .legal-document-row {
+    @apply mb-4;
+  }
+
+  .terms-document .legal-document-section:first-child .legal-document-row:first-child h2 {
+    @apply text-center;
+  }
+
   @keyframes shimmer {
     0%   { background-position: 0% }
     100% { background-position: 200% }
