@@ -1,11 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
 
 // supabase-js reaches for a global WebSocket (realtime) that Node doesn't
 // provide — without this the client construction throws in the Netlify
 // runtime before any of the logic below ever runs.
 if (!globalThis.WebSocket) {
-  const ws = await import('ws');
-  globalThis.WebSocket = ws.WebSocket || ws.default;
+  globalThis.WebSocket = ws;
 }
 
 const ALLOWED_ORIGINS = new Set(['https://presora.app', 'https://www.presora.app']);
