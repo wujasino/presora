@@ -114,12 +114,9 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
 
       {/* Cards grid — align-stretch so all cards same height */}
       <div className={cn(
-        "grid gap-5 items-stretch",
-        plans.length <= 3
-          ? "md:grid-cols-3"
-          : plans.length === 4
-            ? "sm:grid-cols-2 lg:grid-cols-4"
-            : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+        plans.length <= 4 ? "grid gap-5 items-stretch" : "flex flex-wrap justify-center gap-5",
+        plans.length <= 3 && "md:grid-cols-3",
+        plans.length === 4 && "sm:grid-cols-2 lg:grid-cols-4"
       )}>
         {localizedPlans.map((plan, index) => {
           const currentPrice = billingCycle === 'monthly' ? plan.priceMonthly : plan.priceYearly;
@@ -153,6 +150,8 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
               key={plan.id}
               className={cn(
                 "flex flex-col overflow-hidden rounded-2xl transition-shadow duration-300 hover:shadow-lg",
+                // 5+ plans: wrapped rows are centred so a short last row isn't left-aligned
+                plans.length > 4 && "w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)] xl:w-[calc(20%-1rem)]",
                 plan.isPopular ? "shadow-lg" : "shadow-xs"
               )}
             >
