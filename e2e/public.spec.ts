@@ -11,7 +11,7 @@ test.describe('Public pages', () => {
     // check for the wordmark instead — present in both layouts.
     await expect(page.getByRole('link', { name: 'Presora — AI brand visibility' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Client GEO. Insights your team can act on.',
+      'See what ChatGPT, Claude and Gemini say about your brand.',
     );
     await expect(page.getByText('The GEO workflow, all in one view')).toBeVisible();
     await expect(page.getByText('Visibility score across five dimensions')).toBeVisible();

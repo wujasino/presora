@@ -43,7 +43,7 @@ require separately configured service credentials. See
 
 ## What it does
 
-- **Brand visibility audits** — queries the selected models through OpenRouter first, then tries direct Anthropic and Gemini providers if the primary route returns no results; scores responses across authority, sentiment, recency, mentions and accuracy
+- **Brand visibility audits** — asks each selected model the same three versioned customer-intent questions; stores the generated answers, model identifiers and available provider citations alongside model self-assessment scores. Scores are not independent fact checks or unprompted mention rates. Scans use OpenRouter first, then direct Anthropic and Gemini providers if the primary route returns no results.
 - **Optional brand-knowledge context (RAG)** — ingested brand knowledge is embedded with Voyage `voyage-3.5` and stored in Supabase pgvector; matching context is retrieved for scans when available
 - **AI setup assistant with tool calling** — proposes monitoring changes (brand, competitors, cadence, alert thresholds) through structured tools; the user reviews and confirms before changes are saved
 - **Automations & monitoring** — recurring brand monitors with alert metrics and thresholds, one config per user
@@ -138,7 +138,7 @@ Frontend-only (`npm run dev`, port 4000) works, but any route hitting
 | Group | Variables |
 |-------|-----------|
 | Supabase | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
-| AI | `ANTHROPIC_API_KEY`, `VOYAGE_API_KEY`, `ELEVENLABS_API_KEY`, `GROQ_API_KEY` (optional Reputation Guard review) |
+| AI | `OPENROUTER_API_KEY` (primary scan provider; server-side only), `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` (optional cloud scan fallbacks), `VOYAGE_API_KEY`, `ELEVENLABS_API_KEY`, `GROQ_API_KEY` (optional Reputation Guard review) |
 | Payments | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `VITE_STRIPE_*_PRICE_ID` |
 | Auth | `VITE_GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
 | Email | `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_MARKETING_FROM`, `RESEND_REPLY_TO`, `NEWSLETTER_UNSUBSCRIBE_SECRET`, `RESEND_LOW_SCORE_THRESHOLD`, `MAILCHIMP_API_KEY`, `MAILCHIMP_LIST_ID` |

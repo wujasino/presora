@@ -43,11 +43,11 @@ export const ScoreMethodology = ({ sources }: ScoreMethodologyProps) => {
             <div className="px-4 pb-4 pt-1 space-y-3 text-xs text-muted-foreground leading-relaxed border-t border-[hsl(var(--glass-border))]">
               <p className="pt-3">
                 {modelsQueried.length > 0
-                  ? <>Each model above — {modelsQueried.join(', ')} — was asked the same question about this brand, independently and at the same time. Every model rates it 0–100 on all 5 dimensions and gives its own overall score; nothing is copied between them.</>
-                  : <>Each AI model queried is asked the same question about this brand, independently. Every model rates it 0–100 on all 5 dimensions and gives its own overall score; nothing is copied between them.</>}
+                  ? <>Each model above — {modelsQueried.join(', ')} — receives the same three customer-intent questions about this brand. Each model independently generates its answers and its own scores.</>
+                  : <>Each AI model queried receives the same three customer-intent questions about this brand and independently generates its answers and scores.</>}
               </p>
               <p>
-                The score shown above is the <span className="text-foreground/80 font-medium">average</span> across every model that answered — for the overall score, and separately for each of the 5 dimensions. No single answer is dropped or weighted higher, so one unusual reply can't move the headline number on its own; it just pulls the average a little.
+                The overall and dimension scores are averages of the models' own 0–100 assessments. They are not independent measurements, verified facts, or a count of how often a model mentions the brand without being prompted.
               </p>
               <p>
                 Each row in the table above is one model's own answer, not the average — that's why the sentiment label (Positive / Neutral / Negative) can look inconsistent with the overall score: it's set per model (≥60 Positive, ≤40 Negative, in between Neutral) using that model's own rating, before any averaging happens.

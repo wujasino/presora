@@ -12,7 +12,7 @@ test.describe('Landing language and theme', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'GEO klientów. Wyniki, na których możesz działać.',
+      'Sprawdź, co ChatGPT, Claude i Gemini mówią o Twojej marce.',
     );
     await expect(page.getByText('Monitoruj, jak modele AI opisują marki klientów, porównuj je z konkurencją i przygotowuj konkretne rekomendacje oraz raporty pod marką swojej agencji.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Zobacz przykładowy raport' })).toHaveAttribute('href', '#sample-report');
@@ -52,7 +52,7 @@ test.describe('Landing language and theme', () => {
 
   test('shows the translated hero without a scan form', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Client GEO. Insights your team can act on.');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('See what ChatGPT, Claude and Gemini say about your brand.');
     await expect(page.getByText('See how AI models describe your clients’ brands, compare them with competitors, and prepare actionable recommendations and reports under your agency’s brand.')).toBeVisible();
     await expect(page.locator('#landing-hero').getByLabel('Brand name to scan')).toHaveCount(0);
     await expect(page.getByText('Ongoing monitoring', { exact: true })).toBeVisible();

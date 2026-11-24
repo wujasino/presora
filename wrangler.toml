@@ -25,3 +25,7 @@ binding = "ASSETS"
 # worker/index.js's comment; that file's declarative SPA rule also tripped
 # an "infinite loop" lint error once external proxy rules were removed).
 not_found_handling = "single-page-application"
+
+[[analytics_engine_datasets]]
+binding = "SECTION_VIEWS"
+dataset = "landing_section_views"

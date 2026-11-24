@@ -2,9 +2,10 @@ import { createClient } from '@supabase/supabase-js';
 import net from 'node:net';
 import ws from 'ws';
 
-import { OPENROUTER_MODELS, runBrandScan, summariseFailures } from './_lib/runScan.js';
+import { OPENROUTER_MODELS, runBrandScan, summariseFailures, SCAN_QUESTION_SET_VERSION } from './_lib/runScan.js';
 import { fireWebhooksForEvent } from './_lib/webhookDelivery.js';
 import { getScanSettings, recordScanOutcome } from './_lib/appSettings.js';
+import * as appSettings from './_lib/appSettings.js';
 import { queueAnalysisLifecycle } from './_lib/resendLifecycle.js';
 import { getAnalysisLimit } from './_lib/analysisLimits.js';
 import { reserveScan, releaseScan } from './_lib/scanGuard.js';
@@ -337,6 +338,8 @@ export const handler = async (event) => {
 
   let target = 'unknown brand';
   let scanToken;
+  const scanStartedAt = Date.now();
+  let requestedModelCount = 0;
 
   try {
     let payload = {};
@@ -406,6 +409,7 @@ export const handler = async (event) => {
       ? allowedModels.filter((m) => requestedSet.has(m.id))
       : allowedModels;
     const modelsToQuery = selectedModels.length > 0 ? selectedModels : allowedModels;
+    requestedModelCount = modelsToQuery.length;
 
     if (authedUser) {
       const reservation = await reserveScan(supabaseAdmin, authedUser.id, target);
@@ -423,6 +427,17 @@ export const handler = async (event) => {
     // A fallback result is fabricated (deterministic, not from any real
     // model) — never present that to the user as a genuine analysis.
     if (result?.isFallback) {
+      if (typeof appSettings.recordScanRun === 'function') {
+        await appSettings.recordScanRun(supabaseAdmin, {
+          userId: authedUser?.id || null,
+          questionSetVersion: SCAN_QUESTION_SET_VERSION,
+          status: 'provider_failed',
+          durationMs: Date.now() - scanStartedAt,
+          requestedModelCount,
+          failedModelCount: result.failures?.length || requestedModelCount,
+          failureReason: summariseFailures(result.failures),
+        });
+      }
       // Say which of the two very different causes this is, and quote the
       // provider's own words per model. "All providers failed" alone sent
       // whoever read it hunting through Netlify logs to find out whether the
@@ -496,6 +511,19 @@ export const handler = async (event) => {
       if (!saved?.id) throw new Error('Analysis save returned no id');
       result.id = saved.id;
       result.createdAt = saved.created_at;
+      if (typeof appSettings.recordScanRun === 'function') {
+        await appSettings.recordScanRun(supabaseAdmin, {
+          userId: authedUser.id,
+          analysisId: saved.id,
+          questionSetVersion: SCAN_QUESTION_SET_VERSION,
+          status: result.failures?.length ? 'partial' : 'completed',
+          durationMs: Date.now() - scanStartedAt,
+          requestedModelCount,
+          answeredModelCount: result.sources?.length || 0,
+          failedModelCount: result.failures?.length || 0,
+          failureReason: result.failures?.length ? summariseFailures(result.failures) : null,
+        });
+      }
       safeFireWebhook(supabaseAdmin, authedUser.id, 'analysis.completed', {
         brandName: target,
         ...result,

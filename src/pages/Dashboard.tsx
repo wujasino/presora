@@ -12,6 +12,7 @@ import { SourceTable } from '@/components/SourceTable';
 import { ScoreMethodology } from '@/components/ScoreMethodology';
 import { ResultsBreakdown } from '@/components/ResultsBreakdown';
 import { AiActionPlan } from '@/components/AiActionPlan';
+import { AnalysisComparisonCard } from '@/components/AnalysisComparisonCard';
 // Below-the-fold supplementary cards on the results screen — lazy-loaded so
 // their ~15 KB of component code (plus AveEstimate) isn't part of the
 // Dashboard chunk everyone downloads just to see the score and action plan
@@ -31,7 +32,6 @@ import { usePlan, tierOf, useSessionUser, isAgencyPlan } from '@/hooks/useAccoun
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase';
 import { AnalysisResult } from '@/types/analysis';
-import { scoreBrand, type BrandScore } from '@/lib/brandScore';
 import { brandKey, titleCaseIfAllLower } from '@/lib/analyses';
 import { MODEL_CATALOG, loadModelPrefs } from '@/lib/models';
 import { bandOf, BAND_LABEL, BAND_STYLE } from '@/lib/dimensionBands';
@@ -449,7 +449,11 @@ const Dashboard = ({ demoScan = false }: { demoScan?: boolean }) => {
   // Real previous scan of THIS brand — replaces the sentimentTrend-derived
   // fake delta in ScoreHero. Same brandKey-based matching HomeHub uses, so
   // "presora" and "Presora.app" are treated as the same brand here too.
-  const [previousScan, setPreviousScan] = useState<{ trust_score: number; created_at: string } | null>(null);
+  const [previousScan, setPreviousScan] = useState<{
+    trust_score: number;
+    created_at: string;
+    sources?: { model: string; score?: number; questionSetVersion?: string }[] | null;
+  } | null>(null);
   useEffect(() => {
     setPreviousScan(null);
     if (status !== 'completed' || !result?.brandName || !isLoggedIn || !sessionUser?.id) return;
@@ -458,7 +462,7 @@ const Dashboard = ({ demoScan = false }: { demoScan?: boolean }) => {
     const currentTimestamp = new Date(result.timestamp).getTime();
     supabase
       .from('analyses')
-      .select('trust_score, brand_name, created_at')
+      .select('trust_score, brand_name, created_at, sources')
       .eq('user_id', sessionUser.id)
       .order('created_at', { ascending: false })
       .limit(20)
@@ -472,7 +476,11 @@ const Dashboard = ({ demoScan = false }: { demoScan?: boolean }) => {
           // tick this effect runs.
           Math.abs(new Date(a.created_at).getTime() - currentTimestamp) > 5000
         );
-        setPreviousScan(match ? { trust_score: match.trust_score, created_at: match.created_at } : null);
+        setPreviousScan(match ? {
+          trust_score: match.trust_score,
+          created_at: match.created_at,
+          sources: match.sources,
+        } : null);
       });
     return () => { active = false; };
   }, [status, result?.brandName, result?.timestamp, isLoggedIn, sessionUser?.id]);
@@ -480,19 +488,6 @@ const Dashboard = ({ demoScan = false }: { demoScan?: boolean }) => {
   // Bumped by the model-disagreement banner's CTA to force-expand and scroll to
   // the (now collapsed-by-default) brand knowledge section below.
   const [kbExpandSignal, setKbExpandSignal] = useState(0);
-
-  // Competitor comparison (deterministic client-side score — no API/credit cost)
-  const [competitorInput, setCompetitorInput] = useState('');
-  const [competitor, setCompetitor] = useState<BrandScore | null>(null);
-  const runCompare = () => {
-    const name = competitorInput.trim();
-    if (!name) return;
-    setCompetitor(scoreBrand(name));
-  };
-  const clearCompare = () => {
-    setCompetitor(null);
-    setCompetitorInput('');
-  };
 
   // Embeddable badge — the preview and the copyable snippet must both point at
   // the public production endpoint (never window.location.origin, or a snippet
@@ -906,6 +901,7 @@ const Dashboard = ({ demoScan = false }: { demoScan?: boolean }) => {
               onImproveAccuracy={() => setKbExpandSignal(v => v + 1)}
               plan={plan}
             />
+            <AnalysisComparisonCard current={result} previous={previousScan} />
 
             {/* Results by dimension + recommended actions — the concrete takeaway */}
             <div className="mb-5">
@@ -995,64 +991,26 @@ const Dashboard = ({ demoScan = false }: { demoScan?: boolean }) => {
             {/* Grid */}
             <div className="grid grid-cols-12 gap-5">
               <div className="col-span-12 space-y-3">
-                {/* Competitor comparison bar */}
+                {/* Competitor scores must come from real scans, not estimates. */}
                 <div className="glass-card px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
-                  <div className="flex items-center gap-2 text-sm font-medium text-foreground shrink-0">
+                  <div className="flex min-w-0 flex-1 items-start gap-2 text-sm font-medium text-foreground">
                     <Swords className="w-4 h-4 text-primary" />
-                    {t('compare_title')}
-                  </div>
-                  <div className="flex items-center gap-2 flex-1">
-                    <div className="relative flex-1 sm:max-w-xs">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                      <input
-                        id="dashboard-competitor-input"
-                        name="competitor"
-                        aria-label="Competitor brand name"
-                        value={competitorInput}
-                        onChange={e => setCompetitorInput(e.target.value)}
-                        onKeyDown={e => { if (e.key === 'Enter') runCompare(); }}
-                        placeholder={t('compare_placeholder')}
-                        className="w-full pl-8 h-9 text-sm rounded-lg border border-input bg-background text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition-colors"
-                      />
+                    <div>
+                      <p>{t('compare_title')}</p>
+                      <p className="mt-1 text-xs font-normal leading-relaxed text-muted-foreground">{t('compare_real_data_note')}</p>
                     </div>
-                    <button
-                      onClick={runCompare}
-                      disabled={!competitorInput.trim()}
-                      className="h-9 px-4 text-sm font-medium rounded-lg bg-primary text-primary-foreground disabled:opacity-50 hover:opacity-90 transition-opacity"
+                  </div>
+                  <Link
+                    to="/competitor-tracker"
+                    className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
                     >
-                      {t('compare_action')}
-                    </button>
-                    {competitor && (
-                      <button
-                        onClick={clearCompare}
-                        aria-label={t('compare_clear')}
-                        className="h-9 w-9 flex items-center justify-center rounded-lg border border-input text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                  {competitor && (
-                    <div className="text-sm shrink-0">
-                      {(() => {
-                        const diff = result.trustScore - competitor.trustScore;
-                        const winning = diff >= 0;
-                        return (
-                          <span className={cn('font-medium', winning ? 'text-emerald-400' : 'text-red-400')}>
-                            {winning ? '▲' : '▼'} {Math.abs(diff)} {t('compare_points')}
-                            <span className="text-muted-foreground font-normal"> {winning ? t('compare_ahead') : t('compare_behind')} {competitor.brandName}</span>
-                          </span>
-                        );
-                      })()}
-                    </div>
-                  )}
+                    {t('compare_open_tracker')}
+                  </Link>
                 </div>
                 <RadarChartCard
                   dimensions={result.dimensions}
                   timestamp={result.timestamp}
                   brandName={result.brandName}
-                  competitorDimensions={competitor?.dimensions}
-                  competitorName={competitor?.brandName}
                 />
               </div>
               <div className="col-span-12 lg:col-span-7 relative">

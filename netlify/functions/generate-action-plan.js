@@ -144,6 +144,27 @@ Odpowiedz WYŁĄCZNIE obiektem JSON, bez znaczników markdown, dokładnie w tym 
 Pole "steps" musi zawierać dokładnie 3 elementy, uporządkowane od najważniejszego (pierwszy = "high"). Nie każdy krok musi mieć inny priorytet, ale kolejność ma odzwierciedlać realny wpływ.`;
 };
 
+const persistPlanSteps = async (analysisId, userId, plan) => {
+  const steps = Array.isArray(plan?.steps) ? plan.steps.slice(0, 3) : [];
+  if (!steps.length) return;
+  const { error } = await supabaseAdmin
+    .from('action_plan_steps')
+    .upsert(
+      steps.map((step, stepIndex) => ({
+        analysis_id: analysisId,
+        user_id: userId,
+        step_index: stepIndex,
+        title: String(step.title || '').slice(0, 300),
+        description: String(step.description || '').slice(0, 2000),
+        priority: ['high', 'medium', 'low'].includes(step.priority) ? step.priority : 'low',
+        category: step.category ? String(step.category).slice(0, 120) : null,
+        updated_at: new Date().toISOString(),
+      })),
+      { onConflict: 'analysis_id,step_index' },
+    );
+  if (error) console.error('generate-action-plan: failed to persist plan steps:', error.message);
+};
+
 const callClaude = async (prompt) => {
   const res = await fetchWithTimeout('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -223,6 +244,7 @@ exports.handler = async (event) => {
     }
 
     if (analysis.action_plan) {
+      await persistPlanSteps(analysisId, user.id, analysis.action_plan);
       return { statusCode: 200, headers, body: JSON.stringify({ plan: analysis.action_plan, cached: true }) };
     }
 
@@ -245,6 +267,8 @@ exports.handler = async (event) => {
     if (saveError) {
       console.error('generate-action-plan: failed to cache plan:', saveError.message);
     }
+
+    await persistPlanSteps(analysisId, user.id, plan);
 
     return { statusCode: 200, headers, body: JSON.stringify({ plan, cached: false }) };
   } catch (err) {

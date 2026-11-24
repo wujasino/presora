@@ -36,17 +36,16 @@ export const SourceTable = ({ sources }: SourceTableProps) => {
       <div className="p-4 pb-0 sm:p-6 sm:pb-0 flex items-start gap-2">
         <Quote className="w-4 h-4 text-primary shrink-0 mt-0.5" />
         <div>
-          <h3 className="text-sm font-semibold text-foreground">What each model actually said</h3>
+          <h3 className="text-sm font-semibold text-foreground">Model responses and observations</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            The raw evidence behind the score above — not just a number, the actual answer.
+            Each model receives the same three customer-intent questions. Scores are model self-assessments, not independent fact checks.
           </p>
         </div>
       </div>
 
-      {/* Stacked cards on mobile — nothing hidden */}
-      <div className="sm:hidden divide-y divide-[hsl(45,100%,50%,0.05)] mt-4">
+      <div className="divide-y divide-[hsl(45,100%,50%,0.05)] mt-4">
         {sources.map((row) => (
-          <div key={row.model} className="p-4">
+          <div key={row.modelId || row.model} className="p-4 sm:px-6">
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <span className="font-data text-primary text-sm">{row.model}</span>
               <div className="flex items-center gap-2 shrink-0">
@@ -56,38 +55,53 @@ export const SourceTable = ({ sources }: SourceTableProps) => {
                 <span className="text-xs font-data text-muted-foreground">{row.score}%</span>
               </div>
             </div>
+            {(row.modelVersion || row.generatedAt) && (
+              <p className="text-[11px] text-muted-foreground/70">
+                {row.modelVersion && <>Model: {row.modelVersion}</>}
+                {row.modelVersion && row.generatedAt && ' · '}
+                {row.generatedAt && <>Generated: {new Date(row.generatedAt).toLocaleString()}</>}
+              </p>
+            )}
             {row.association && (
-              <p className="text-sm text-foreground/80 leading-relaxed">{row.association}</p>
+              <p className="mt-2 text-sm text-foreground/80 leading-relaxed">
+                <span className="font-medium">Model summary: </span>{row.association}
+              </p>
+            )}
+            {row.answers && row.answers.length > 0 && (
+              <details className="mt-3 rounded-lg border border-border/60 bg-background/30 p-3">
+                <summary className="cursor-pointer text-xs font-medium text-foreground">
+                  View the {row.answers.length} full model responses
+                </summary>
+                <div className="mt-3 space-y-4">
+                  {row.answers.map((answer) => (
+                    <section key={answer.id}>
+                      <h4 className="text-xs font-semibold text-foreground">{answer.question}</h4>
+                      <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{answer.answer}</p>
+                    </section>
+                  ))}
+                  {row.citations && row.citations.length > 0 && (
+                    <section>
+                      <h4 className="text-xs font-semibold text-foreground">Provider citations</h4>
+                      <ul className="mt-1 space-y-1">
+                        {row.citations.map((citation) => (
+                          <li key={citation.url}>
+                            <a className="text-xs text-primary underline-offset-2 hover:underline" href={citation.url} target="_blank" rel="noopener noreferrer">
+                              {citation.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                  {row.questionSetVersion && (
+                    <p className="text-[11px] text-muted-foreground/70">Question set version {row.questionSetVersion}</p>
+                  )}
+                </div>
+              </details>
             )}
           </div>
         ))}
       </div>
-
-      {/* Table from sm up */}
-      <table className="hidden sm:table w-full text-left text-sm mt-4">
-        <thead>
-          <tr className="border-b border-[hsl(45,100%,50%,0.05)]">
-            <th className="p-4 font-medium text-muted-foreground text-xs uppercase tracking-wider">{t('table_source_model')}</th>
-            <th className="p-4 font-medium text-muted-foreground text-xs uppercase tracking-wider">{t('table_perception')}</th>
-            <th className="p-4 font-medium text-muted-foreground text-xs uppercase tracking-wider">{t('table_top_association')}</th>
-            <th className="p-4 font-medium text-muted-foreground text-xs uppercase tracking-wider text-right">{t('table_confidence')}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-[hsl(45,100%,50%,0.05)]">
-          {sources.map((row) => (
-            <tr key={row.model} className="transition-colors hover:bg-surface-hover/30">
-              <td className="p-4 font-data text-primary">{row.model}</td>
-              <td className="p-4">
-                <span className={`px-2 py-0.5 rounded text-xs ${sentimentClass(row.sentiment)}`}>
-                  {t(`sentiment_${String(row.sentiment || '').toLowerCase()}`) || row.sentiment}
-                </span>
-              </td>
-              <td className="p-4 text-muted-foreground">{row.association}</td>
-              <td className="p-4 text-right font-data">{row.score}%</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </motion.div>
   );
 };

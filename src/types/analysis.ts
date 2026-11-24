@@ -18,6 +18,12 @@ export interface AnalysisResult {
 
 export interface SourceResult {
   model: string;
+  modelId?: string;
+  modelVersion?: string;
+  generatedAt?: string;
+  questionSetVersion?: string;
+  answers?: { id: string; question: string; answer: string }[];
+  citations?: { url: string; title: string }[];
   sentiment: 'Positive' | 'Neutral' | 'Negative';
   association: string;
   score: number;

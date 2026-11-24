@@ -50,6 +50,23 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // Anonymous landing-page section tracking → Workers Analytics Engine.
+    if (url.pathname === '/api/track' && request.method === 'POST') {
+      try {
+        const { section, path } = JSON.parse((await request.text()).slice(0, 512));
+        if (typeof section === 'string' && env.SECTION_VIEWS) {
+          env.SECTION_VIEWS.writeDataPoint({
+            blobs: [section.slice(0, 64), String(path || '/').slice(0, 128)],
+            doubles: [1],
+            indexes: [section.slice(0, 64)],
+          });
+        }
+      } catch {
+        // malformed beacons are ignored
+      }
+      return new Response(null, { status: 204 });
+    }
+
     // Google OAuth proxy — hides the Supabase project ID.
     if (url.pathname === '/auth/callback') {
       const target = new URL(SUPABASE_AUTH_CALLBACK);
@@ -73,6 +90,25 @@ export default {
 
     const response = await env.ASSETS.fetch(request);
 
+    // Vite emits content-hashed filenames under /assets/, so they can be
+    // cached forever. Everything else keeps the default revalidation.
+    const isHashedAsset = url.pathname.startsWith('/assets/') && response.ok;
+    const withSecurityHeaders = (res) => {
+      const headers = new Headers(res.headers);
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('X-Frame-Options', 'SAMEORIGIN');
+      headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+      headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+      if (isHashedAsset) {
+        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+      return new Response(res.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers,
+      });
+    };
+
     // Stamp crawler-friendly headers on public (non-API, non-dashboard) pages
     // so search/citation bots and link-preview crawlers get an explicit
     // indexable, cacheable signal. API/dashboard paths are left untouched.
@@ -89,13 +125,13 @@ export default {
       const headers = new Headers(response.headers);
       headers.set('X-Robots-Tag', 'index, follow');
       headers.set('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
-      return new Response(response.body, {
+      return withSecurityHeaders(new Response(response.body, {
         status: response.status,
         statusText: response.statusText,
         headers,
-      });
+      }));
     }
 
-    return response;
+    return withSecurityHeaders(response);
   },
 };

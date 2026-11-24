@@ -24,6 +24,26 @@ const buildViewFromStored = (
         const it = (raw ?? {}) as Record<string, unknown>;
         return {
           model: String(it.model ?? 'Unknown'),
+          modelId: typeof it.modelId === 'string' ? it.modelId : undefined,
+          modelVersion: typeof it.modelVersion === 'string' ? it.modelVersion : undefined,
+          generatedAt: typeof it.generatedAt === 'string' ? it.generatedAt : undefined,
+          questionSetVersion: typeof it.questionSetVersion === 'string' ? it.questionSetVersion : undefined,
+          answers: Array.isArray(it.answers)
+            ? it.answers.flatMap((rawAnswer) => {
+                const answer = (rawAnswer ?? {}) as Record<string, unknown>;
+                return typeof answer.id === 'string' && typeof answer.question === 'string' && typeof answer.answer === 'string'
+                  ? [{ id: answer.id, question: answer.question, answer: answer.answer }]
+                  : [];
+              })
+            : undefined,
+          citations: Array.isArray(it.citations)
+            ? it.citations.flatMap((rawCitation) => {
+                const citation = (rawCitation ?? {}) as Record<string, unknown>;
+                return typeof citation.url === 'string' && typeof citation.title === 'string'
+                  ? [{ url: citation.url, title: citation.title }]
+                  : [];
+              })
+            : undefined,
           sentiment: normalizeSentiment(it.sentiment),
           association: String(it.association ?? ''),
           score: Math.max(0, Math.min(100, Number(it.score ?? it.confidence) || 0)),
@@ -185,6 +205,26 @@ export function useBrewing() {
         }
         return {
           model: item.model,
+          modelId: typeof item.modelId === 'string' ? item.modelId : undefined,
+          modelVersion: typeof item.modelVersion === 'string' ? item.modelVersion : undefined,
+          generatedAt: typeof item.generatedAt === 'string' ? item.generatedAt : undefined,
+          questionSetVersion: typeof item.questionSetVersion === 'string' ? item.questionSetVersion : undefined,
+          answers: Array.isArray(item.answers)
+            ? item.answers.flatMap((rawAnswer: unknown) => {
+                const answer = (rawAnswer ?? {}) as Record<string, unknown>;
+                return typeof answer.id === 'string' && typeof answer.question === 'string' && typeof answer.answer === 'string'
+                  ? [{ id: answer.id, question: answer.question, answer: answer.answer }]
+                  : [];
+              })
+            : undefined,
+          citations: Array.isArray(item.citations)
+            ? item.citations.flatMap((rawCitation: unknown) => {
+                const citation = (rawCitation ?? {}) as Record<string, unknown>;
+                return typeof citation.url === 'string' && typeof citation.title === 'string'
+                  ? [{ url: citation.url, title: citation.title }]
+                  : [];
+              })
+            : undefined,
           sentiment: normalizeSentiment(item.sentiment),
           association: String(item.association ?? ''),
           score: toScore(item.score, 'model'),

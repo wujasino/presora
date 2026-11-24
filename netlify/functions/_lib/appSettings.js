@@ -94,6 +94,7 @@ export async function recordScanOutcome(supabaseAdmin, { ok, knownFailureCount =
       if (knownFailureCount > 0) {
         await writeSetting(supabaseAdmin, 'provider_failures', { count: 0 });
       }
+
       return { autoDisabled: false };
     }
 
@@ -123,5 +124,38 @@ export async function recordScanOutcome(supabaseAdmin, { ok, knownFailureCount =
   } catch (err) {
     console.warn('recordScanOutcome: bookkeeping failed (ignored):', err.message);
     return { autoDisabled: false };
+  }
+}
+
+/** Best-effort operational evidence for latency, partial results and outages. */
+export async function recordScanRun(supabaseAdmin, {
+  userId = null,
+  analysisId = null,
+  questionSetVersion,
+  status,
+  durationMs,
+  requestedModelCount = 0,
+  answeredModelCount = 0,
+  failedModelCount = 0,
+  failureReason = null,
+}) {
+  try {
+    const total = requestedModelCount || 0;
+    const { error } = await supabaseAdmin.from('scan_runs').insert({
+      user_id: userId,
+      analysis_id: analysisId,
+      question_set_version: questionSetVersion,
+      status,
+      duration_ms: Math.max(0, Math.round(durationMs || 0)),
+      requested_model_count: total,
+      answered_model_count: answeredModelCount,
+      failed_model_count: failedModelCount,
+      provider_failure_rate: total ? Math.min(1, failedModelCount / total) : 0,
+      partial_result: status === 'partial',
+      failure_reason: failureReason ? String(failureReason).slice(0, 1000) : null,
+    });
+    if (error) console.warn('recordScanRun: insert failed:', error.message);
+  } catch (error) {
+    console.warn('recordScanRun: bookkeeping failed:', error.message);
   }
 }

@@ -12,11 +12,15 @@ vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({
   },
 }) }));
 vi.mock('../../netlify/functions/_lib/runScan.js', () => ({
-  OPENROUTER_MODELS: [{ id: 'test-model', label: 'Test', tier: 0 }], runBrandScan: m.scan, summariseFailures: vi.fn(),
+  OPENROUTER_MODELS: [{ id: 'test-model', label: 'Test', tier: 0 }],
+  SCAN_QUESTION_SET_VERSION: 'test',
+  runBrandScan: m.scan,
+  summariseFailures: vi.fn(),
 }));
 vi.mock('../../netlify/functions/_lib/scanGuard.js', () => ({ reserveScan: m.reserve, releaseScan: m.release }));
 vi.mock('../../netlify/functions/_lib/appSettings.js', () => ({
   getScanSettings: vi.fn().mockResolvedValue({ enabled: true }), recordScanOutcome: vi.fn().mockResolvedValue({}),
+  recordScanRun: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../../netlify/functions/_lib/webhookDelivery.js', () => ({ fireWebhooksForEvent: m.webhook }));
 vi.mock('../../netlify/functions/_lib/resendLifecycle.js', () => ({ queueAnalysisLifecycle: m.lifecycle }));

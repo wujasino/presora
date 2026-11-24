@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { ClipboardList, Loader2, Zap, ChevronDown, Lock } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
-import { isStepDone, setStepDone } from '@/lib/actionPlanProgress';
+import { setStepDone } from '@/lib/actionPlanProgress';
 
 type Priority = 'high' | 'medium' | 'low';
 
@@ -27,22 +27,14 @@ const PRIORITY_STYLE: Record<Priority, { label: string; className: string }> = {
   low: { label: 'Low priority', className: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/25' },
 };
 
-const StepRow = ({ step, index, analysisId }: { step: ActionStep; index: number; analysisId: string }) => {
+const StepRow = ({ step, index, analysisId, done, onToggle }: {
+  step: ActionStep;
+  index: number;
+  analysisId: string;
+  done: boolean;
+  onToggle: (index: number, done: boolean) => void;
+}) => {
   const [expanded, setExpanded] = useState(false);
-  // Persisted to localStorage (see lib/actionPlanProgress) so Home's "Tasks
-  // Status" tile can show a real completed count next to the dimension-
-  // health pie chart — still nothing sent to the backend, just remembered
-  // in this browser. The strike-through on check is the psychological
-  // "done" cue the original spec asked for.
-  const [done, setDone] = useState(() => isStepDone(analysisId, index));
-
-  const toggle = () => {
-    setDone((v) => {
-      const next = !v;
-      setStepDone(analysisId, index, next);
-      return next;
-    });
-  };
   const priority = step.priority && PRIORITY_STYLE[step.priority] ? step.priority : null;
 
   return (
@@ -51,7 +43,7 @@ const StepRow = ({ step, index, analysisId }: { step: ActionStep; index: number;
         <input
           type="checkbox"
           checked={done}
-          onChange={toggle}
+          onChange={() => onToggle(index, !done)}
           className="mt-0.5 w-3.5 h-3.5 shrink-0 rounded border-border accent-primary cursor-pointer"
         />
         <button
@@ -123,6 +115,7 @@ export const AiActionPlan = ({ analysisId, plan: accountPlan }: { analysisId: st
   const [plan, setPlan] = useState<ActionPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [completedSteps, setCompletedSteps] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     if (isGated) { setLoading(false); return; }
@@ -148,7 +141,22 @@ export const AiActionPlan = ({ analysisId, plan: accountPlan }: { analysisId: st
         });
         if (!res.ok) throw new Error(`status ${res.status}`);
         const data = await res.json();
-        if (!cancelled) setPlan(data.plan);
+        if (!cancelled) {
+          setPlan(data.plan);
+          const { data: stepRows, error: stepsError } = await supabase
+            .from('action_plan_steps')
+            .select('step_index, completed_at')
+            .eq('analysis_id', analysisId);
+          if (stepsError) {
+            console.error('AiActionPlan: failed to load persisted steps:', stepsError.message);
+          } else {
+            const completed = Object.fromEntries(
+              (stepRows ?? []).map((row) => [row.step_index, Boolean(row.completed_at)]),
+            );
+            setCompletedSteps(completed);
+            (stepRows ?? []).forEach((row) => setStepDone(analysisId, row.step_index, Boolean(row.completed_at)));
+          }
+        }
       } catch (err) {
         console.error('AiActionPlan: failed to generate plan:', err);
         if (!cancelled) setError(true);
@@ -159,6 +167,21 @@ export const AiActionPlan = ({ analysisId, plan: accountPlan }: { analysisId: st
 
     return () => { cancelled = true; };
   }, [analysisId, isGated]);
+
+  const toggleStep = async (index: number, done: boolean) => {
+    setCompletedSteps((current) => ({ ...current, [index]: done }));
+    setStepDone(analysisId, index, done);
+    const { error: updateError } = await supabase
+      .from('action_plan_steps')
+      .update({ completed_at: done ? new Date().toISOString() : null, updated_at: new Date().toISOString() })
+      .eq('analysis_id', analysisId)
+      .eq('step_index', index);
+    if (updateError) {
+      console.error('AiActionPlan: failed to persist step state:', updateError.message);
+      setCompletedSteps((current) => ({ ...current, [index]: !done }));
+      setStepDone(analysisId, index, !done);
+    }
+  };
 
   if (!isGated && error) return null;
 
@@ -199,7 +222,14 @@ export const AiActionPlan = ({ analysisId, plan: accountPlan }: { analysisId: st
             </div>
             <ul className="space-y-2">
               {displayPlan.steps.map((step, i) => (
-                <StepRow key={i} step={step} index={i} analysisId={analysisId} />
+                <StepRow
+                  key={i}
+                  step={step}
+                  index={i}
+                  analysisId={analysisId}
+                  done={Boolean(completedSteps[i])}
+                  onToggle={toggleStep}
+                />
               ))}
             </ul>
           </div>

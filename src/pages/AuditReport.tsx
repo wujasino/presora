@@ -19,7 +19,19 @@ interface AnalysisRow {
   mentions: number;
   accuracy: number;
   created_at: string;
-  sources: { model: string; sentiment: string; score?: number; confidence?: number; association?: string }[] | null;
+  sources: {
+    model: string;
+    modelId?: string;
+    modelVersion?: string;
+    generatedAt?: string;
+    questionSetVersion?: string;
+    sentiment: string;
+    score?: number;
+    confidence?: number;
+    association?: string;
+    answers?: { id: string; question: string; answer: string }[];
+    citations?: { url: string; title: string }[];
+  }[] | null;
   audit_summary: AuditSummary | null;
 }
 
@@ -477,11 +489,39 @@ const AuditReport = () => {
                           {typeof modelScore === 'number' ? ` · ${Math.round(modelScore)}% model score` : ''}
                         </span>
                       </div>
+                      {(s.modelVersion || s.generatedAt) && (
+                        <p className="mt-1 text-[10px] text-muted-foreground print:text-black/50">
+                          {s.modelVersion && <>Model: {s.modelVersion}</>}
+                          {s.modelVersion && s.generatedAt && ' · '}
+                          {s.generatedAt && <>Generated: {new Date(s.generatedAt).toLocaleString()}</>}
+                        </p>
+                      )}
                       {s.association && (
                         <p className="flex items-start gap-1.5 text-xs text-muted-foreground print:text-black/60 mt-2 leading-relaxed">
                           <Quote className="w-3 h-3 shrink-0 mt-0.5 print:hidden" />
-                          <span>Associates the brand with: <span className="text-foreground/90 print:text-black">{s.association}</span></span>
+                          <span>Model summary: <span className="text-foreground/90 print:text-black">{s.association}</span></span>
                         </p>
+                      )}
+                      {s.answers && s.answers.length > 0 && (
+                        <div className="mt-3 space-y-3">
+                          {s.answers.map((answer) => (
+                            <div key={answer.id}>
+                              <p className="text-xs font-semibold text-foreground print:text-black">{answer.question}</p>
+                              <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground print:text-black/70">{answer.answer}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {s.citations && s.citations.length > 0 && (
+                        <ul className="mt-3 space-y-1">
+                          {s.citations.map((citation) => (
+                            <li key={citation.url} className="text-xs">
+                              <a className="text-primary underline print:text-black" href={citation.url} target="_blank" rel="noopener noreferrer">
+                                {citation.title}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
                       )}
                     </div>
                   );
@@ -523,15 +563,16 @@ const AuditReport = () => {
               <p className="text-sm font-semibold text-foreground print:text-black mb-1">Method</p>
               <p className="text-sm text-muted-foreground print:text-black/70 leading-relaxed">
                 {modelsQueried.length > 0
-                  ? <>Each of the AI assistants below — {modelsQueried.join(', ')} — was asked the same
-                      set of questions about {analysis.brand_name} at the same time, on{' '}
+                  ? <>Each of the AI assistants below — {modelsQueried.join(', ')} — received the same three
+                      customer-intent questions about {analysis.brand_name} on{' '}
                       {scannedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'long', year: 'numeric' })}.</>
-                  : <>A panel of AI assistants was asked the same set of questions about {analysis.brand_name} on{' '}
+                  : <>A panel of AI assistants received the same three customer-intent questions about {analysis.brand_name} on{' '}
                       {scannedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'long', year: 'numeric' })}.</>}
-                {' '}Each model was asked to rate the brand across five dimensions and provide an overall
-                trust score on a 0–100 scale. Each reported number is the rounded arithmetic mean of the
-                corresponding scores from the models that returned valid responses. Failed or invalid
-                responses are excluded; a result may be based on just one model.
+                {' '}Each model generated answers and its own 0–100 self-assessments for five dimensions and an overall
+                score. Each reported number is the rounded arithmetic mean of the corresponding scores from models
+                that returned valid responses. These scores are not independently verified measurements, factual
+                checks, or counts of unprompted recommendations; failed or invalid responses are excluded and a result
+                may be based on just one model.
               </p>
             </div>
 

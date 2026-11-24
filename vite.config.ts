@@ -54,7 +54,13 @@ function netlifyFunctionsPlugin() {
 export default defineConfig(({ mode }) => {
   if (mode === 'development') {
     const env = loadEnv(mode, process.cwd(), '');
-    for (const key of ['SUPABASE_URL', 'VITE_SUPABASE_URL', 'SUPABASE_ANON_KEY', 'VITE_SUPABASE_ANON_KEY']) {
+    for (const key of [
+      'SUPABASE_URL',
+      'VITE_SUPABASE_URL',
+      'SUPABASE_ANON_KEY',
+      'VITE_SUPABASE_ANON_KEY',
+      'OPENROUTER_API_KEY',
+    ]) {
       if (process.env[key] === undefined && env[key]) process.env[key] = env[key];
     }
   }
