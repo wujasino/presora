@@ -4,7 +4,6 @@ import { Zap, AlertTriangle, Clock, Check, ShieldCheck, Percent, Coffee, Sparkle
 import { supabase } from '@/lib/supabase';
 import { PricingCards } from '@/components/ui/pricing-cards';
 import { USD, PLANS } from '@/lib/plans';
-import { CreditsUsageWidget } from '@/components/CreditsUsageWidget';
 import { useSessionUser } from '@/hooks/useAccountInfo';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -281,7 +280,7 @@ const Pricing = () => {
           <p className="mt-6 mb-2 text-center text-sm text-primary font-medium">{message}</p>
         )}
 
-        {/* Control bar — left: billing-cycle toggle, right: usage + billing */}
+        {/* Control bar — billing-cycle toggle */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pt-8 pb-8">
           {/* Left: billing cycle */}
           <div className="flex items-center gap-1 p-1 rounded-lg border border-[hsl(var(--glass-border))] bg-muted/40 w-fit">
@@ -302,9 +301,6 @@ const Pricing = () => {
               </button>
             ))}
           </div>
-
-          {/* Right: credit usage + billing */}
-          <CreditsUsageWidget />
         </div>
 
         {/* Real $ saved by switching — no countdown timer, no invented
