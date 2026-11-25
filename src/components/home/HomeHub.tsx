@@ -8,7 +8,6 @@ import {
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
-import { CreditsUsageWidget } from '@/components/CreditsUsageWidget';
 import { usePlan, tierOf, useSessionUser } from '@/hooks/useAccountInfo';
 import { MODEL_CATALOG, loadModelPrefs, saveModelPrefs } from '@/lib/models';
 import { BrandScanInput } from '@/components/BrandScanInput';
@@ -388,7 +387,7 @@ const HomeHub = () => {
     <div className="min-h-screen bg-background">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
 
-        {/* ── Header: title + credits/plan at a glance ────────────── */}
+        {/* ── Header ─────────────────────────────────────────────── */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
           <div>
             <div className="flex flex-wrap items-center gap-3">
@@ -417,7 +416,6 @@ const HomeHub = () => {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3">
             {latest && <HealthRing analysis={latest} />}
             {taskProgress.total > 0 && <TasksStatusTile done={taskProgress.done} total={taskProgress.total} />}
-            <CreditsUsageWidget />
           </div>
         </div>
 
