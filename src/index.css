@@ -708,3 +708,22 @@
     print-color-adjust: exact;
   }
 }
+
+@keyframes model-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.model-marquee-track {
+  animation: model-marquee 32s linear infinite;
+}
+
+.model-marquee:hover .model-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-marquee-track {
+    animation: none;
+  }
+}

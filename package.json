@@ -72,6 +72,7 @@
     "react-router-dom": "^7.18.2",
     "recharts": "^2.15.4",
     "resend": "6.32.1",
+    "simple-icons": "^16.38.1",
     "sonner": "^1.7.4",
     "stripe": "^22.1.1",
     "tailwind-merge": "^2.6.0",

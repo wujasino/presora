@@ -5,29 +5,27 @@ test.describe('Landing language and theme', () => {
 
   test('switches the landing page to Polish and remembers the selection', async ({ page, consoleIssues }) => {
     await page.goto('/');
-    const language = page.getByLabel('Language');
-    await expect(language.locator('option')).toHaveCount(2);
-    await expect(language).toHaveCSS('color-scheme', 'light');
-    await page.getByLabel('Language').selectOption('pl');
+    const language = page.getByRole('group', { name: 'Language' });
+    await expect(language.getByRole('button')).toHaveCount(2);
+    await language.getByRole('button', { name: 'Polski' }).click();
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'Sprawdź, co ChatGPT, Claude i Gemini mówią o Twojej marce.',
     );
-    await expect(page.getByText('Monitoruj, jak modele AI opisują marki klientów, porównuj je z konkurencją i przygotowuj konkretne rekomendacje oraz raporty pod marką swojej agencji.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Zobacz przykładowy raport' })).toHaveAttribute('href', '#sample-report');
-    await expect(page.getByRole('link', { name: 'Poznaj cennik' })).toHaveAttribute('href', '#pricing');
+    await expect(page.getByText('Presora pyta modele AI o Twoją markę i pokazuje, jak jest opisywana, którzy konkurenci są polecani zamiast niej i co poprawić, by AI polecało właśnie Ciebie. Dla firm i agencji.')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Zarejestruj się/ }).first()).toHaveAttribute('href', '/register');
+    await expect(page.locator('#landing-hero').getByRole('link', { name: 'Skontaktuj się z nami' })).toHaveAttribute('href', '/contact');
     await expect(page.getByText('Stały monitoring', { exact: true })).toBeVisible();
     await expect(page.getByText('Sygnały oparte na dowodach', { exact: true })).toBeVisible();
     await expect(page.getByText('Dalsze działania', { exact: true })).toBeVisible();
     await expect(page.getByText(/landing_guard_/)).toHaveCount(0);
     await expect(page.getByText('Wyzwania GEO', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Od odpowiedzi AI do planu działania' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Monitoruj wiele marek naraz' })).toBeVisible();
     await expect(page.getByText(/landing_(geo_feature|pain|how)_/)).toHaveCount(0);
     await expect(page.getByText('Wszystko z planu Starter')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Często zadawane pytania' })).toBeVisible();
-    await expect(page.getByLabel('Język')).toHaveValue('pl');
+    await expect(page.getByRole('group', { name: 'Język' }).getByRole('button', { name: 'Polski' })).toHaveAttribute('aria-pressed', 'true');
     expect(await page.evaluate(() => localStorage.getItem('bb_locale'))).toBe('pl');
 
     await expect(page.getByRole('dialog', { name: 'Zgoda na pliki cookie' })).toBeVisible();
@@ -39,6 +37,35 @@ test.describe('Landing language and theme', () => {
     await expect(page.getByRole('button', { name: 'Zobacz przykładowy raport' })).toHaveCount(0);
 
     expect(consoleIssues, JSON.stringify(consoleIssues)).toEqual([]);
+  });
+
+  test('keeps the GEO workspace anchored when changing language', async ({ page }) => {
+    await page.goto('/');
+    const insight = page.getByText('Visibility score across five dimensions', { exact: true });
+    await expect(insight).toBeVisible();
+    // The workspace card slides in on load; wait for it to settle before measuring.
+    await expect.poll(async () => {
+      const first = await insight.evaluate((element) => element.getBoundingClientRect().top);
+      await page.waitForTimeout(150);
+      return Math.abs(first - (await insight.evaluate((element) => element.getBoundingClientRect().top)));
+    }).toBe(0);
+
+    await insight.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      window.scrollTo({
+        top: window.scrollY + rect.top + rect.height / 2 - window.innerHeight * 0.45,
+        behavior: 'instant',
+      });
+    });
+    const topBefore = await insight.evaluate((element) => element.getBoundingClientRect().top);
+
+    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'Polski' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
+    const translatedInsight = page.getByText('Wynik widoczności w pięciu wymiarach', { exact: true });
+    await expect(translatedInsight).toBeVisible();
+    const topAfter = await translatedInsight.evaluate((element) => element.getBoundingClientRect().top);
+
+    expect(Math.abs(topAfter - topBefore)).toBeLessThan(1);
   });
 
   test('keeps the app light when a previous dark preference is saved', async ({ page }) => {
@@ -53,7 +80,7 @@ test.describe('Landing language and theme', () => {
   test('shows the translated hero without a scan form', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('See what ChatGPT, Claude and Gemini say about your brand.');
-    await expect(page.getByText('See how AI models describe your clients’ brands, compare them with competitors, and prepare actionable recommendations and reports under your agency’s brand.')).toBeVisible();
+    await expect(page.getByText('Presora asks AI models about your brand and shows how it is described, which competitors get recommended instead, and what to fix so AI recommends you. For businesses and agencies.')).toBeVisible();
     await expect(page.locator('#landing-hero').getByLabel('Brand name to scan')).toHaveCount(0);
     await expect(page.getByText('Ongoing monitoring', { exact: true })).toBeVisible();
     await expect(page.getByText('Evidence-backed signals', { exact: true })).toBeVisible();
@@ -61,18 +88,18 @@ test.describe('Landing language and theme', () => {
     await expect(page.getByText(/landing_guard_/)).toHaveCount(0);
     await expect(page.getByText('GEO challenges', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'From AI answers to an action plan' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Monitor many brands at once' })).toBeVisible();
     await expect(page.getByText(/landing_(geo_feature|pain|how)_/)).toHaveCount(0);
     await expect(page.getByRole('slider')).toHaveCount(0);
   });
 
-  test('keeps the sample report and product links available without a hero scan', async ({ page, consoleIssues }) => {
+  test('keeps the sign-up and contact links available without a hero scan', async ({ page, consoleIssues }) => {
     await page.goto('/');
-    await page.getByLabel('Language').selectOption('pl');
+    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'Polski' }).click();
 
-    await expect(page.locator('#landing-hero').getByLabel('Nazwa marki do skanowania')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Zobacz przykładowy raport' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Przykładowy raport dla klienta' })).toBeVisible();
+    const hero = page.locator('#landing-hero');
+    await expect(hero.getByLabel('Nazwa marki do skanowania')).toHaveCount(0);
+    await expect(hero.getByRole('link', { name: /Zarejestruj się/ })).toHaveAttribute('href', '/register');
+    await expect(hero.getByRole('link', { name: 'Skontaktuj się z nami' })).toHaveAttribute('href', '/contact');
     expect(consoleIssues, JSON.stringify(consoleIssues)).toEqual([]);
   });
 });

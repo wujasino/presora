@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Eye, HelpCircle, ShieldCheck, PenLine, Tag, Repeat, UserRound, UsersRound, AlertTriangle, EyeOff, FileText } from 'lucide-react';
+import { Check, Eye, HelpCircle, ShieldCheck, PenLine, Tag, Repeat, UserRound, UsersRound, AlertTriangle, EyeOff, FileText } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { SectionNav } from '@/components/SectionNav';
-import { ScanResultPreview } from '@/components/ScanResultPreview';
+import { SAMPLE_AUDIT } from '@/lib/sampleAudit';
+import { MODEL_CATALOG } from '@/lib/models';
+import { ModelMarquee } from '@/components/ModelMarquee';
 import { CookiePanel } from '@/components/ui/cookie-banner-1';
 import { SalesChatWidget } from '@/components/ui/sales-chat-widget';
 import { ScrollProgressBar } from '@/components/ui/scroll-progress-bar';
@@ -78,35 +80,34 @@ const Landing = () => {
               </p>
 
               <div className="flex flex-col justify-center gap-3 sm:flex-row">
-                <a
-                  href="#sample-report"
+                <Link
+                  to="/register"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-primary/90"
                 >
-                  {t('landing_geo_cta_primary')}
+                  {t('landing_nav_signup')}
                   <span aria-hidden="true">→</span>
-                </a>
-                <a
-                  href="#pricing"
+                </Link>
+                <Link
+                  to="/contact"
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[hsl(var(--glass-border))] bg-card/80 px-6 py-3 text-sm font-semibold text-foreground transition hover:bg-card"
                 >
-                  {t('landing_geo_cta_secondary')}
-                </a>
+                  {t('landing_faq_contact')}
+                </Link>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-muted-foreground sm:text-sm">
-                <span>{t('landing_hero_models_label')}</span>
-                {['ChatGPT', 'Claude', 'Gemini', 'Perplexity'].map((model) => (
-                  <span key={model} className="text-foreground">{model}</span>
-                ))}
+              <div className="mt-8 flex w-full max-w-2xl flex-col items-center gap-3">
+                <span className="text-xs font-medium text-muted-foreground sm:text-sm">{t('landing_hero_models_label')}</span>
+                <ModelMarquee />
               </div>
             </motion.div>
 
             <motion.aside
+              id="sample-report"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.12 }}
               aria-label={t('landing_hero_preview_title')}
-              className="relative mx-auto w-full max-w-3xl rounded-[1.75rem] border border-[hsl(var(--glass-border))] bg-card/90 p-5 shadow-[0_32px_100px_-32px_rgba(124,103,238,0.35)] backdrop-blur sm:p-7"
+              className="relative mx-auto w-full max-w-3xl rounded-[1.75rem] border border-[hsl(var(--glass-border))] bg-white p-5 shadow-[0_32px_100px_-32px_rgba(124,103,238,0.25)] sm:p-7"
             >
               <div className="mb-7 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -123,35 +124,80 @@ const Landing = () => {
                 </span>
               </div>
 
-              <div className="mb-6 rounded-2xl bg-slate-950 p-5 text-white">
-                <p className="mb-4 text-xs font-medium text-slate-400">{t('landing_hero_preview_models')}</p>
+              <div className="mb-6 rounded-2xl border border-[hsl(var(--glass-border))] bg-white p-5 text-foreground sm:p-6">
+                <p className="mb-3 text-xs font-medium text-muted-foreground">{t('landing_hero_preview_models')}</p>
                 <div className="flex flex-wrap gap-2">
-                  {['ChatGPT', 'Claude', 'Gemini', 'Perplexity'].map((model) => (
-                    <span key={model} className="rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs font-medium text-slate-100">
+                  {MODEL_CATALOG.map(({ label: model }) => (
+                    <span key={model} className="inline-flex items-center gap-2 rounded-lg border border-[hsl(var(--glass-border))] bg-background/60 px-3 py-2 text-xs font-medium text-foreground">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                       {model}
                     </span>
                   ))}
                 </div>
-                <div className="mt-5 flex items-center gap-2" aria-hidden="true">
-                  <span className="h-1.5 flex-1 rounded-full bg-primary" />
-                  <span className="h-1.5 flex-1 rounded-full bg-violet-300" />
-                  <span className="h-1.5 flex-1 rounded-full bg-indigo-200" />
-                  <span className="h-1.5 flex-1 rounded-full bg-slate-600" />
+
+                <div className="mt-5 grid gap-6 border-t border-[hsl(var(--glass-border))] pt-5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                  <div className="flex items-center gap-4">
+                    <div className="relative h-24 w-24 shrink-0">
+                      <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
+                        <circle cx="50" cy="50" r="43" fill="none" strokeWidth="7" className="stroke-muted" />
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="43"
+                          fill="none"
+                          strokeWidth="7"
+                          strokeLinecap="round"
+                          strokeDasharray={2 * Math.PI * 43}
+                          strokeDashoffset={2 * Math.PI * 43 * (1 - SAMPLE_AUDIT.score / 100)}
+                          className="stroke-primary"
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-3xl font-semibold tabular-nums">{SAMPLE_AUDIT.score}</span>
+                        <span className="mt-2 text-xs text-muted-foreground">%</span>
+                      </div>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t('landing_result_score')}</p>
+                      <p className="mt-1 text-sm font-semibold text-emerald-600">{t('landing_result_strong')}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t('landing_result_verdict')}</p>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-[hsl(var(--glass-border))] pt-5 sm:border-l sm:border-t-0 sm:pt-0 sm:pl-6">
+                    <p className="text-xs font-medium text-muted-foreground">{t('landing_result_dimensions')}</p>
+                    <div className="mt-3 space-y-3">
+                      {SAMPLE_AUDIT.dimensions.map(({ key, value }) => (
+                        <div key={key} className="flex items-center gap-2.5">
+                          <span className="w-20 shrink-0 truncate text-[11px] text-muted-foreground">{t(`landing_result_${key}`)}</span>
+                          <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                            <span
+                              className="block h-full rounded-full bg-gradient-to-r from-primary to-primary/60"
+                              style={{ width: `${value}%` }}
+                            />
+                          </div>
+                          <span className="w-7 text-right font-data text-[11px] tabular-nums text-muted-foreground">{value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-2">
                 {[
-                  { Icon: Eye, text: t('landing_hero_preview_insight1') },
-                  { Icon: UsersRound, text: t('landing_hero_preview_insight2') },
-                  { Icon: FileText, text: t('landing_hero_preview_insight3') },
-                ].map(({ Icon, text }) => (
-                  <div key={text} className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  { id: 'visibility', Icon: Eye, text: t('landing_hero_preview_insight1') },
+                  { id: 'competitors', Icon: UsersRound, text: t('landing_hero_preview_insight2') },
+                  { id: 'report', Icon: FileText, text: t('landing_hero_preview_insight3') },
+                ].map(({ id, Icon, text }) => (
+                  <div key={id} className="flex items-center gap-3 rounded-xl border border-[hsl(var(--glass-border))] bg-background/60 px-3 py-2.5 transition-colors hover:border-primary/20 hover:bg-primary/5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
                       <Icon className="h-4 w-4" />
                     </span>
-                    <span className="text-sm font-medium text-foreground">{text}</span>
-                    <span className="ml-auto h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                    <span className="flex-1 text-sm font-medium text-foreground">{text}</span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
                   </div>
                 ))}
               </div>
@@ -245,41 +291,19 @@ const Landing = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.08 }}
-                  className="h-full rounded-2xl border border-[hsl(var(--glass-border))] bg-card p-6 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md sm:p-7"
+                  className="group relative h-full overflow-hidden rounded-2xl border border-[hsl(var(--glass-border))] bg-card p-7 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 sm:p-8"
                 >
-                  <div className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-sm border border-primary/20">
-                    {index + 1}
+                  <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                  <div className="mb-8 flex items-center justify-between font-data text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                    <span className="text-primary">{step}</span>
+                    <span>0{index + 1} / 03</span>
                   </div>
-                  <p className="mb-2 font-data text-[10px] uppercase tracking-wider text-primary">{step}</p>
+                  <span aria-hidden className="mb-6 block font-display text-6xl font-light leading-none text-foreground/10">0{index + 1}</span>
                   <h3 className="mb-2 text-lg font-semibold text-foreground">{title}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">{desc}</p>
                 </motion.div>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* ── Sample report: what you get after a scan ──────────────── */}
-        <section id="sample-report" className="py-16 px-4 scroll-mt-28">
-          <div className="max-w-5xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center mb-8"
-            >
-              <span className="inline-block px-3 py-1 text-xs badge rounded-lg mb-4 font-data uppercase tracking-wider">
-                {t('landing_sample_badge')}
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-display text-foreground mb-3">
-                {t('landing_sample_title')}
-              </h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto">
-                {t('landing_sample_description')}
-              </p>
-            </motion.div>
-
-            <ScanResultPreview />
           </div>
         </section>
 
@@ -332,10 +356,14 @@ const Landing = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                className="glass-card p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40"
+                className="group relative overflow-hidden glass-card p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40"
               >
-                <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" />
+                <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                <div className="mb-8 flex items-center justify-between">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <span className="font-data text-[10px] uppercase tracking-[0.2em] text-muted-foreground">0{i + 1} / 03</span>
                 </div>
                 <p className="mb-2 font-data text-[10px] uppercase tracking-wider text-primary">{label}</p>
                 <h3 className="mb-2 text-base font-semibold text-foreground">{title}</h3>
@@ -372,12 +400,12 @@ const Landing = () => {
             </p>
           </motion.div>
 
-          <div className="mb-10 flex justify-center">
-            <div className="inline-flex items-center rounded-2xl border-2 border-border bg-card p-1.5 shadow-xs">
+          <div className="mb-8 flex justify-center">
+            <div className="inline-flex items-center rounded-xl border border-[hsl(var(--glass-border))] bg-muted/50 p-1">
               <button
                 type="button"
                 onClick={() => setPricingAudience('individual')}
-                className={`inline-flex items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold transition-colors ${pricingAudience === 'individual' ? 'border-primary bg-primary text-primary-foreground shadow-xs' : 'border-transparent bg-transparent text-foreground hover:border-border hover:bg-muted'}`}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${pricingAudience === 'individual' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
                 aria-pressed={pricingAudience === 'individual'}
               >
                 <UserRound className="h-4 w-4" /> {t('landing_pricing_individual')}
@@ -385,7 +413,7 @@ const Landing = () => {
               <button
                 type="button"
                 onClick={() => setPricingAudience('team')}
-                className={`inline-flex items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold transition-colors ${pricingAudience === 'team' ? 'border-primary bg-primary text-primary-foreground shadow-xs' : 'border-transparent bg-transparent text-foreground hover:border-border hover:bg-muted'}`}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${pricingAudience === 'team' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
                 aria-pressed={pricingAudience === 'team'}
               >
                 <UsersRound className="h-4 w-4" /> {t('landing_pricing_team')}
@@ -449,19 +477,22 @@ const Landing = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card divide-y divide-[hsl(var(--glass-border))] overflow-hidden shadow-sm"
+            className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card overflow-hidden"
           >
             <Accordion type="single" collapsible className="w-full">
               {homeFaq.map((item, idx) => (
                 <AccordionItem
                   key={idx}
                   value={`q${idx + 1}`}
-                  className="border-0 border-b border-[hsl(var(--glass-border))] last:border-b-0 px-6"
+                  className="border-0 border-b border-[hsl(var(--glass-border))] last:border-b-0 px-6 transition-colors data-[state=open]:bg-primary/5 sm:px-8"
                 >
-                  <AccordionTrigger className="text-left text-sm sm:text-base font-medium text-foreground hover:no-underline py-5 [&>svg]:text-primary">
-                    {item.q}
+                  <AccordionTrigger className="gap-4 text-left text-sm sm:text-base font-medium text-foreground hover:no-underline py-5 [&>svg]:text-primary">
+                    <span className="flex items-baseline gap-4">
+                      <span aria-hidden className="font-data text-[10px] tracking-[0.2em] text-primary">{String(idx + 1).padStart(2, '0')}</span>
+                      <span>{item.q}</span>
+                    </span>
                   </AccordionTrigger>
-                  <AccordionContent className="text-sm text-muted-foreground leading-relaxed pb-5 pr-6">
+                  <AccordionContent className="text-sm text-muted-foreground leading-relaxed pb-6 pl-9 pr-6">
                     {item.a}
                   </AccordionContent>
                 </AccordionItem>

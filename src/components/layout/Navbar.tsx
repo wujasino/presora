@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { LogOut, User, Settings, Code2, KeyRound, Mail, ArrowRight, Globe2 } from 'lucide-react';
+import { LogOut, User, Settings, Code2, KeyRound, Mail, ArrowRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -71,7 +71,7 @@ export const Navbar = ({ landingCta = false }: NavbarProps) => {
             <Popover open={mobileOpen} onOpenChange={setMobileOpen}>
               <PopoverTrigger asChild>
                 <Button
-                  className="group size-8 md:hidden"
+                  className="group size-8 min-[1120px]:hidden"
                   variant="ghost"
                   size="icon"
                   aria-label={t('navbar_toggle_menu')}
@@ -102,7 +102,7 @@ export const Navbar = ({ landingCta = false }: NavbarProps) => {
                   </svg>
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="start" className="w-56 p-2 md:hidden">
+              <PopoverContent align="start" className="w-56 p-2 min-[1120px]:hidden">
                 <nav className="flex flex-col gap-1">
                   {/* Home with sub-links on mobile */}
                   <Link
@@ -219,7 +219,7 @@ export const Navbar = ({ landingCta = false }: NavbarProps) => {
           </div>
 
           {/* Center: desktop navigation */}
-          <div className="hidden md:flex absolute left-1/2 -translate-x-1/2">
+          <div className="hidden min-[1120px]:flex absolute left-1/2 -translate-x-1/2">
             <NavigationMenu>
               <NavigationMenuList>
                 {/* Home with dropdown */}
@@ -230,7 +230,7 @@ export const Navbar = ({ landingCta = false }: NavbarProps) => {
                       location.pathname === '/'
                         ? 'text-primary bg-primary/10 font-medium'
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                    }`}
+                    } w-[8.5rem] justify-center whitespace-nowrap`}
                   >
                     {t('landing_nav_home')}
                   </NavigationMenuTrigger>
@@ -282,7 +282,7 @@ export const Navbar = ({ landingCta = false }: NavbarProps) => {
                 <NavigationMenuItem>
                   <Link
                     to="/agencies"
-                    className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
+                    className={`inline-flex w-[5.375rem] items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-lg text-sm transition-colors ${
                       location.pathname === '/agencies'
                         ? 'text-primary bg-primary/10 font-medium'
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
@@ -298,7 +298,7 @@ export const Navbar = ({ landingCta = false }: NavbarProps) => {
                 <NavigationMenuItem>
                   <Link
                     to="/features"
-                    className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
+                    className={`inline-flex w-[5.0625rem] items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-lg text-sm transition-colors ${
                       location.pathname === '/features'
                         ? 'text-primary bg-primary/10 font-medium'
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
@@ -312,7 +312,7 @@ export const Navbar = ({ landingCta = false }: NavbarProps) => {
                 <NavigationMenuItem>
                   <Link
                     to="/pricing"
-                    className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
+                    className={`inline-flex w-[4.375rem] items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-lg text-sm transition-colors ${
                       location.pathname === '/pricing'
                         ? 'text-primary bg-primary/10 font-medium'
                         : 'text-muted-foreground hover:text-foreground hover:bg-accent'
@@ -327,37 +327,46 @@ export const Navbar = ({ landingCta = false }: NavbarProps) => {
 
           {/* Right: theme toggle + auth */}
           <div className="flex items-center gap-2">
-            <label className="sr-only" htmlFor="site-language">{t('landing_language_label')}</label>
-            <div className="flex h-9 items-center gap-1.5 rounded-lg border border-border px-2 text-muted-foreground">
-              <Globe2 aria-hidden="true" className="h-4 w-4 shrink-0" />
-              <select
-                id="site-language"
-                value={locale}
-                onChange={(event) => setLocale(event.target.value as Locale)}
-                style={{ colorScheme: 'light' }}
-                className="h-full w-[4.25rem] cursor-pointer bg-transparent text-xs text-foreground outline-none"
-              >
-                <option className="bg-background text-foreground" value="en">English</option>
-                <option className="bg-background text-foreground" value="pl">Polski</option>
-              </select>
+            <div
+              role="group"
+              aria-label={t('landing_language_label')}
+              className="flex h-9 items-center gap-0.5 rounded-lg border border-border bg-muted/50 p-0.5"
+            >
+              {([['en', 'EN', 'English'], ['pl', 'PL', 'Polski']] as const).map(([code, label, name]) => (
+                <button
+                  key={code}
+                  type="button"
+                  lang={code}
+                  aria-label={name}
+                  aria-pressed={locale === code}
+                  onClick={() => setLocale(code as Locale)}
+                  className={`h-full rounded-md px-2 font-data text-[11px] font-semibold tracking-wide transition-colors ${
+                    locale === code
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
             {authLoading ? (
-              <div className="hidden md:flex items-center gap-2">
+              <div className="hidden min-[1120px]:flex items-center gap-2">
                 <div className="w-16 h-8 rounded-lg bg-muted animate-pulse" />
                 <div className="w-20 h-8 rounded-lg bg-muted animate-pulse" />
               </div>
             ) : isAuthed ? (
-                <Button size="sm" asChild>
+                <Button className="w-[9.5rem]" size="sm" asChild>
                   <Link to="/dashboard">{t('navbar_dashboard_link')}</Link>
                 </Button>
               ) : (
-                <div className="hidden md:flex items-center gap-2">
+                <div className="hidden min-[1120px]:flex items-center gap-2">
                   {isReturning && (
                     <Popover>
                       <PopoverTrigger asChild>
                         <button
                           type="button"
-                          className="text-xs text-muted-foreground hover:text-foreground transition-colors underline-offset-2 hover:underline"
+                          className="w-40 whitespace-nowrap text-xs text-muted-foreground hover:text-foreground transition-colors underline-offset-2 hover:underline"
                         >
                           {t('navbar_forgot_password')}
                         </button>
@@ -389,10 +398,10 @@ export const Navbar = ({ landingCta = false }: NavbarProps) => {
                       </PopoverContent>
                     </Popover>
                   )}
-                  <Button variant="outline" size="sm" asChild>
+                  <Button className="w-[5.5rem]" variant="outline" size="sm" asChild>
                     <Link to="/login">{t('landing_nav_login')}</Link>
                   </Button>
-                  <Button size="sm" asChild>
+                  <Button className="w-[9.375rem]" size="sm" asChild>
                     <Link to="/register">{landingCta ? t('landing_nav_trial') : t('landing_nav_signup')}</Link>
                   </Button>
                 </div>

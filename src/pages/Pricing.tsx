@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Zap, AlertTriangle, Clock, Check, ShieldCheck, Percent, Coffee, Sparkles } from 'lucide-react';
+import { Zap, AlertTriangle, Check, ShieldCheck, Percent, Sparkles } from 'lucide-react';
+import { PricingCalculator } from '@/components/PricingCalculator';
 import { supabase } from '@/lib/supabase';
 import { PricingCards } from '@/components/ui/pricing-cards';
 import { USD, PLANS } from '@/lib/plans';
@@ -281,8 +282,8 @@ const Pricing = () => {
         )}
 
         {/* Control bar — billing-cycle toggle */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pt-8 pb-8">
-          {/* Left: billing cycle */}
+        <div className="flex justify-end pt-8 pb-8">
+          {/* Right: billing cycle */}
           <div className="flex items-center gap-1 p-1 rounded-lg border border-[hsl(var(--glass-border))] bg-muted/40 w-fit">
             {(['monthly', 'yearly'] as const).map(cycle => (
               <button
@@ -324,170 +325,10 @@ const Pricing = () => {
           showBillingToggle={false}
         />
 
-        {/* How we think about pricing — the philosophy behind the tiers,
-            not just the tiers themselves. Framed around what it means for
-            the visitor (pay for real usage, not a guess at "value"; start
-            free; agencies scale without per-brand pricing) rather than as
-            an internal strategy note. */}
-        <motion.div
-          className="mt-16 max-w-4xl mx-auto"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-display text-foreground">How we think about pricing</h2>
-            <p className="text-sm text-muted-foreground max-w-xl mx-auto mt-2">
-              No tier is priced on a guess at what your brand is "worth" — every plan scales with
-              something you can see and control yourself.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card/40 p-5">
-              <ShieldCheck className="w-4 h-4 text-primary mb-2" />
-              <p className="text-sm font-semibold text-foreground">Try it before you commit</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                The Free plan runs real scans against real AI models — not a locked demo — so you
-                can see exactly what you'd be paying for before entering a card.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card/40 p-5">
-              <Zap className="w-4 h-4 text-primary mb-2" />
-              <p className="text-sm font-semibold text-foreground">Pay for usage, not a guess</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Tiers scale with things you actually control — how many AI models you monitor, how
-                often, and how many competitors you track — never a markup based on your brand's
-                size or revenue.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card/40 p-5">
-              <Sparkles className="w-4 h-4 text-primary mb-2" />
-              <p className="text-sm font-semibold text-foreground">Built to grow with you</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Start on Solo and upgrade only when you add models or competitors. Agencies get one
-                plan that covers every client brand with white-labeled reports — not a per-brand fee.
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Why the price is what it is — trivialized to a daily cost, put
-            next to a spending category people already have a feel for, and
-            one honest limitation named up front rather than left for
-            someone to discover after paying. */}
-        <motion.div
-          className="mt-16 max-w-4xl mx-auto"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card/40 p-5">
-              <Coffee className="w-4 h-4 text-primary mb-2" />
-              <p className="text-sm font-semibold text-foreground">${(parseUSD(USD.starter_monthly) / 30).toFixed(2)}/day</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Starter works out to less than a coffee a day — for knowing what AI tells people about your brand every day of the month.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card/40 p-5">
-              <Zap className="w-4 h-4 text-primary mb-2" />
-              <p className="text-sm font-semibold text-foreground">Less than one agency hour</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                A marketing agency typically bills $150–300/hour. Starter costs less than that per month — and re-checks automatically, every month.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-5">
-              <AlertTriangle className="w-4 h-4 text-amber-500 mb-2" />
-              <p className="text-sm font-semibold text-foreground">Where it's not a fit yet</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                We cover 6 mainstream AI assistants (see below). If your customers mostly ask a
-                niche or internal AI tool we don't query, this won't cover that yet.
-              </p>
-            </div>
-          </div>
-
-          {/* Turbo — a real bonus, sold on its own merit, included free
-              rather than mentioned as an afterthought. */}
-          <div className="mt-4 rounded-2xl border border-primary/25 bg-primary/5 p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-foreground">Included free with every plan: Google Visibility</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                On-page SEO audit and a meta-tag/structured-data generator for your site — a second,
-                complementary check on top of the AI-model score, at no extra cost.
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Our promise vs. what most AI-visibility tools promise — short and
-            specific rather than a repeat of the full feature matrix already
-            on the landing page. */}
-        <motion.div
-          className="mt-16 max-w-4xl mx-auto"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
-              <p className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-2">Our promise</p>
-              <p className="text-sm text-foreground leading-relaxed">
-                We show you the exact question we asked each AI model and the exact answer it gave —
-                every score traces back to real, checkable evidence.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card/30 p-5">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2">What most AI-visibility tools promise</p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                A single score, updated on their schedule — with no way to see how they got there or verify it yourself.
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* How long this takes everyone else vs Presora */}
-        <motion.div
-          className="mt-20"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 mb-2">
-              <Clock className="w-5 h-5 text-primary" />
-              <h2 className="text-2xl font-display text-foreground">How long this takes everyone else</h2>
-            </div>
-            <p className="text-sm text-muted-foreground max-w-xl mx-auto">
-              Checking how AI models describe your brand the old way takes days or weeks. Presora does it before you can blink.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              { method: 'Manually querying models', time: '2–3 days', note: 'Asking each model, prompt by prompt, and tallying the answers yourself.' },
-              { method: 'Marketing agency audit', time: '2–4 weeks', note: 'Brief, research and a presentation — plus a four-figure invoice.' },
-              { method: 'Traditional monitoring tools', time: 'Hours to set up', note: 'They track social media and search engines — not what AI actually says.' },
-            ].map(item => (
-              <div key={item.method} className="rounded-2xl border border-[hsl(var(--glass-border))] bg-background/70 p-5">
-                <p className="text-2xl font-display text-foreground">{item.time}</p>
-                <p className="text-sm font-medium text-foreground mt-2">{item.method}</p>
-                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{item.note}</p>
-              </div>
-            ))}
-            {/* Presora — the payoff */}
-            <div className="rounded-2xl border border-primary/30 bg-primary/6 p-5 flex flex-col">
-              <p className="text-2xl font-display text-primary">~15 seconds</p>
-              <p className="text-sm font-semibold text-foreground mt-2">Presora</p>
-              <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">Every model queried in parallel, scored, and turned into a prioritized action plan — automatically.</p>
-              <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-primary">
-                <Check className="w-3.5 h-3.5" /> Repeatable every month
-              </div>
-            </div>
-          </div>
-        </motion.div>
+        <PricingCalculator
+          billingCycle={billingCycle}
+          onSelect={(planId) => handlePlanSelect(planId)}
+        />
 
         {/* FAQ — collapsible */}
         <motion.div

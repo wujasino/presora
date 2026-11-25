@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, ReactNode } from 'react';
 import en from './locales/en';
 
 export type Locale = 'en' | 'pl';
@@ -24,24 +24,50 @@ const LocaleContext = createContext<LocaleContextValue | undefined>(undefined);
 export const LocaleProvider = ({ children }: { children: ReactNode }) => {
   const [locale, setLocaleState] = useState<Locale>('en');
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>({ en });
+  const loaded = useRef(new Set<Locale>());
 
   // Fetch a locale's dictionary on demand and cache it. English is always resident.
-  const loadLocale = useCallback((l: Locale) => {
-    if (l === 'en') return;
-    setDicts(prev => {
-      if (prev[l]) return prev;
-      loaders[l]()
-        .then(mod => setDicts(cur => (cur[l] ? cur : { ...cur, [l]: mod.default })))
-        .catch(() => { /* keep English fallback if the chunk fails to load */ });
-      return prev;
-    });
+  const loadLocale = useCallback(async (l: Locale) => {
+    if (l === 'en' || loaded.current.has(l)) return;
+    try {
+      const mod = await loaders[l]();
+      loaded.current.add(l);
+      setDicts(cur => ({ ...cur, [l]: mod.default }));
+    } catch { /* keep English fallback if the chunk fails to load */ }
   }, []);
 
+  // Keep the same on-screen content anchor stable while translated copy reflows.
+  const anchor = useRef<{ el: Element; top: number } | null>(null);
+
   const setLocale = useCallback((l: Locale) => {
-    setLocaleState(l);
     try { localStorage.setItem('bb_locale', l); } catch { /* ignore */ }
-    loadLocale(l);
+    void loadLocale(l).then(() => {
+      const probeY = Math.min(Math.max(window.innerHeight * 0.45, 96), window.innerHeight - 1);
+      const probe = document.elementFromPoint?.(window.innerWidth / 2, probeY);
+      anchor.current = probe
+        ? { el: probe, top: probe.getBoundingClientRect().top }
+        : null;
+      setLocaleState(l);
+    });
   }, [loadLocale]);
+
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    anchor.current = null;
+    if (!a || !a.el.isConnected) return;
+
+    const delta = a.el.getBoundingClientRect().top - a.top;
+    if (Math.abs(delta) <= 0.5) return;
+
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    try {
+      window.scrollBy(0, delta);
+    } finally {
+      root.style.scrollBehavior = previousScrollBehavior;
+    }
+  }, [locale]);
 
   // Restore a previously selected language (persisted in localStorage) after mount.
   useEffect(() => {
@@ -49,8 +75,7 @@ export const LocaleProvider = ({ children }: { children: ReactNode }) => {
     try { stored = localStorage.getItem('bb_locale'); } catch { /* ignore */ }
     if (stored && SUPPORTED.includes(stored as Locale) && stored !== 'en') {
       const l = stored as Locale;
-      setLocaleState(l);
-      loadLocale(l);
+      void loadLocale(l).then(() => setLocaleState(l));
     }
   }, [loadLocale]);
 

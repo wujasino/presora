@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { getRecaptchaToken } from '@/lib/recaptcha';
+import { useTranslation } from '@/lib/locale';
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
@@ -19,6 +20,7 @@ interface ContactFormProps {
 }
 
 export function ContactForm({ defaultSubject = '', compact = false }: ContactFormProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
@@ -31,7 +33,7 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!agreed) {
-      setErrorMsg('Please confirm you agree to be contacted about this inquiry.');
+      setErrorMsg(t('contact_consent_required'));
       setStatus('error');
       return;
     }
@@ -54,7 +56,7 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
       setStatus('success');
       setName(''); setCompany(''); setEmail(''); setSubject(defaultSubject); setMessage(''); setAgreed(false);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to send. Please try again.');
+      setErrorMsg(err instanceof Error ? err.message : t('contact_send_failed'));
       setStatus('error');
     }
   };
@@ -66,18 +68,18 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
       <div className="space-y-6">
         <div>
           <h3 className="text-xl font-display text-foreground mb-2">
-            Get in touch
+            {t('contact_heading')}
           </h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Have a question about the product, want to discuss an Enterprise plan, or just want to say hello? We reply within 24 hours.
+            {t('contact_info_text')}
           </p>
         </div>
 
         <div className="space-y-4">
           {[
-            { icon: Mail, label: 'Email', value: 'contact.presora@gmail.com', href: 'mailto:contact.presora@gmail.com' },
-            { icon: Zap, label: 'Response time', value: '< 24h', href: null },
-            { icon: Globe, label: 'Languages', value: 'EN', href: null },
+            { icon: Mail, label: t('contact_info_email'), value: 'contact.presora@gmail.com', href: 'mailto:contact.presora@gmail.com' },
+            { icon: Zap, label: t('contact_info_response'), value: '< 24h', href: null },
+            { icon: Globe, label: t('contact_info_languages'), value: t('contact_info_languages_value'), href: null },
           ].map(item => (
             <div key={item.label} className="flex items-center gap-3">
               <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
@@ -113,11 +115,11 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
                 <CheckCircle2 className="w-7 h-7 text-green-500" />
               </div>
               <div>
-                <h4 className="font-display text-foreground text-lg">Message sent!</h4>
-                <p className="text-sm text-muted-foreground mt-1">We'll get back to you within 24 hours.</p>
+                <h4 className="font-display text-foreground text-lg">{t('contact_sent_title')}</h4>
+                <p className="text-sm text-muted-foreground mt-1">{t('contact_sent_text')}</p>
               </div>
               <Button variant="outline" size="sm" onClick={() => setStatus('idle')}>
-                Send another
+                {t('contact_send_another')}
               </Button>
             </motion.div>
           ) : (
@@ -131,13 +133,13 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="contact-name" className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    Full name *
+                    {t('contact_label_name')}
                   </Label>
                   <Input
                     id="contact-name"
                     value={name}
                     onChange={e => setName(e.target.value)}
-                    placeholder="John Smith"
+                    placeholder={t('contact_placeholder_name')}
                     required
                     minLength={2}
                     maxLength={120}
@@ -146,14 +148,14 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="contact-email" className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    Work email *
+                    {t('contact_label_email')}
                   </Label>
                   <Input
                     id="contact-email"
                     type="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="john@company.com"
+                    placeholder={t('contact_placeholder_email')}
                     required
                     className="h-10"
                   />
@@ -162,13 +164,13 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
 
               <div className="space-y-1.5">
                 <Label htmlFor="contact-company" className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Company / Agency name
+                  {t('contact_label_company')}
                 </Label>
                 <Input
                   id="contact-company"
                   value={company}
                   onChange={e => setCompany(e.target.value)}
-                  placeholder="Acme Agency"
+                  placeholder={t('contact_placeholder_company')}
                   maxLength={120}
                   className="h-10"
                 />
@@ -176,13 +178,13 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
 
               <div className="space-y-1.5">
                 <Label htmlFor="contact-subject" className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Subject
+                  {t('contact_label_subject')}
                 </Label>
                 <Input
                   id="contact-subject"
                   value={subject}
                   onChange={e => setSubject(e.target.value)}
-                  placeholder="Question about Enterprise plan..."
+                  placeholder={t('contact_placeholder_subject')}
                   maxLength={200}
                   className="h-10"
                 />
@@ -190,13 +192,13 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
 
               <div className="space-y-1.5">
                 <Label htmlFor="contact-message" className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Message *
+                  {t('contact_label_message')}
                 </Label>
                 <textarea
                   id="contact-message"
                   value={message}
                   onChange={e => setMessage(e.target.value)}
-                  placeholder="Describe your question or needs..."
+                  placeholder={t('contact_placeholder_message')}
                   required
                   minLength={10}
                   maxLength={4000}
@@ -214,10 +216,10 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
                   className="mt-0.5"
                 />
                 <Label htmlFor="contact-consent" className="text-xs font-normal text-muted-foreground leading-relaxed cursor-pointer">
-                  I agree to be contacted about this inquiry, in line with the{' '}
-                  <Link to="/regulamin" target="_blank" className="text-primary hover:underline">Terms of Service</Link>
-                  {' '}and{' '}
-                  <Link to="/polityka-prywatnosci" target="_blank" className="text-primary hover:underline">Privacy Policy</Link>.
+                  {t('contact_consent_prefix')}{' '}
+                  <Link to="/regulamin" target="_blank" className="text-primary hover:underline">{t('contact_consent_terms')}</Link>
+                  {' '}{t('contact_consent_and')}{' '}
+                  <Link to="/polityka-prywatnosci" target="_blank" className="text-primary hover:underline">{t('contact_consent_privacy')}</Link>.
                 </Label>
               </div>
 
@@ -239,12 +241,12 @@ export function ContactForm({ defaultSubject = '', compact = false }: ContactFor
                 {status === 'sending' ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Sending...
+                    {t('contact_sending')}
                   </>
                 ) : (
                   <>
                     <Send className="w-4 h-4" />
-                    Send message
+                    {t('contact_send')}
                   </>
                 )}
               </Button>

@@ -1,9 +1,7 @@
 import * as React from 'react';
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Card } from "@/components/ui/card";
-import { Check, X, Plus, ChevronDown, Gauge, Building2 } from "lucide-react";
+import { Check, X, ChevronDown, Gauge, Building2, Loader2 } from "lucide-react";
 import { useTranslation } from "@/lib/locale";
 
 type BillingCycle = 'monthly' | 'yearly';
@@ -44,9 +42,17 @@ interface PricingCardsProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /* Features listed on a card before the rest is deferred to the comparison
-   table. Five keeps every column a similar, scannable height — Agency
-   otherwise ran to eight bullets while Starter had three. */
+   table. Five keeps every column a similar, scannable height. */
 const MAX_VISIBLE_FEATURES = 5;
+
+/** Splits "$374" into its currency prefix and number so a per-month figure can be derived. */
+const monthlyEquivalent = (yearlyPrice: string) => {
+  const match = yearlyPrice.match(/^(\D*)([\d.,]+)(.*)$/);
+  if (!match) return null;
+  const amount = Number(match[2].replace(/,/g, ''));
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  return `${match[1]}${Math.round(amount / 12)}${match[3]}`;
+};
 
 export const PricingCards: React.FC<PricingCardsProps> = ({
   plans,
@@ -71,13 +77,12 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
     })),
   }));
   const allFeatures = Array.from(new Set(localizedPlans.flatMap(p => p.features.map(f => f.name))));
+  const hasPopular = plans.some((plan) => plan.isPopular);
 
   return (
     <div className={cn("w-full", className)} {...props}>
-      {/* Billing toggle — extra top padding so the savings badge doesn't clip */}
       {showBillingToggle && (
-      <div className="flex justify-center pt-6 pb-10">
-        <div className="relative">
+        <div className="flex justify-center pb-10">
           <ToggleGroup
             type="single"
             value={billingCycle}
@@ -85,162 +90,162 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
               if (value === 'monthly' || value === 'yearly') onCycleChange(value);
             }}
             aria-label={t('billing_cycle_label')}
-            className="border rounded-lg p-1 bg-muted/50"
+            className="gap-0 rounded-full border border-[hsl(var(--glass-border))] bg-muted/60 p-1"
           >
             <ToggleGroupItem
               value="monthly"
               aria-label={t('billing_cycle_monthly')}
-              className="px-6 py-1.5 text-sm font-medium data-[state=on]:bg-background data-[state=on]:shadow-xs data-[state=on]:border data-[state=on]:ring-1 data-[state=on]:ring-ring/20 rounded-md transition-colors"
+              className="rounded-full px-6 py-2 text-sm font-medium text-muted-foreground transition-colors data-[state=on]:bg-foreground data-[state=on]:text-background"
             >
               {t('billing_cycle_monthly')}
             </ToggleGroupItem>
             <ToggleGroupItem
               value="yearly"
               aria-label={t('billing_cycle_yearly')}
-              className="px-6 py-1.5 text-sm font-medium data-[state=on]:bg-background data-[state=on]:shadow-xs data-[state=on]:border data-[state=on]:ring-1 data-[state=on]:ring-ring/20 rounded-md transition-colors"
+              className="gap-2 rounded-full px-6 py-2 text-sm font-medium text-muted-foreground transition-colors data-[state=on]:bg-foreground data-[state=on]:text-background"
             >
               {t('billing_cycle_yearly')}
+              <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-emerald-600">
+                {t('pricing_save_chip')}
+              </span>
             </ToggleGroupItem>
           </ToggleGroup>
-          {/* Centered over the whole toggle so it overlaps both the monthly
-              and yearly buttons, instead of floating clear above just the
-              yearly one. */}
-          <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full whitespace-nowrap leading-none">
-            {t('billing_savings')}
-          </span>
         </div>
-      </div>
       )}
 
-      {/* Cards grid — align-stretch so all cards same height */}
       <div className={cn(
-        plans.length <= 4 ? "grid gap-5 items-stretch" : "flex flex-wrap justify-center gap-5",
-        plans.length <= 3 && "md:grid-cols-3",
+        plans.length >= 5 ? "flex flex-wrap justify-center gap-4" : "grid items-stretch gap-4",
+        plans.length === 2 && "md:grid-cols-2",
+        plans.length === 3 && "md:grid-cols-3",
         plans.length === 4 && "sm:grid-cols-2 lg:grid-cols-4"
       )}>
         {localizedPlans.map((plan, index) => {
-          const currentPrice = billingCycle === 'monthly' ? plan.priceMonthly : plan.priceYearly;
-          const currentPeriod = billingCycle === 'monthly' ? plan.periodMonthly : plan.periodYearly;
+          const isYearly = billingCycle === 'yearly';
+          const currentPrice = isYearly ? plan.priceYearly : plan.priceMonthly;
+          const currentPeriod = isYearly ? plan.periodYearly : plan.periodMonthly;
+          const perMonth = isYearly && currentPeriod ? monthlyEquivalent(plan.priceYearly) : null;
           const isLoading = loadingPlan === plan.id;
-          const prevName = index > 0 ? plans[index - 1].name : null;
-          // Only what this tier *adds*. The card already promises "Everything
-          // in <previous plan>" below, so re-listing inherited features made
-          // every card longer while saying the same thing twice — Solo, for
-          // one, repeated the LLM sources and sentiment trend it inherits
-          // from Starter.
+          const prevName = index > 0 ? localizedPlans[index - 1].name : null;
+          // Only what this tier *adds* — the card already promises
+          // "Everything in <previous plan>", so inherited bullets are skipped.
           const inheritedNames = new Set(
             localizedPlans.slice(0, index).flatMap((p) => p.features.filter((f) => f.isIncluded).map((f) => f.name))
           );
           // features[0] is, by convention in src/lib/plans.ts, always the
-          // plan's real usage quota (analyses/month, or "Unlimited") — shown
-          // as its own callout below instead of buried as just another
-          // checklist bullet, so it stays excluded here to avoid repeating it.
+          // plan's real usage quota — shown as a key fact, not a bullet.
           const quota = plan.features[0]?.name;
           const newInTier = plan.features
             .filter((f) => f.isIncluded && !inheritedNames.has(f.name))
             .filter((f) => f.name !== quota);
-          // Cards still have to stay a scannable height, so anything past the
-          // cap is left to the full comparison table below rather than
-          // stretching the column.
           const included = newInTier.slice(0, MAX_VISIBLE_FEATURES);
           const hiddenCount = newInTier.length - included.length;
+          const subline = !currentPeriod
+            ? t('pricing_no_card')
+            : perMonth
+              ? t('pricing_billed_yearly').replace('{price}', perMonth)
+              : t('pricing_billed_monthly');
 
           return (
-            <Card
+            <div
               key={plan.id}
               className={cn(
-                "flex flex-col overflow-hidden rounded-2xl transition-shadow duration-300 hover:shadow-lg",
-                // 5+ plans: wrapped rows are centred so a short last row isn't left-aligned
-                plans.length > 4 && "w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)] xl:w-[calc(20%-1rem)]",
-                plan.isPopular ? "shadow-lg" : "shadow-xs"
+                "relative flex",
+                // With 5+ plans the cards wrap into rows of three; only the row holding the
+                // "Most popular" ribbon needs the extra top space.
+                (plans.length >= 5 ? plan.isPopular || index >= 3 : hasPopular) && "pt-9",
+                plans.length >= 5 && "w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]"
               )}
             >
-              {/* Top: plan name, price, CTA */}
-              <div className="p-6 pb-5">
-                <div className="flex items-center justify-between gap-2 mb-4 min-h-6">
-                  <span className="text-sm font-medium text-muted-foreground">{plan.name}</span>
-                  {plan.isPopular && (
-                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap text-amber-200 border border-amber-400/30 bg-amber-400/10">
-                      {t('popular')}
-                    </span>
-                  )}
+              {plan.isPopular && (
+                <div className="absolute inset-x-0 top-0 flex h-12 items-start justify-center rounded-t-[1.75rem] bg-foreground pt-2 text-xs font-semibold tracking-wide text-background">
+                  {t('pricing_most_popular')}
                 </div>
+              )}
+              <div
+                className={cn(
+                  "relative flex w-full flex-col rounded-[1.75rem] border bg-card p-6 transition-shadow duration-300 hover:shadow-lg",
+                  plan.isPopular ? "border-foreground shadow-lg" : "border-[hsl(var(--glass-border))] shadow-xs"
+                )}
+              >
+                <h3 className="text-lg font-semibold text-foreground">{plan.name}</h3>
 
-                <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-display font-bold text-foreground tracking-tight leading-none">
+                <div className="mt-4 flex items-baseline gap-1.5">
+                  <span className="font-display text-5xl font-semibold leading-none tracking-tight text-foreground">
                     {currentPrice}
                   </span>
                   {currentPeriod && (
-                    <span className="text-sm font-medium text-primary/70">{currentPeriod}</span>
+                    <span className="text-sm font-medium text-muted-foreground">{currentPeriod}</span>
                   )}
                 </div>
+                <p className="mt-2 text-xs text-muted-foreground">{subline}</p>
 
-                <p className="text-xs text-muted-foreground mt-3 leading-relaxed min-h-10">
-                  {plan.description}
-                </p>
-
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {quota && (
-                    <p className="inline-flex items-center gap-1.5 text-xs font-medium text-primary bg-primary/10 rounded-full px-2.5 py-1">
-                      <Gauge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      {quota}
-                    </p>
-                  )}
-                  {plan.maxBrands > 0 && (
-                    <p className="inline-flex items-center gap-1.5 text-xs font-medium text-primary bg-primary/10 rounded-full px-2.5 py-1">
-                      <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      {plan.maxBrands === 1 ? 'Track 1 brand' : `Track up to ${plan.maxBrands} brands`}
-                    </p>
-                  )}
-                </div>
-
-                <Button
+                <button
+                  type="button"
                   onClick={() => onPlanSelect(plan.id, billingCycle)}
                   disabled={isLoading || plan.isCurrent}
-                  variant={plan.isCurrent ? 'secondary' : 'default'}
                   className={cn(
-                    "mt-4 w-full rounded-xl font-semibold",
-                    !plan.isCurrent && "shadow-md shadow-primary/20 hover:-translate-y-0.5 hover:shadow-lg",
-                    plan.isPopular && "ring-2 ring-primary/20 ring-offset-2 ring-offset-card"
+                    "mt-5 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition",
+                    "disabled:cursor-not-allowed disabled:opacity-60",
+                    plan.isCurrent
+                      ? "bg-muted text-muted-foreground"
+                      : plan.isPopular
+                        ? "bg-foreground text-background hover:bg-foreground/90"
+                        : "border border-foreground/20 bg-transparent text-foreground hover:border-foreground/50 hover:bg-foreground/5"
                   )}
-                  size="lg"
                 >
-                  {isLoading ? 'Loading…' : (
-                    <span className="inline-flex items-center gap-1.5">
+                  {isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-label="Loading" />
+                  ) : (
+                    <>
                       {plan.isCurrent && <Check className="h-4 w-4" aria-hidden="true" />}
                       {plan.buttonLabel}
-                    </span>
+                    </>
                   )}
-                </Button>
-              </div>
+                </button>
 
-              {/* Bottom: included features + inheritance note */}
-              <div className="pricing-card-muted flex-1 border-t border-border bg-muted/30 p-6 pt-5">
-                <ul className="space-y-3">
-                  {included.map((feature) => (
-                    <li key={feature.name} className="flex items-start gap-2.5">
-                      <Check className="h-4 w-4 shrink-0 mt-0.5 text-foreground/70" aria-hidden="true" />
-                      <span className="text-sm leading-snug text-foreground">{feature.name}</span>
+                <p className={cn("mt-5 text-sm leading-relaxed text-muted-foreground", "md:min-h-[4.5rem]")}>{plan.description}</p>
+
+                <ul className="mt-5 space-y-2.5 border-t border-[hsl(var(--glass-border))] pt-5 text-sm font-medium text-foreground">
+                  {quota && (
+                    <li className="flex items-start gap-2.5">
+                      <Gauge className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      {quota}
                     </li>
-                  ))}
+                  )}
+                  {plan.maxBrands > 0 && (
+                    <li className="flex items-start gap-2.5">
+                      <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      {plan.maxBrands === 1 ? 'Track 1 brand' : `Track up to ${plan.maxBrands} brands`}
+                    </li>
+                  )}
                 </ul>
-                {hiddenCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowComparison(true)}
-                    className="mt-3 text-sm text-primary hover:underline text-left"
-                  >
-                    {t('pricing_more_features').replace('{count}', String(hiddenCount))}
-                  </button>
-                )}
-                {prevName && (
-                  <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-                    <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    {t('pricing_everything_in').replace('{plan}', prevName)}
-                  </p>
-                )}
+
+                <div className="mt-5 flex-1 border-t border-[hsl(var(--glass-border))] pt-5">
+                  {prevName && (
+                    <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      {t('pricing_everything_in').replace('{plan}', prevName)}
+                    </p>
+                  )}
+                  <ul className="space-y-2.5">
+                    {included.map((feature) => (
+                      <li key={feature.name} className="flex items-start gap-2.5">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                        <span className="text-sm leading-snug text-foreground/90">{feature.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {hiddenCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowComparison(true)}
+                      className="mt-3 text-left text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                    >
+                      {t('pricing_more_features').replace('{count}', String(hiddenCount))}
+                    </button>
+                  )}
+                </div>
               </div>
-            </Card>
+            </div>
           );
         })}
       </div>
@@ -253,7 +258,7 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
               type="button"
               onClick={() => setShowComparison(v => !v)}
               aria-expanded={showComparison}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[hsl(var(--glass-border))] bg-card/60 text-sm font-medium text-foreground hover:bg-accent transition-colors"
+              className="inline-flex items-center gap-2 rounded-full border border-[hsl(var(--glass-border))] bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
             >
               {showComparison ? t('pricing_hide_comparison') : t('pricing_compare_features')}
               <ChevronDown className={cn("h-4 w-4 transition-transform", showComparison && "rotate-180")} />
@@ -261,11 +266,11 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
           </div>
 
           {showComparison && (
-            <div className="mt-6 border rounded-lg overflow-x-auto shadow-xs">
+            <div className="mt-6 overflow-x-auto rounded-2xl border border-[hsl(var(--glass-border))] bg-card shadow-xs">
               <table className="min-w-full divide-y divide-border/80">
                 <thead>
-                  <tr className="pricing-card-muted bg-muted/30">
-                    <th scope="col" className="px-5 py-3 text-left text-sm font-semibold text-foreground/80 min-w-[180px]">
+                  <tr>
+                    <th scope="col" className="min-w-[180px] px-5 py-4 text-left text-sm font-semibold text-foreground/80">
                       {t('pricing_feature')}
                     </th>
                     {localizedPlans.map((plan) => (
@@ -273,8 +278,8 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
                         key={`th-${plan.id}`}
                         scope="col"
                         className={cn(
-                          "px-5 py-3 text-center text-sm font-semibold text-foreground/80 whitespace-nowrap",
-                          plan.isPopular && "bg-primary/10"
+                          "whitespace-nowrap px-5 py-4 text-center text-sm font-semibold text-foreground",
+                          plan.isPopular && "bg-muted/60"
                         )}
                       >
                         {plan.name}
@@ -282,16 +287,10 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/80 bg-background/90">
-                  {allFeatures.map((featureName, index) => (
-                    <tr
-                      key={featureName}
-                      className={cn(
-                        "transition-colors hover:bg-accent/20",
-                        index % 2 === 0 ? "bg-background" : "bg-muted/10"
-                      )}
-                    >
-                      <td className="px-5 py-2 text-left text-sm font-medium text-foreground/90">
+                <tbody className="divide-y divide-border/60">
+                  {allFeatures.map((featureName) => (
+                    <tr key={featureName} className="transition-colors hover:bg-muted/30">
+                      <td className="px-5 py-3 text-left text-sm font-medium text-foreground/90">
                         {featureName}
                       </td>
                       {localizedPlans.map((plan) => {
@@ -301,10 +300,10 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
                         return (
                           <td
                             key={`${plan.id}-${featureName}`}
-                            className={cn("px-5 py-2 text-center", plan.isPopular && "bg-primary/5")}
+                            className={cn("px-5 py-3 text-center", plan.isPopular && "bg-muted/40")}
                           >
                             <Icon
-                              className={cn("h-4 w-4 mx-auto", isIncluded ? "text-primary" : "text-muted-foreground/50")}
+                              className={cn("mx-auto h-4 w-4", isIncluded ? "text-emerald-600" : "text-muted-foreground/40")}
                               aria-hidden="true"
                             />
                           </td>

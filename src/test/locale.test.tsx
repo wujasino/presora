@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LocaleProvider, useTranslation } from '@/lib/locale';
@@ -62,7 +62,7 @@ describe('LocaleProvider lazy locale loading', () => {
   it('dynamically loads a non-default locale on selection', async () => {
     const app = await mount();
     await app.setLocale('pl');
-    expect(app.text('locale')).toBe('pl');
+    expect(await app.waitForText('locale', 'pl')).toBe('pl');
     expect(await app.waitForText('home', 'Strona')).toBe('Strona');
     app.unmount();
   });
@@ -79,7 +79,59 @@ describe('LocaleProvider lazy locale loading', () => {
     const app = await mount();
     await app.setLocale('pl');
     expect(localStorage.getItem('bb_locale')).toBe('pl');
+    await app.waitForText('locale', 'pl');
     expect(document.documentElement.lang).toBe('pl');
     app.unmount();
+  });
+
+  it('keeps the visible content in place without smooth-scrolling the page', async () => {
+    const app = await mount();
+    const anchor = app.container.querySelector('#home');
+    expect(anchor).not.toBeNull();
+
+    const originalScrollBehavior = document.documentElement.style.scrollBehavior;
+    const originalElementFromPoint = Object.getOwnPropertyDescriptor(document, 'elementFromPoint');
+    document.documentElement.style.scrollBehavior = 'smooth';
+    Object.defineProperty(document, 'elementFromPoint', {
+      configurable: true,
+      value: () => anchor,
+    });
+
+    const rect = (top: number): DOMRect => ({
+      x: 0,
+      y: top,
+      width: 10,
+      height: 10,
+      top,
+      right: 10,
+      bottom: top + 10,
+      left: 0,
+      toJSON: () => ({}),
+    });
+    const getBoundingClientRect = vi.spyOn(anchor!, 'getBoundingClientRect')
+      .mockReturnValueOnce(rect(100))
+      .mockReturnValueOnce(rect(140));
+    const scrollBehaviors: string[] = [];
+    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {
+      scrollBehaviors.push(document.documentElement.style.scrollBehavior);
+    });
+
+    try {
+      await app.setLocale('pl');
+      expect(await app.waitForText('locale', 'pl')).toBe('pl');
+      expect(scrollBy).toHaveBeenCalledOnce();
+      expect(scrollBehaviors).toEqual(['auto']);
+      expect(document.documentElement.style.scrollBehavior).toBe('smooth');
+    } finally {
+      app.unmount();
+      vi.restoreAllMocks();
+      document.documentElement.style.scrollBehavior = originalScrollBehavior;
+      if (originalElementFromPoint) {
+        Object.defineProperty(document, 'elementFromPoint', originalElementFromPoint);
+      } else {
+        Reflect.deleteProperty(document, 'elementFromPoint');
+      }
+    }
+    expect(getBoundingClientRect).toHaveBeenCalledTimes(2);
   });
 });
