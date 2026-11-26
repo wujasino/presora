@@ -39,6 +39,7 @@ interface PricingCardsProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Show the built-in monthly/yearly toggle above the cards. Off when the host
    *  page renders its own billing toggle (e.g. the pricing control bar). */
   showBillingToggle?: boolean;
+  showComparisonTable?: boolean;
 }
 
 /* Features listed on a card before the rest is deferred to the comparison
@@ -61,6 +62,7 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
   onPlanSelect,
   loadingPlan,
   showBillingToggle = true,
+  showComparisonTable = true,
   className,
   ...props
 }) => {
@@ -137,7 +139,7 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
           const newInTier = plan.features
             .filter((f) => f.isIncluded && !inheritedNames.has(f.name))
             .filter((f) => f.name !== quota);
-          const included = newInTier.slice(0, MAX_VISIBLE_FEATURES);
+          const included = showComparisonTable ? newInTier.slice(0, MAX_VISIBLE_FEATURES) : newInTier;
           const hiddenCount = newInTier.length - included.length;
           const subline = !currentPeriod
             ? t('pricing_no_card')
@@ -215,7 +217,9 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
                   {plan.maxBrands > 0 && (
                     <li className="flex items-start gap-2.5">
                       <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                      {plan.maxBrands === 1 ? 'Track 1 brand' : `Track up to ${plan.maxBrands} brands`}
+                      {plan.maxBrands === 1
+                        ? t('pricing_track_one_brand')
+                        : t('pricing_track_brands').replace('{count}', String(plan.maxBrands))}
                     </li>
                   )}
                 </ul>
@@ -251,7 +255,7 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
       </div>
 
       {/* Comparison table — desktop only, collapsed by default to keep the page short */}
-      {allFeatures.length > 0 && (
+      {showComparisonTable && allFeatures.length > 0 && (
         <div className="mt-10 hidden md:block">
           <div className="flex justify-center">
             <button

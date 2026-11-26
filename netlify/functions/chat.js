@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import ws from "ws";
+import { hasPlanFeature } from '../../shared/planEntitlements.js';
 
 if (!globalThis.WebSocket) {
   globalThis.WebSocket = ws;
@@ -266,6 +267,18 @@ export const handler = async (event) => {
       return { statusCode: 401, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Unauthorized' }) };
     }
     authedUser = user;
+    const { data: profile, error: profileError } = await admin
+      .from('profiles')
+      .select('plan')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (profileError) {
+      console.error('chat: plan lookup failed:', profileError.message);
+      return { statusCode: 503, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Could not verify monitoring access. Please try again.' }) };
+    }
+    if (!hasPlanFeature(profile?.plan, 'scheduledMonitoring')) {
+      return { statusCode: 403, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Scheduled monitoring is available on the Agency plan.' }) };
+    }
     if (shouldRateLimit(`user:${user.id}`)) {
       return { statusCode: 429, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Too many requests. Please try again in a moment.' }) };
     }

@@ -439,6 +439,7 @@ const Landing = () => {
                 navigate(`/register?${params.toString()}`);
               }}
               showBillingToggle
+              showComparisonTable={false}
               className="[&_.rounded-2xl]:border-border [&_.rounded-2xl]:bg-card [&_.rounded-2xl]:shadow-none [&_.rounded-2xl:hover]:shadow-none [&_.pricing-card-muted]:bg-card/70"
             />
           </motion.div>

@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Plus, Trash2, Loader2, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, FileText } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
-import { useSessionUser } from '@/hooks/useAccountInfo';
+import { usePlan, useSessionUser } from '@/hooks/useAccountInfo';
+import { hasPlanFeature } from '../../shared/planEntitlements.js';
 
 interface Fragment {
   id: string;
@@ -39,6 +41,8 @@ export default function BrandKnowledgeForm({ brandName, forceExpandSignal }: Bra
 
   const { data: sessionUser } = useSessionUser();
   const userId = sessionUser?.id ?? null;
+  const { data: plan = 'Free' } = usePlan();
+  const canAddKnowledge = hasPlanFeature(plan, 'brandKnowledge');
 
   const loadFragments = useCallback(async () => {
     if (!brandName.trim() || !userId) return;
@@ -75,6 +79,11 @@ export default function BrandKnowledgeForm({ brandName, forceExpandSignal }: Bra
   }, [forceExpandSignal]);
 
   const handleSave = async () => {
+    if (!canAddKnowledge) {
+      setStatus('error');
+      setMessage('Brand knowledge is available on Solo and higher plans.');
+      return;
+    }
     if (!brandName.trim()) { setStatus('error'); setMessage('Enter a brand name first.'); return; }
     if (text.trim().length < 20) { setStatus('error'); setMessage('Min. 20 characters.'); return; }
 
@@ -134,7 +143,8 @@ export default function BrandKnowledgeForm({ brandName, forceExpandSignal }: Bra
           <BookOpen className="w-3.5 h-3.5 text-primary shrink-0" />
           <span className="text-xs text-muted-foreground flex-1">Add brand context to improve accuracy</span>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-primary shrink-0">
-            <Plus className="w-3.5 h-3.5" /> Add
+            {canAddKnowledge ? <Plus className="w-3.5 h-3.5" /> : null}
+            {canAddKnowledge ? 'Add' : 'Available on Solo+'}
           </span>
         </button>
       </div>
@@ -193,7 +203,15 @@ export default function BrandKnowledgeForm({ brandName, forceExpandSignal }: Bra
             <div className="px-5 pb-5 space-y-5 border-t border-[hsl(var(--glass-border))]">
 
               {/* Add new fragment */}
-              <div className="pt-4 space-y-3">
+              {!canAddKnowledge && (
+                <div className="pt-4 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
+                  <p className="text-foreground font-medium">Brand knowledge is available on Solo and higher plans.</p>
+                  <Link to="/pricing" className="inline-flex items-center gap-1 mt-2 text-xs text-primary hover:underline">
+                    Compare plans
+                  </Link>
+                </div>
+              )}
+              <div className={cn('pt-4 space-y-3', !canAddKnowledge && 'hidden')}>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Paste a description, positioning, or facts about the brand. The analysis will use this as verified context instead of relying only on the model's general knowledge.
                 </p>

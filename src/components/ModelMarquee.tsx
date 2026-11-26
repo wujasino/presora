@@ -5,13 +5,12 @@ import { MODEL_CATALOG } from '@/lib/models';
 
 interface BrandIcon {
   path: string;
-  hex: string;
 }
 
-const brandIcon = ({ path, hex }: BrandIcon): ComponentType<{ className?: string }> =>
+const brandIcon = ({ path }: BrandIcon): ComponentType<{ className?: string }> =>
   function Icon({ className }) {
     return (
-      <svg viewBox="0 0 24 24" role="img" aria-hidden="true" className={className} fill={`#${hex}`}>
+      <svg viewBox="0 0 24 24" role="img" aria-hidden="true" className={className} fill="currentColor">
         <path d={path} />
       </svg>
     );
@@ -34,8 +33,8 @@ const ICONS: Record<string, ComponentType<{ className?: string }>> = {
 const Chip = ({ label }: { label: string }) => {
   const Icon = ICONS[label] ?? GptIcon;
   return (
-    <span className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-[hsl(var(--glass-border))] bg-white px-4 py-2 text-sm font-medium text-foreground shadow-sm">
-      <Icon className="h-5 w-5" />
+    <span className="inline-flex shrink-0 items-center gap-2.5 px-4 py-2 text-sm font-medium text-gray-600">
+      <Icon className="h-5 w-5 text-gray-500" />
       {label}
     </span>
   );

@@ -11,6 +11,7 @@ import {
 import { loadVoicePrefs, saveVoicePrefs, VoicePrefs, AVAILABLE_VOICES, fetchAvailableVoices, ElevenLabsVoice } from '@/hooks/useTTS';
 import { MODEL_CATALOG, loadModelPrefs, saveModelPrefs, ModelPrefs } from '@/lib/models';
 import { usePlan, tierOf, PLAN_LABELS, useSessionUser, useAvatarUrl, type SessionUser } from '@/hooks/useAccountInfo';
+import { hasPlanFeature } from '../../shared/planEntitlements.js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -111,6 +112,7 @@ export default function Settings() {
   };
   const { data: plan = 'Free' } = usePlan();
   const planTier = tierOf(plan);
+  const canChangeProfilePhoto = hasPlanFeature(plan, 'profilePhoto');
 
   // Billing / subscription — synced from `profiles` (kept up to date by
   // stripe-webhook.js) and mutated only through manage-subscription.js,
@@ -416,6 +418,10 @@ export default function Settings() {
   const initials = email ? email[0].toUpperCase() : '?';
 
   const handleAvatarFile = async (file: File) => {
+    if (!canChangeProfilePhoto) {
+      setUploadError('Profile photo changes are available on paid plans.');
+      return;
+    }
     if (!userId) return;
     setUploadError(null);
 
@@ -470,6 +476,10 @@ export default function Settings() {
   };
 
   const handleAvatarRemove = async () => {
+    if (!canChangeProfilePhoto) {
+      setUploadError('Profile photo changes are available on paid plans.');
+      return;
+    }
     if (!userId) return;
     setUploading(true);
     try {
@@ -668,13 +678,13 @@ export default function Settings() {
                 <>
                   {/* Avatar uploader */}
                   <div
-                    onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                    onDragOver={(e) => { e.preventDefault(); if (canChangeProfilePhoto) setDragOver(true); }}
                     onDragLeave={() => setDragOver(false)}
                     onDrop={(e) => {
                       e.preventDefault();
                       setDragOver(false);
                       const file = e.dataTransfer.files?.[0];
-                      if (file) handleAvatarFile(file);
+                      if (file && canChangeProfilePhoto) handleAvatarFile(file);
                     }}
                     className={cn(
                       'flex items-center gap-5 p-4 rounded-xl border border-dashed transition-colors',
@@ -685,7 +695,7 @@ export default function Settings() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        disabled={uploading}
+                        disabled={uploading || !canChangeProfilePhoto}
                         className="relative block transition-transform duration-150 active:scale-[0.96]"
                         aria-label="Change photo"
                       >
@@ -696,7 +706,11 @@ export default function Settings() {
                           </AvatarFallback>
                         </Avatar>
                         <div className="absolute inset-0 rounded-full bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          {uploading ? <Loader2 className="w-5 h-5 text-white animate-spin" /> : <Camera className="w-5 h-5 text-white" />}
+                          {uploading
+                            ? <Loader2 className="w-5 h-5 text-white animate-spin" />
+                            : canChangeProfilePhoto
+                              ? <Camera className="w-5 h-5 text-white" />
+                              : <Lock className="w-5 h-5 text-white" />}
                         </div>
                       </button>
                     </div>
@@ -704,14 +718,24 @@ export default function Settings() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-foreground truncate">{email}</p>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        {dragOver ? 'Drop the image to upload' : 'Drag a photo here or click to upload (max 2MB)'}
+                        {!canChangeProfilePhoto
+                          ? 'Profile photo changes are available on paid plans.'
+                          : dragOver
+                            ? 'Drop the image to upload'
+                            : 'Drag a photo here or click to upload (max 2MB)'}
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <Button type="button" size="sm" variant="outline" disabled={uploading} onClick={() => fileInputRef.current?.click()}>
+                        {canChangeProfilePhoto ? (
+                          <Button type="button" size="sm" variant="outline" disabled={uploading} onClick={() => fileInputRef.current?.click()}>
                           <Upload className="w-3.5 h-3.5 mr-1.5" />
                           {avatarUrl ? 'Change photo' : 'Upload photo'}
-                        </Button>
-                        {avatarUrl && (
+                          </Button>
+                        ) : (
+                          <Button type="button" size="sm" variant="link" onClick={() => navigate('/pricing')}>
+                            View plans <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                          </Button>
+                        )}
+                        {avatarUrl && canChangeProfilePhoto && (
                           <Button type="button" size="sm" variant="ghost" disabled={uploading} onClick={handleAvatarRemove} className="text-muted-foreground hover:text-destructive">
                             <Trash2 className="w-3.5 h-3.5 mr-1.5" />
                             Remove
@@ -728,6 +752,7 @@ export default function Settings() {
                       type="file"
                       accept="image/*"
                       className="hidden"
+                      disabled={!canChangeProfilePhoto}
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) handleAvatarFile(file);

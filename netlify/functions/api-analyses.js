@@ -49,8 +49,12 @@ export const handler = async (event) => {
   }
 
   const auth = await verifyApiKey(supabaseAdmin, event.headers.authorization || event.headers.Authorization);
-  if (!auth) {
-    return { statusCode: 401, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Invalid or revoked API key' }) };
+  if (!auth || auth.accessDenied) {
+    return {
+      statusCode: auth?.statusCode || 401,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ error: auth?.message || 'Invalid or revoked API key' }),
+    };
   }
 
   const allowed = await checkRateLimitAndLog(supabaseAdmin, auth.keyId, auth.userId, { windowMs: 60_000, max: 60, kind: 'analyses' });

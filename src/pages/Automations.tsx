@@ -2,11 +2,13 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bot, ArrowUp, Loader2, Target, Users, CalendarClock, Bell, Sparkles, Check, ArrowRight,
-  MessageSquare, Box, ChevronDown, Volume2, VolumeX,
+  MessageSquare, Box, ChevronDown, Volume2, VolumeX, Lock,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase';
+import { usePlan } from '@/hooks/useAccountInfo';
 import { useTTS, loadVoicePrefs, saveVoicePrefs } from '@/hooks/useTTS';
+import { hasPlanFeature } from '../../shared/planEntitlements.js';
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
@@ -171,6 +173,8 @@ const ProposalCard = ({
 );
 
 const Automations = () => {
+  const { data: plan = 'Free' } = usePlan();
+  const canUseMonitoring = hasPlanFeature(plan, 'scheduledMonitoring');
   const [view, setView] = useState<'chat' | 'preview'>('chat');
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
@@ -200,6 +204,7 @@ const Automations = () => {
 
   // Load the current saved config once on mount.
   useEffect(() => {
+    if (!canUseMonitoring) return;
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) return;
       supabase
@@ -209,9 +214,10 @@ const Automations = () => {
         .maybeSingle()
         .then(({ data }) => { if (data) setConfig(data as MonitorConfig); });
     });
-  }, []);
+  }, [canUseMonitoring]);
 
   const send = async (raw: string) => {
+    if (!canUseMonitoring) return;
     const text = raw.trim();
     if (!text || loading) return;
     setInput('');
@@ -246,6 +252,7 @@ const Automations = () => {
   };
 
   const applyPending = async () => {
+    if (!canUseMonitoring) return;
     if (!pending.length || applying) return;
     setApplying(true);
     setError('');
@@ -278,6 +285,7 @@ const Automations = () => {
   };
 
   const setFrequency = async (frequency: Frequency) => {
+    if (!canUseMonitoring) return;
     if (savingFrequency || frequency === config?.frequency) return;
     setSavingFrequency(true);
     setError('');
@@ -314,6 +322,23 @@ const Automations = () => {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading, pending]);
+
+  if (!canUseMonitoring) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16">
+        <div className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card p-8 text-center">
+          <Lock className="mx-auto mb-4 h-8 w-8 text-primary" />
+          <h1 className="text-xl font-display font-semibold text-foreground">Monitoring is an Agency feature</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Scheduled scans, alerts, and automation controls are available on the Agency plan.
+          </p>
+          <Link to="/pricing" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+            Compare plans <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8 flex flex-col min-h-full">

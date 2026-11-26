@@ -167,7 +167,7 @@ const dict: Record<string, string> = {
     tier_ent_feat_1: 'Unbegrenzte Analysen',
     tier_ent_feat_2: 'Benutzerdefinierte LLM-Quellen + private Modelle',
     tier_ent_feat_3: 'Echtzeit-Monitoring & Benachrichtigungen',
-    tier_ent_feat_4: 'Unbegrenzte Historie + Webhooks',
+    tier_ent_feat_4: 'Unbegrenzte Historie',
     tier_ent_feat_5: 'Slack- & Teams-Integration',
     tier_ent_feat_6: 'Dedizierter Account-Manager',
     tier_ent_feat_7: 'White-Label-Dashboard',

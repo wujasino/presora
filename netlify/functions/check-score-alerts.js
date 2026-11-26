@@ -4,6 +4,7 @@ import { OPENROUTER_MODELS, runBrandScan } from './_lib/runScan.js';
 import { fireWebhooksForEvent } from './_lib/webhookDelivery.js';
 import { getScanSettings } from './_lib/appSettings.js';
 import { syncReputationIncidents } from './_lib/reputationIncidents.js';
+import { hasPlanFeature } from '../../shared/planEntitlements.js';
 
 if (!globalThis.WebSocket) {
   globalThis.WebSocket = ws;
@@ -81,7 +82,26 @@ export const handler = async () => {
   }
 
   const now = Date.now();
-  const due = (monitors || []).filter((m) => isDue(m, now)).slice(0, MAX_MONITORS_PER_RUN);
+  const dueMonitors = (monitors || []).filter((monitor) => isDue(monitor, now));
+  const dueUserIds = [...new Set(dueMonitors.map((monitor) => monitor.user_id))];
+  const eligibleUserIds = new Set();
+  for (let offset = 0; offset < dueUserIds.length; offset += 200) {
+    const userIds = dueUserIds.slice(offset, offset + 200);
+    const { data: profiles, error: profilesError } = await admin
+      .from('profiles')
+      .select('id, plan')
+      .in('id', userIds);
+    if (profilesError) {
+      console.error('check-score-alerts: failed to verify monitoring plans:', profilesError.message);
+      return { statusCode: 503, body: 'Failed to verify monitoring plans' };
+    }
+    for (const profile of profiles || []) {
+      if (hasPlanFeature(profile.plan, 'scheduledMonitoring')) eligibleUserIds.add(profile.id);
+    }
+  }
+  const due = dueMonitors
+    .filter((monitor) => eligibleUserIds.has(monitor.user_id))
+    .slice(0, MAX_MONITORS_PER_RUN);
 
   let scanned = 0;
   let notified = 0;

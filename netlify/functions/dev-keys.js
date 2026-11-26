@@ -13,6 +13,7 @@
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 import ws from 'ws';
+import { hasPlanFeature } from '../../shared/planEntitlements.js';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -76,6 +77,17 @@ export const handler = async (event) => {
   }
 
   try {
+    const { data: profile, error: profileError } = await supabaseAdmin
+      .from('profiles')
+      .select('plan')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (profileError) {
+      console.error('dev-keys: plan lookup failed:', profileError.message);
+      return { statusCode: 503, headers, body: JSON.stringify({ error: 'Could not verify API access. Please try again.' }) };
+    }
+    const canUseApiAccess = hasPlanFeature(profile?.plan, 'apiAccess');
+
     if (event.httpMethod === 'GET') {
       const [{ data: keys, error: keysError }, { data: usage, error: usageError }] = await Promise.all([
         supabaseAdmin
@@ -92,10 +104,13 @@ export const handler = async (event) => {
       ]);
       if (keysError) return { statusCode: 500, headers, body: JSON.stringify({ error: keysError.message }) };
       if (usageError) return { statusCode: 500, headers, body: JSON.stringify({ error: usageError.message }) };
-      return { statusCode: 200, headers, body: JSON.stringify({ keys: keys || [], usage: usage || [] }) };
+      return { statusCode: 200, headers, body: JSON.stringify({ keys: keys || [], usage: usage || [], canCreateKeys: canUseApiAccess }) };
     }
 
     if (event.httpMethod === 'POST') {
+      if (!canUseApiAccess) {
+        return { statusCode: 403, headers, body: JSON.stringify({ error: 'API access is available on Business and Agency plans.' }) };
+      }
       let payload;
       try { payload = JSON.parse(event.body || '{}'); } catch { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) }; }
 
@@ -137,6 +152,9 @@ export const handler = async (event) => {
       }
       if (payload.active !== undefined) {
         if (typeof payload.active !== 'boolean') return { statusCode: 400, headers, body: JSON.stringify({ error: 'active must be a boolean' }) };
+        if (payload.active && !canUseApiAccess) {
+          return { statusCode: 403, headers, body: JSON.stringify({ error: 'API access is available on Business and Agency plans.' }) };
+        }
         patch.active = payload.active;
       }
       if (Object.keys(patch).length === 0) {

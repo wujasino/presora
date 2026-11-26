@@ -161,11 +161,11 @@
   },
   "/docs/api": {
     "title": "API & Webhooks Documentation | Presora",
-    "description": "Learn how to integrate Presora's REST API and webhooks to run AI brand visibility scans and retrieve analysis results.",
+    "description": "Learn how to use Presora's REST API for AI brand visibility scans. API access requires a Business or Agency plan; webhooks are currently unavailable.",
     "schemaType": "WebPage",
     "eyebrow": "Documentation",
     "h1": "Presora API and webhooks",
-    "intro": "Presora provides a REST API for programmatic brand analysis and webhooks for event notifications. API access depends on the selected plan.",
+    "intro": "Presora provides a REST API for programmatic brand analysis to Business and Agency plans. Webhooks are currently unavailable on all plans.",
     "sections": [
       {
         "title": "Base URL and format",
@@ -212,20 +212,20 @@
       {
         "title": "Webhooks",
         "paragraphs": [
-          "Register a destination URL in the Developers area and select the events to receive. Presora sends a JSON POST request with an X-Presora-Signature header. A delivery times out after 8 seconds; a non-2xx response or timeout is marked as failed. Automatic retries are not currently available, so check Recent deliveries in the dashboard."
+          "Webhooks are currently unavailable on every plan. Existing webhook configurations can be deleted in the Developers area but cannot be created, reactivated, or tested. The payload below is retained as a technical reference for existing integrations."
         ],
         "code": "{\\n  \"event\": \"analysis.completed\",\\n  \"timestamp\": \"2026-10-29T12:00:00Z\",\\n  \"data\": { \"id\": \"analysis-id\", \"brandName\": \"Example brand\", \"trustScore\": 87 }\\n}"
       },
       {
         "title": "Webhook events",
         "paragraphs": [
-          "Available events are analysis.completed, analysis.failed, sentiment.dropped and score.changed. sentiment.dropped fires when sentiment falls below its threshold (60 by default); score.changed fires when visibility changes by at least five points compared with the previous analysis."
+          "Historical event names are analysis.completed, analysis.failed, sentiment.dropped and score.changed. Webhook delivery is currently disabled on all plans."
         ],
         "bullets": [
-          "analysis.completed — an analysis finished successfully.",
-          "analysis.failed — an analysis did not complete successfully.",
-          "sentiment.dropped — sentiment fell below its configured threshold.",
-          "score.changed — the visibility score changed by at least five points."
+          "Reference only: analysis.completed — an analysis finished successfully.",
+          "Reference only: analysis.failed — an analysis did not complete successfully.",
+          "Reference only: sentiment.dropped — sentiment fell below its configured threshold.",
+          "Reference only: score.changed — the visibility score changed by at least five points."
         ]
       },
       {

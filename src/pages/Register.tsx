@@ -6,11 +6,10 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/lib/locale';
-import { Eye, EyeOff, ArrowRight, CheckCircle2, Circle, Mail, ArrowLeft, KeyRound, Loader2, Lock, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, CheckCircle2, Circle, Mail, ArrowLeft, KeyRound, Loader2, Lock } from 'lucide-react';
 import { registerUser } from '@/lib/auth';
 import { signInWithGoogle } from '@/lib/googleAuth';
 import { supabase } from '@/lib/supabase';
-import { FloatingPathsBackground } from '@/components/ui/floating-paths';
 import { cn } from '@/lib/utils';
 import { Wordmark } from '@/components/Wordmark';
 import { GoogleIcon } from '@/components/ui/google-icon';
@@ -148,12 +147,21 @@ const SuccessScreen = ({ email }: { email: string }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-6">
+    <div className="min-h-screen flex items-center justify-center bg-background px-6 py-10">
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-sm text-center space-y-6"
       >
+        <div className="mb-8 flex items-center justify-between">
+          <Link to="/" aria-label="Presora home" className="flex w-fit">
+            <Wordmark className="text-xl" />
+          </Link>
+          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Home
+          </Link>
+        </div>
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
@@ -275,77 +283,24 @@ const Register = () => {
   if (success) return <SuccessScreen email={email} />;
 
   return (
-    <div className="min-h-screen flex bg-background">
-      {/* ── Left panel ── */}
-      <FloatingPathsBackground
-        position={0.6}
-        className="hidden lg:flex lg:w-[46%] xl:w-[42%] flex-col justify-between p-10 border-r border-[hsl(var(--glass-border))] bg-card/30"
-      >
-        <Link to="/" className="flex items-center w-fit">
-          <Wordmark className="text-3xl" />
-        </Link>
-
-        <div className="space-y-8">
-          <div>
-            <span className="inline-block px-3 py-1 text-[10px] uppercase tracking-[0.2em] bg-primary/10 text-primary rounded-lg border border-primary/20 mb-4">
-              Free start
-            </span>
-            <h2 className="text-3xl font-display leading-snug text-foreground">
-              3 free analyses —<br />
-              <span className="text-primary">no credit card needed</span>
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-xs">
-              Get your AI visibility score in about 15 seconds — see how ChatGPT, Claude and Gemini describe your brand.
-            </p>
-          </div>
-
-          {/* Steps */}
-          <ol className="space-y-5">
-            {[
-              { n: '01', title: 'Create account',    desc: 'Email or Google — in 30 seconds' },
-              { n: '02', title: 'Enter brand name',  desc: 'Or website URL' },
-              { n: '03', title: 'Get your report',   desc: 'AI visibility score + recommendations' },
-            ].map(({ n, title, desc }) => (
-              <li key={n} className="flex items-start gap-4">
-                <span className="text-xs font-data text-primary/60 mt-0.5 w-6 shrink-0">{n}</span>
-                <div>
-                  <p className="text-sm font-medium text-foreground">{title}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <p className="text-[11px] text-muted-foreground/50">© {new Date().getFullYear()} Presora</p>
-      </FloatingPathsBackground>
-
-      {/* ── Right panel (form) ── */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-background px-6 py-10">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: 'easeOut' }}
           className="w-full max-w-[400px] space-y-5"
         >
-          {/* Top bar: mobile logo + back button */}
-          <div className="flex items-center justify-between mb-2">
-            <Link to="/" className="lg:hidden flex items-center">
+          <div className="mb-8 flex items-center justify-between">
+            <Link to="/" aria-label="Presora home" className="flex w-fit">
               <Wordmark className="text-xl" />
             </Link>
-            <Link
-              to="/"
-              className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
+              <ArrowLeft className="h-3.5 w-3.5" />
               Home
             </Link>
           </div>
 
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary mb-2">
-              <Sparkles className="w-3.5 h-3.5" /> Free to start
-            </span>
             <h1 className="text-2xl font-display text-foreground">{t('register')}</h1>
             <p className="text-sm text-muted-foreground mt-1">{t('register_subtitle')}</p>
           </div>
@@ -546,7 +501,6 @@ const Register = () => {
             </Link>
           </p>
         </motion.div>
-      </div>
     </div>
   );
 };

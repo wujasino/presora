@@ -4,8 +4,9 @@ import { motion } from 'framer-motion';
 import { Trophy, Lock, ArrowRight, Plus, X, Loader2, RefreshCw } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
-import { usePlan, tierOf, useSessionUser } from '@/hooks/useAccountInfo';
+import { usePlan, useSessionUser } from '@/hooks/useAccountInfo';
 import { brandKey, dedupeAnalyses } from '@/lib/analyses';
+import { hasPlanFeature } from '../../shared/planEntitlements.js';
 
 interface AnalysisRow {
   id: string;
@@ -45,7 +46,7 @@ const MAX_COMPETITORS_PER_BRAND = 10;
  */
 const CompetitorTracker = () => {
   const { data: plan = 'Free' } = usePlan();
-  const canTrack = tierOf(plan) >= 2;
+  const canTrack = hasPlanFeature(plan, 'competitorComparison');
   const { data: sessionUser, isLoading: userLoading } = useSessionUser();
   const userId = sessionUser?.id ?? null;
 

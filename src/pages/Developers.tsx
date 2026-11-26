@@ -14,7 +14,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase';
-import { useSessionUser } from '@/hooks/useAccountInfo';
+import { usePlan, useSessionUser } from '@/hooks/useAccountInfo';
+import { hasPlanFeature } from '../../shared/planEntitlements.js';
 
 // ── Types — mirror the shape dev-keys.js / dev-webhooks.js return ──
 type ApiKey = {
@@ -37,7 +38,6 @@ type WebhookRow = {
   url: string;
   events: WebhookEvent[];
   active: boolean;
-  secret: string;
   created_at: string;
 };
 type Delivery = {
@@ -86,6 +86,9 @@ const Developers = () => {
   const [loadError, setLoadError] = useState('');
 
   const { data: sessionUser, isLoading: userLoading } = useSessionUser();
+  const { data: plan = 'Free' } = usePlan();
+  const canUseApiAccess = hasPlanFeature(plan, 'apiAccess');
+  const canUseWebhooks = hasPlanFeature(plan, 'webhooks');
 
   const refresh = useCallback(async () => {
     setLoadError('');
@@ -124,7 +127,7 @@ const Developers = () => {
             </div>
             <h1 className="text-3xl font-display text-foreground">API & Webhooks</h1>
             <p className="text-muted-foreground text-sm mt-1.5">
-              Integrate Presora with your own stack. Manage API keys and webhooks.
+              API access is available on Business and Agency. Webhooks are currently unavailable on all plans.
             </p>
           </div>
           <Link
@@ -169,9 +172,9 @@ const Developers = () => {
           </div>
         ) : (
           <>
-            {tab === 'keys' && <KeysSection keys={keys} usage={usage} onChange={refresh} />}
+            {tab === 'keys' && <KeysSection keys={keys} usage={usage} onChange={refresh} canCreate={canUseApiAccess} />}
             {tab === 'webhooks' && (
-              <WebhooksSection hooks={hooks} deliveries={deliveries} onChange={refresh} />
+              <WebhooksSection hooks={hooks} deliveries={deliveries} onChange={refresh} available={canUseWebhooks} />
             )}
           </>
         )}
@@ -181,7 +184,12 @@ const Developers = () => {
 };
 
 // ── Keys section ────────────────────────────────────────────────
-const KeysSection = ({ keys, usage, onChange }: { keys: ApiKey[]; usage: KeyUsage[]; onChange: () => void }) => {
+const KeysSection = ({ keys, usage, onChange, canCreate }: {
+  keys: ApiKey[];
+  usage: KeyUsage[];
+  onChange: () => void;
+  canCreate: boolean;
+}) => {
   const [name, setName] = useState('');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
@@ -193,6 +201,7 @@ const KeysSection = ({ keys, usage, onChange }: { keys: ApiKey[]; usage: KeyUsag
   const [rowError, setRowError] = useState<{ id: string; message: string } | null>(null);
 
   const create = async () => {
+    if (!canCreate) return;
     if (!name.trim()) return;
     setCreating(true);
     setCreateError('');
@@ -225,6 +234,7 @@ const KeysSection = ({ keys, usage, onChange }: { keys: ApiKey[]; usage: KeyUsag
   };
 
   const toggleActive = async (key: ApiKey) => {
+    if (!key.active && !canCreate) return;
     setBusyId(key.id);
     try {
       await authedFetch('/.netlify/functions/dev-keys', {
@@ -266,6 +276,13 @@ const KeysSection = ({ keys, usage, onChange }: { keys: ApiKey[]; usage: KeyUsag
 
   return (
     <div className="space-y-5">
+      {!canCreate && (
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
+          <p className="font-medium text-foreground">API access is available on Business and Agency plans.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Existing keys are retained, but API requests are blocked until your plan includes API access.</p>
+          <Link to="/pricing" className="mt-2 inline-flex text-xs text-primary hover:underline">Compare plans</Link>
+        </div>
+      )}
       {/* Create form */}
       <div className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card/40 backdrop-blur-xl p-5">
         <h3 className="text-sm font-medium text-foreground mb-1">Generate new key</h3>
@@ -281,8 +298,9 @@ const KeysSection = ({ keys, usage, onChange }: { keys: ApiKey[]; usage: KeyUsag
             onChange={(e) => setName(e.target.value)}
             placeholder="Key name"
             className="flex-1"
+            disabled={!canCreate}
           />
-          <Button onClick={create} disabled={!name.trim() || creating} className="gap-2">
+          <Button onClick={create} disabled={!canCreate || !name.trim() || creating} className="gap-2">
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             Generate key
           </Button>
@@ -400,7 +418,7 @@ const KeysSection = ({ keys, usage, onChange }: { keys: ApiKey[]; usage: KeyUsag
                         <DropdownMenuItem onClick={() => { setActivityId(isActivityOpen ? null : k.id); setEditingId(null); }}>
                           <ActivityIcon className="w-3.5 h-3.5 mr-2" /> Activity
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => toggleActive(k)}>
+                        <DropdownMenuItem onClick={() => toggleActive(k)} disabled={!k.active && !canCreate}>
                           {k.active ? <Ban className="w-3.5 h-3.5 mr-2" /> : <PlayCircle className="w-3.5 h-3.5 mr-2" />}
                           {k.active ? 'Disable' : 'Enable'}
                         </DropdownMenuItem>
@@ -477,10 +495,11 @@ const SecretCopyBox = ({ secret }: { secret: string }) => {
 };
 
 // ── Webhooks section ────────────────────────────────────────────
-const WebhooksSection = ({ hooks, deliveries, onChange }: {
+const WebhooksSection = ({ hooks, deliveries, onChange, available }: {
   hooks: WebhookRow[];
   deliveries: Delivery[];
   onChange: () => void;
+  available: boolean;
 }) => {
   const [url, setUrl] = useState('');
   const [events, setEvents] = useState<WebhookEvent[]>(['analysis.completed']);
@@ -497,6 +516,7 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
   }, [url]);
 
   const create = async () => {
+    if (!available) return;
     if (!isValidUrl || events.length === 0) return;
     setCreating(true);
     setCreateError('');
@@ -517,6 +537,7 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
   };
 
   const toggleActive = async (hook: WebhookRow) => {
+    if (!available && !hook.active) return;
     try {
       await authedFetch('/.netlify/functions/dev-webhooks', {
         method: 'PATCH',
@@ -539,6 +560,7 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
   };
 
   const test = async (hook: WebhookRow) => {
+    if (!available) return;
     setTesting(hook.id);
     try {
       await authedFetch('/.netlify/functions/dev-webhooks', {
@@ -555,12 +577,20 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
 
   return (
     <div className="space-y-5">
+      {!available && (
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
+          <p className="font-medium text-foreground">Webhooks are currently unavailable on every plan.</p>
+          <p className="mt-1 text-xs text-muted-foreground">You can review or delete saved configurations, but creating, resuming, testing, and delivery are disabled.</p>
+        </div>
+      )}
       {/* Create form */}
       <div className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card/40 backdrop-blur-xl p-5 space-y-4">
         <div>
-          <h3 className="text-sm font-medium text-foreground mb-1">Add webhook</h3>
+          <h3 className="text-sm font-medium text-foreground mb-1">{available ? 'Add webhook' : 'Webhook setup unavailable'}</h3>
           <p className="text-xs text-muted-foreground">
-            We send a signed POST with JSON to the given URL when the selected event occurs.
+            {available
+              ? 'We send a signed POST with JSON to the given URL when the selected event occurs.'
+              : 'Webhook creation and delivery are currently disabled on all plans.'}
           </p>
         </div>
 
@@ -572,6 +602,7 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://your-domain.com/webhooks/presora"
+            disabled={!available}
             className={cn(
               url && !isValidUrl && 'border-red-500/60'
             )}
@@ -591,6 +622,7 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
                   key={ev.id}
                   type="button"
                   onClick={() => toggleEvent(ev.id)}
+                  disabled={!available}
                   className={cn(
                     'text-left p-3 rounded-xl border transition-colors',
                     checked
@@ -614,7 +646,7 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
           </div>
         </div>
 
-        <Button onClick={create} disabled={!isValidUrl || events.length === 0 || creating} className="gap-2">
+        <Button onClick={create} disabled={!available || !isValidUrl || events.length === 0 || creating} className="gap-2">
           {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
           Add webhook
         </Button>
@@ -660,7 +692,7 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
         {hooks.length === 0 ? (
           <div className="px-5 py-10 text-center">
             <Webhook className="w-8 h-8 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No webhooks. Add your first one above.</p>
+            <p className="text-sm text-muted-foreground">No saved webhook configurations.</p>
           </div>
         ) : (
           <ul className="divide-y divide-[hsl(var(--glass-border))]">
@@ -670,10 +702,10 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
                   <div className="flex items-center gap-2 mb-1">
                     <span className={cn(
                       'inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded',
-                      h.active ? 'bg-emerald-500/10 text-emerald-400' : 'bg-muted text-muted-foreground'
+                      available && h.active ? 'bg-emerald-500/10 text-emerald-400' : 'bg-muted text-muted-foreground'
                     )}>
-                      <span className={cn('w-1.5 h-1.5 rounded-full', h.active ? 'bg-emerald-400' : 'bg-muted-foreground')} />
-                      {h.active ? 'Active' : 'Paused'}
+                      <span className={cn('w-1.5 h-1.5 rounded-full', available && h.active ? 'bg-emerald-400' : 'bg-muted-foreground')} />
+                      {!available ? 'Unavailable' : h.active ? 'Active' : 'Paused'}
                     </span>
                   </div>
                   <code className="text-xs font-data text-foreground/90 break-all">{h.url}</code>
@@ -686,12 +718,13 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <Button size="sm" variant="outline" onClick={() => test(h)} disabled={testing === h.id} className="gap-1.5">
+                  <Button size="sm" variant="outline" onClick={() => test(h)} disabled={!available || testing === h.id} className="gap-1.5">
                     {testing === h.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
                     Test
                   </Button>
                   <button
                     onClick={() => toggleActive(h)}
+                    disabled={!available && !h.active}
                     className="px-2.5 py-2 text-xs text-muted-foreground hover:text-foreground"
                   >
                     {h.active ? 'Pause' : 'Resume'}
@@ -715,7 +748,7 @@ const WebhooksSection = ({ hooks, deliveries, onChange }: {
         </div>
         {deliveries.length === 0 ? (
           <div className="px-5 py-8 text-center text-sm text-muted-foreground">
-            No deliveries yet. Click "Test" on a webhook to send a sample event.
+            No recorded webhook deliveries.
           </div>
         ) : (
           <ul className="divide-y divide-[hsl(var(--glass-border))]">

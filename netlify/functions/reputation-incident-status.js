@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { hasPlanFeature } from '../../shared/planEntitlements.js';
 
 const ALLOWED_ORIGINS = new Set(['https://presora.app', 'https://www.presora.app']);
 const headersFor = (origin) => ({
@@ -35,6 +36,19 @@ export const handler = async (event) => {
 
     const { data: { user }, error: authError } = await admin.auth.getUser(accessToken);
     if (authError || !user) return json(401, headers, { error: 'Unauthorized' });
+
+    const { data: profile, error: profileError } = await admin
+      .from('profiles')
+      .select('plan')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (profileError) {
+      console.error('reputation-incident-status: plan lookup failed:', profileError.message);
+      return json(503, headers, { error: 'Could not verify monitoring access. Please try again.' });
+    }
+    if (!hasPlanFeature(profile?.plan, 'scheduledMonitoring')) {
+      return json(403, headers, { error: 'Reputation Guard is available on the Agency plan.' });
+    }
 
     let payload;
     try {

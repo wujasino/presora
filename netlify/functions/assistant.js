@@ -62,7 +62,7 @@ const PAGES = [
   { path: '/automations', label: 'Automations', description: 'Configure scheduled monitoring for a brand: which competitors to track, scan frequency (daily/weekly/monthly), which AI models to use, and score-drop alert thresholds. Has its own setup chat assistant.' },
   { path: '/reputation-guard', label: 'Reputation Guard', description: 'Review evidence-backed reputation incidents detected by scheduled scans, open the related report, and mark incidents resolved or ignored.' },
   { path: '/reports', label: 'Reports', description: 'Browse and export past scan results and history.' },
-  { path: '/developers', label: 'Developers', description: 'REST API keys and webhook configuration for programmatic access.' },
+  { path: '/developers', label: 'Developers', description: 'Business/Agency REST API keys; existing webhook configurations can be removed.' },
   { path: '/settings', label: 'Settings', description: 'Account settings: profile, billing/subscription plan, password, notification preferences, data export, account deletion.' },
   { path: '/profile', label: 'Profile', description: 'Public-facing profile info.' },
   { path: '/changelog', label: 'Changelog', description: 'Product update history.' },

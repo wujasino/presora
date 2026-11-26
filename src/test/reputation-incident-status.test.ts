@@ -36,10 +36,12 @@ describe('reputation incident status endpoint', () => {
 
   it('updates only an incident owned by the authenticated user', async () => {
     getUser.mockResolvedValue({ data: { user: { id: '00000000-0000-4000-8000-000000000001' } }, error: null });
-    maybeSingle.mockResolvedValue({
+    maybeSingle
+      .mockResolvedValueOnce({ data: { plan: 'enterprise' }, error: null })
+      .mockResolvedValueOnce({
       data: { id: '00000000-0000-4000-8000-000000000010', status: 'resolved' },
       error: null,
-    });
+      });
 
     const { handler } = await import('../../netlify/functions/reputation-incident-status.js');
     const response = await handler({
@@ -53,6 +55,25 @@ describe('reputation incident status endpoint', () => {
 
     expect(response.statusCode).toBe(200);
     expect(from).toHaveBeenCalledWith('reputation_incidents');
-    expect(maybeSingle).toHaveBeenCalledOnce();
+    expect(maybeSingle).toHaveBeenCalledTimes(2);
+  });
+
+  it('blocks monitoring actions when the account plan does not include them', async () => {
+    getUser.mockResolvedValue({ data: { user: { id: '00000000-0000-4000-8000-000000000001' } }, error: null });
+    maybeSingle.mockResolvedValueOnce({ data: { plan: 'growth' }, error: null });
+
+    const { handler } = await import('../../netlify/functions/reputation-incident-status.js');
+    const response = await handler({
+      httpMethod: 'POST',
+      headers: { authorization: 'Bearer valid-token', origin: 'https://presora.app' },
+      body: JSON.stringify({
+        incidentId: '00000000-0000-4000-8000-000000000010',
+        status: 'resolved',
+      }),
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(from).toHaveBeenCalledWith('profiles');
+    expect(from).not.toHaveBeenCalledWith('reputation_incidents');
   });
 });

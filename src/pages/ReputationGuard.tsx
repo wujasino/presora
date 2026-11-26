@@ -5,14 +5,16 @@ import {
   ArrowRight,
   CheckCircle2,
   Eye,
+  Lock,
   Loader2,
   RefreshCw,
   ShieldCheck,
   ShieldAlert,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useSessionUser } from '@/hooks/useAccountInfo';
+import { usePlan, useSessionUser } from '@/hooks/useAccountInfo';
 import { cn } from '@/lib/utils';
+import { hasPlanFeature } from '../../shared/planEntitlements.js';
 
 type IncidentStatus = 'open' | 'resolved' | 'ignored';
 type IncidentSeverity = 'low' | 'medium' | 'high' | 'critical';
@@ -64,6 +66,8 @@ const formatDate = (iso: string) => new Date(iso).toLocaleString(undefined, {
 const ReputationGuard = () => {
   const navigate = useNavigate();
   const { data: sessionUser, isLoading: userLoading } = useSessionUser();
+  const { data: plan = 'Free', isLoading: planLoading } = usePlan();
+  const canUseMonitoring = hasPlanFeature(plan, 'scheduledMonitoring');
   const userId = sessionUser?.id ?? null;
   const [incidents, setIncidents] = useState<ReputationIncident[]>([]);
   const [activeStatus, setActiveStatus] = useState<IncidentStatus>('open');
@@ -72,7 +76,7 @@ const ReputationGuard = () => {
   const [error, setError] = useState('');
 
   const loadIncidents = useCallback(async () => {
-    if (!userId) return;
+    if (!userId || !canUseMonitoring) return;
     setLoading(true);
     setError('');
     const { data, error: loadError } = await supabase
@@ -90,18 +94,23 @@ const ReputationGuard = () => {
       setIncidents((data as ReputationIncident[]) ?? []);
     }
     setLoading(false);
-  }, [userId]);
+  }, [userId, canUseMonitoring]);
 
   useEffect(() => {
-    if (userLoading) return;
+    if (userLoading || planLoading) return;
     if (!userId) {
       navigate('/login');
       return;
     }
+    if (!canUseMonitoring) {
+      setLoading(false);
+      return;
+    }
     void loadIncidents();
-  }, [userId, userLoading, navigate, loadIncidents]);
+  }, [userId, userLoading, planLoading, canUseMonitoring, navigate, loadIncidents]);
 
   const updateStatus = async (incidentId: string, status: IncidentStatus) => {
+    if (!canUseMonitoring) return;
     setUpdatingId(incidentId);
     setError('');
     try {
@@ -134,6 +143,35 @@ const ReputationGuard = () => {
   }), [incidents]);
 
   const visible = incidents.filter((incident) => incident.status === activeStatus);
+
+  if (userLoading || (userId && planLoading)) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-muted-foreground">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading plan…
+      </div>
+    );
+  }
+
+  if (!userId) return null;
+
+  if (!canUseMonitoring) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center">
+          <Lock className="mx-auto mb-4 h-8 w-8 text-primary" />
+          <h1 className="text-xl font-display font-semibold text-foreground">Reputation Guard is an Agency feature</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Scheduled monitoring and reputation alerts are available on the Agency plan.</p>
+          <button
+            type="button"
+            onClick={() => navigate('/pricing')}
+            className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+          >
+            Compare plans <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">

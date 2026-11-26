@@ -1,17 +1,12 @@
 /**
- * GET/POST/PATCH/DELETE /.netlify/functions/dev-webhooks
+ * GET/PATCH/DELETE /.netlify/functions/dev-webhooks
  *
  * Manages a signed-in user's own webhooks (Developers.tsx > Webhooks tab).
- * Session-authenticated, same pattern as dev-keys.js. GET also returns the
- * user's 25 most recent deliveries (real ones now — including from the
- * "Test" button, action=test below — not the Math.random() simulation the
- * page used to fake).
+ * Creation, testing, reactivation, and delivery are currently disabled;
+ * existing configurations can still be inspected, paused, or deleted.
  */
 import { createClient } from '@supabase/supabase-js';
-import crypto from 'crypto';
 import ws from 'ws';
-import { deliverOne } from './_lib/webhookDelivery.js';
-import { assertPublicHttpsUrl } from './_lib/ssrfGuard.js';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -51,13 +46,6 @@ const shouldRateLimit = (key) => {
   return entry.count > MAX_REQUESTS_PER_WINDOW;
 };
 
-const MAX_WEBHOOKS = 10;
-const ALLOWED_EVENTS = new Set(['analysis.completed', 'analysis.failed', 'sentiment.dropped', 'score.changed']);
-
-const isValidUrl = (u) => {
-  try { const parsed = new URL(u); return parsed.protocol === 'https:'; } catch { return false; }
-};
-
 export const handler = async (event) => {
   const headers = corsHeaders(event.headers.origin || '');
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers };
@@ -80,7 +68,7 @@ export const handler = async (event) => {
   try {
     if (event.httpMethod === 'GET') {
       const [{ data: webhooks, error: whError }, { data: deliveries, error: delError }] = await Promise.all([
-        supabaseAdmin.from('webhooks').select('id, url, events, active, secret, created_at').eq('user_id', user.id).order('created_at', { ascending: false }),
+        supabaseAdmin.from('webhooks').select('id, url, events, active, created_at').eq('user_id', user.id).order('created_at', { ascending: false }),
         supabaseAdmin.from('webhook_deliveries').select('id, webhook_id, event, status_code, ok, error, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(25),
       ]);
       if (whError) return { statusCode: 500, headers, body: JSON.stringify({ error: whError.message }) };
@@ -89,52 +77,7 @@ export const handler = async (event) => {
     }
 
     if (event.httpMethod === 'POST') {
-      let payload;
-      try { payload = JSON.parse(event.body || '{}'); } catch { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) }; }
-
-      // action=test delivers a real sample event to an existing webhook,
-      // rather than creating a new one.
-      if (payload.action === 'test') {
-        const id = typeof payload.id === 'string' ? payload.id : '';
-        if (!id) return { statusCode: 400, headers, body: JSON.stringify({ error: 'id is required' }) };
-        const { data: webhook, error: findError } = await supabaseAdmin
-          .from('webhooks').select('id, user_id, url, secret, events').eq('id', id).eq('user_id', user.id).maybeSingle();
-        if (findError) return { statusCode: 500, headers, body: JSON.stringify({ error: findError.message }) };
-        if (!webhook) return { statusCode: 404, headers, body: JSON.stringify({ error: 'Webhook not found' }) };
-
-        const testEvent = webhook.events?.[0] || 'analysis.completed';
-        const result = await deliverOne(supabaseAdmin, webhook, testEvent, {
-          brandName: 'Example Brand',
-          trustScore: 78,
-          note: 'This is a test delivery triggered from the Developers page.',
-        });
-        return { statusCode: 200, headers, body: JSON.stringify(result) };
-      }
-
-      const url = typeof payload.url === 'string' ? payload.url.trim() : '';
-      if (!isValidUrl(url)) return { statusCode: 400, headers, body: JSON.stringify({ error: 'A valid HTTPS URL is required' }) };
-      try {
-        await assertPublicHttpsUrl(url);
-      } catch (err) {
-        return { statusCode: 400, headers, body: JSON.stringify({ error: err.message }) };
-      }
-
-      const events = Array.isArray(payload.events) ? payload.events.filter((e) => ALLOWED_EVENTS.has(e)) : [];
-      if (events.length === 0) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Select at least one event' }) };
-
-      const { count } = await supabaseAdmin.from('webhooks').select('id', { count: 'exact', head: true }).eq('user_id', user.id);
-      if ((count ?? 0) >= MAX_WEBHOOKS) {
-        return { statusCode: 400, headers, body: JSON.stringify({ error: `Limit of ${MAX_WEBHOOKS} webhooks reached. Delete one first.` }) };
-      }
-
-      const secret = `whsec_${crypto.randomBytes(24).toString('hex')}`;
-      const { data, error } = await supabaseAdmin
-        .from('webhooks')
-        .insert({ user_id: user.id, url, events, secret })
-        .select('id, url, events, active, secret, created_at')
-        .single();
-      if (error) return { statusCode: 500, headers, body: JSON.stringify({ error: error.message }) };
-      return { statusCode: 200, headers, body: JSON.stringify(data) };
+      return { statusCode: 403, headers, body: JSON.stringify({ error: 'Webhooks are currently unavailable on all plans.' }) };
     }
 
     if (event.httpMethod === 'PATCH') {
@@ -143,6 +86,9 @@ export const handler = async (event) => {
       const id = typeof payload.id === 'string' ? payload.id : '';
       if (!id || typeof payload.active !== 'boolean') {
         return { statusCode: 400, headers, body: JSON.stringify({ error: 'id and active are required' }) };
+      }
+      if (payload.active) {
+        return { statusCode: 403, headers, body: JSON.stringify({ error: 'Webhooks are currently unavailable on all plans.' }) };
       }
       const { error } = await supabaseAdmin.from('webhooks').update({ active: payload.active }).eq('id', id).eq('user_id', user.id);
       if (error) return { statusCode: 500, headers, body: JSON.stringify({ error: error.message }) };

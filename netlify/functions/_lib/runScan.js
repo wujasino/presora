@@ -2,6 +2,7 @@
 // user-triggered scan) and check-score-alerts.js (scheduled re-scan for
 // brand_monitors alerts). Keeping this in one place means a scheduled
 // re-check scores a brand exactly the same way a manual scan would.
+import { hasPlanFeature } from '../../../shared/planEntitlements.js';
 
 const EXTERNAL_TIMEOUT_MS = 20_000;
 
@@ -101,6 +102,17 @@ const embedQuery = async (text) => {
 // RAG: fetch stored brand context for user
 export const getBrandContext = async (supabaseAdmin, userId, brandName, query) => {
   try {
+    const { data: profile, error: profileError } = await supabaseAdmin
+      .from('profiles')
+      .select('plan')
+      .eq('id', userId)
+      .maybeSingle();
+    if (profileError) {
+      console.warn('getBrandContext plan lookup failed:', profileError.message);
+      return '';
+    }
+    if (!hasPlanFeature(profile?.plan, 'brandKnowledge')) return '';
+
     const queryEmbedding = await embedQuery(query);
     const { data, error } = await supabaseAdmin.rpc('match_brand_knowledge', {
       query_embedding: JSON.stringify(queryEmbedding),

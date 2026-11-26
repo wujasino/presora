@@ -5,12 +5,13 @@
  * plaintext — so this hashes the presented key and looks up the hash.
  */
 import crypto from 'crypto';
+import { hasPlanFeature } from '../../../shared/planEntitlements.js';
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 /**
- * @returns {Promise<{ userId: string, keyId: string } | null>} null if the
- * key is missing, malformed, unknown, revoked, or disabled.
+ * @returns {Promise<{ userId: string, keyId: string } | { accessDenied: true, statusCode: number, message: string } | null>}
+ * null for invalid keys; an accessDenied result for plan or profile lookup failures.
  */
 export async function verifyApiKey(supabaseAdmin, authHeader) {
   const raw = String(authHeader || '').replace(/^Bearer\s+/i, '').trim();
@@ -23,6 +24,19 @@ export async function verifyApiKey(supabaseAdmin, authHeader) {
     .eq('key_hash', hash)
     .maybeSingle();
   if (error || !key || key.revoked_at || !key.active) return null;
+
+  const { data: profile, error: profileError } = await supabaseAdmin
+    .from('profiles')
+    .select('plan')
+    .eq('id', key.user_id)
+    .maybeSingle();
+  if (profileError) {
+    console.error('verifyApiKey: plan lookup failed:', profileError.message);
+    return { accessDenied: true, statusCode: 503, message: 'Could not verify API access. Please try again.' };
+  }
+  if (!hasPlanFeature(profile?.plan, 'apiAccess')) {
+    return { accessDenied: true, statusCode: 403, message: 'API access is available on Business and Agency plans.' };
+  }
 
   return { userId: key.user_id, keyId: key.id };
 }

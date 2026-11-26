@@ -7,6 +7,7 @@
  */
 import crypto from 'crypto';
 import { assertPublicHttpsUrl } from './ssrfGuard.js';
+import { hasPlanFeature } from '../../../shared/planEntitlements.js';
 
 const DELIVERY_TIMEOUT_MS = 8000;
 
@@ -70,6 +71,17 @@ export async function deliverOne(supabaseAdmin, webhook, event, payload) {
 export async function fireWebhooksForEvent(supabaseAdmin, { userId, event, payload }) {
   if (!userId) return [];
   try {
+    const { data: profile, error: profileError } = await supabaseAdmin
+      .from('profiles')
+      .select('plan')
+      .eq('id', userId)
+      .maybeSingle();
+    if (profileError) {
+      console.error('fireWebhooksForEvent: plan lookup failed:', profileError.message);
+      return [];
+    }
+    if (!hasPlanFeature(profile?.plan, 'webhooks')) return [];
+
     const { data: webhooks, error } = await supabaseAdmin
       .from('webhooks')
       .select('id, user_id, url, secret')

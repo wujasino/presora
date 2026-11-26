@@ -6,22 +6,15 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useTranslation } from '@/lib/locale';
-import { Eye, EyeOff, ArrowRight, Zap, BarChart3, Shield, Loader2, ArrowLeft, Mail, KeyRound, CheckCircle2, Circle, Lock, Sparkles, Building2 } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, Shield, Loader2, ArrowLeft, Mail, KeyRound, CheckCircle2, Circle, Lock, Building2 } from 'lucide-react';
 import { getAuthUser, loginUser, logoutAndClearSession } from '@/lib/auth';
 import { signInWithGoogle } from '@/lib/googleAuth';
 import { signInWithSSODomain } from '@/lib/samlAuth';
 import { supabase } from '@/lib/supabase';
 import { getRecaptchaToken } from '@/lib/recaptcha';
-import { FloatingPathsBackground } from '@/components/ui/floating-paths';
 import { Wordmark } from '@/components/Wordmark';
 import { GoogleIcon } from '@/components/ui/google-icon';
 
-
-const FEATURES = [
-  { icon: Zap,       text: 'Visibility audit in GPT-4, Claude, Gemini' },
-  { icon: BarChart3, text: 'Sentiment trend tracking over time'         },
-  { icon: Shield,    text: 'Per-model brand scores with source details'  },
-];
 
 const pwdRules = [
   { label: 'Min. 8 chars',    test: (p: string) => p.length >= 8 },
@@ -347,58 +340,17 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-background">
-      {/* ── Left panel ── */}
-      <FloatingPathsBackground
-        position={0.8}
-        className="hidden lg:flex lg:w-[46%] xl:w-[42%] flex-col justify-between p-10 border-r border-[hsl(var(--glass-border))] bg-card/30"
-      >
-        <Link to="/" className="flex items-center w-fit">
-          <Wordmark className="text-3xl" />
-        </Link>
-
-        <div className="space-y-8">
-          <div>
-            <h2 className="text-3xl font-display leading-snug text-foreground">
-              Discover how AI<br />
-              <span className="text-primary">sees your brand</span>
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-xs">
-              See exactly how ChatGPT, Claude and Gemini talk about your brand — and what to fix to get recommended more often.
-            </p>
-          </div>
-
-          <ul className="space-y-4">
-            {FEATURES.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-start gap-3">
-                <div className="mt-0.5 w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                  <Icon className="w-3.5 h-3.5 text-primary" />
-                </div>
-                <span className="text-sm text-foreground/80 leading-snug">{text}</span>
-              </li>
-            ))}
-          </ul>
+    <div className="min-h-screen flex items-center justify-center bg-background px-6 py-10">
+      <div className="w-full max-w-[400px]">
+        <div className="mb-8 flex items-center justify-between">
+          <Link to="/" aria-label="Presora home" className="flex w-fit">
+          <Wordmark className="text-xl" />
+          </Link>
+          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Home
+          </Link>
         </div>
-
-        <p className="text-[11px] text-muted-foreground/50">© {new Date().getFullYear()} Presora</p>
-      </FloatingPathsBackground>
-
-      {/* ── Right panel ── */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12 overflow-hidden">
-        <div className="w-full max-w-[400px]">
-          {/* Top bar: mobile logo + back button */}
-          <div className="flex items-center justify-between mb-6 lg:mb-4">
-            <Link to="/" className="lg:hidden flex items-center">
-              <Wordmark className="text-xl" />
-            </Link>
-            <Link
-              to="/"
-              className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Home
-            </Link>
-          </div>
 
           <AnimatePresence mode="wait" custom={dir}>
 
@@ -406,9 +358,6 @@ const Login = () => {
             {mode === 'login' && (
               <motion.div key="login" custom={dir} variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25, ease: 'easeOut' }} className="space-y-6">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary mb-2">
-                    <Sparkles className="w-3.5 h-3.5" /> Welcome back
-                  </span>
                   <h1 className="text-2xl font-display text-foreground">{t('login')}</h1>
                   <p className="text-sm text-muted-foreground mt-1">{t('login_subtitle')}</p>
                 </div>
@@ -785,7 +734,6 @@ const Login = () => {
             )}
 
           </AnimatePresence>
-        </div>
       </div>
     </div>
   );

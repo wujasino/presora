@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import ws from "ws";
 import { moderate } from "./_lib/moderation.js";
+import { hasPlanFeature } from "../../shared/planEntitlements.js";
 
 if (!globalThis.WebSocket) {
   globalThis.WebSocket = ws;
@@ -77,6 +78,19 @@ export async function handler(event) {
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     if (authError || !user) {
       return { statusCode: 401, body: JSON.stringify({ error: "Unauthorized" }) };
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("plan")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (profileError) {
+      console.error("ingest-knowledge: plan lookup failed:", profileError.message);
+      return { statusCode: 503, body: JSON.stringify({ error: "Could not verify plan access. Please try again." }) };
+    }
+    if (!hasPlanFeature(profile?.plan, "brandKnowledge")) {
+      return { statusCode: 403, body: JSON.stringify({ error: "Brand knowledge is available on Solo and higher plans." }) };
     }
 
     // Moderation check

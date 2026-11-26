@@ -74,7 +74,10 @@ const ApiDocs = () => {
           </div>
           <h1 className="text-3xl sm:text-4xl font-display text-foreground">API & Webhooks</h1>
           <p className="text-muted-foreground text-sm mt-2 max-w-2xl">
-            REST API do programowego uruchamiania analiz oraz webhooki do powiadomień zdarzeń w czasie rzeczywistym.
+            REST API do programowego uruchamiania analiz. Dostęp do API wymaga planu Business lub Agency.
+          </p>
+          <p className="text-xs text-muted-foreground mt-2 max-w-2xl">
+            Webhooki są obecnie niedostępne we wszystkich planach. Istniejące konfiguracje można usunąć, ale nie można ich tworzyć, wznawiać ani testować.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2">
@@ -137,7 +140,7 @@ const ApiDocs = () => {
             <div className="grid sm:grid-cols-3 gap-3 mt-5">
               {[
                 { icon: Zap,    title: 'Niskie opóźnienia', desc: 'Mediana <800ms dla cache, <12s dla nowych analiz' },
-                { icon: Webhook,title: 'Webhooki',          desc: 'Push zdarzeń w czasie rzeczywistym z HMAC' },
+                { icon: Webhook,title: 'Webhooki',          desc: 'Obecnie niedostępne' },
                 { icon: Key,    title: 'Bezpieczeństwo',    desc: 'Bearer tokens, IP allowlist, audit log' },
               ].map(({ icon: Icon, title, desc }) => (
                 <div key={title} className="rounded-xl border border-[hsl(var(--glass-border))] bg-muted/20 p-4">
@@ -233,8 +236,8 @@ const ApiDocs = () => {
             {/* Webhooks */}
             <H id="webhooks">Webhooki</H>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Zarejestruj URL w panelu <Link to="/developers" className="text-primary hover:underline">Developers</Link> i
-              wybierz zdarzenia. Wysyłamy POST z JSON-em i nagłówkiem <code className="font-data text-foreground bg-muted px-1 rounded">X-Presora-Signature</code>. Jeden strzał na próbę — jeśli endpoint nie odpowie 2xx (timeout 8s), dostarczenie jest oznaczane jako nieudane; zobaczysz to na liście "Recent deliveries" w panelu. Automatyczne ponawianie jeszcze nie jest wdrożone.
+              Webhooki są obecnie wyłączone dla wszystkich planów. Nie można dodawać, wznawiać ani testować integracji; istniejące konfiguracje można usunąć w panelu{' '}
+              <Link to="/developers" className="text-primary hover:underline">Developers</Link>. Poniższe informacje opisują format starszych integracji.
             </p>
 
             <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium mt-5 mb-1">Przykładowy payload</p>
@@ -249,7 +252,7 @@ const ApiDocs = () => {
 }`}</CodeBlock>
 
             {/* Events */}
-            <H id="events">Dostępne zdarzenia</H>
+            <H id="events">Zdarzenia — referencja techniczna</H>
             <div className="rounded-2xl border border-[hsl(var(--glass-border))] overflow-hidden">
               <table className="w-full text-sm">
                 <thead>

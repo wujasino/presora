@@ -167,7 +167,7 @@ const dict: Record<string, string> = {
     tier_ent_feat_1: 'Analyses illimitées',
     tier_ent_feat_2: 'Sources LLM personnalisées + modèles privés',
     tier_ent_feat_3: 'Surveillance en temps réel & alertes',
-    tier_ent_feat_4: 'Historique illimité + webhooks',
+    tier_ent_feat_4: 'Historique illimité',
     tier_ent_feat_5: 'Intégration Slack & Teams',
     tier_ent_feat_6: 'Responsable de compte dédié',
     tier_ent_feat_7: 'Dashboard en marque blanche',
