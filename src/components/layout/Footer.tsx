@@ -67,14 +67,14 @@ const SOCIALS = [
   { href: 'https://discord.gg/HGyJfCVCGH', Icon: DiscordIcon, label: 'Discord' },
 ];
 
-export const Footer = () => {
+export const Footer = ({ subtleDividers = false }: { subtleDividers?: boolean }) => {
   const { t } = useTranslation();
 
   return (
-    <footer className="relative border-t border-[hsl(var(--glass-border))] bg-card/30 px-4 pb-8 pt-16">
+    <footer className={`relative border-t ${subtleDividers ? 'border-border/30' : 'border-[hsl(var(--glass-border))]'} bg-card/30 px-4 pb-8 pt-16`}>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent ${subtleDividers ? 'via-primary/10' : 'via-primary/50'} to-transparent`}
       />
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1.1fr_2fr] lg:gap-20">
         <div>
@@ -120,7 +120,7 @@ export const Footer = () => {
         </div>
       </div>
 
-      <div className="mx-auto mt-14 flex max-w-6xl flex-col gap-2 border-t border-[hsl(var(--glass-border))] pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <div className={`mx-auto mt-14 flex max-w-6xl flex-col gap-2 border-t ${subtleDividers ? 'border-border/30' : 'border-[hsl(var(--glass-border))]'} pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between`}>
         <p>{t('copyright')}</p>
         <p className="font-data uppercase tracking-[0.14em]">{t('landing_footer_bottom_tagline')}</p>
       </div>

@@ -41,6 +41,56 @@ test.describe('Public pages', () => {
     await expect(gradients).toHaveCount(0);
   });
 
+  test('landing navigation blends into the hero and scrolls with the page', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('dialog', { name: 'Cookie consent' }).getByRole('button', { name: 'Close', exact: true }).click();
+    const header = page.getByRole('banner');
+    await expect(header).toHaveCSS('position', 'absolute');
+    await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(header).toHaveCSS('border-bottom-width', '0px');
+    if ((page.viewportSize()?.width ?? 0) < 1120) {
+      await header.getByRole('button', { name: 'Toggle menu' }).click();
+      await expect(page.getByRole('link', { name: 'FAQ', exact: true }).first()).toBeVisible();
+      await page.keyboard.press('Escape');
+    } else {
+      await header.getByRole('button', { name: 'Home' }).hover();
+      await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'FAQ' })).toBeVisible();
+    }
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight));
+    await expect.poll(() => header.evaluate(element => element.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0);
+    const separators = await page.locator('main > section').evaluateAll(sections => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Canvas unavailable');
+      return sections.map(section => getComputedStyle(section))
+        .filter(style => style.borderTopWidth !== '0px')
+        .map(style => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = style.borderTopColor;
+          context.fillRect(0, 0, 1, 1);
+          return context.getImageData(0, 0, 1, 1).data[3];
+        });
+    });
+    expect(separators.length).toBeGreaterThan(0);
+    for (const alpha of separators) expect(alpha).toBeGreaterThan(0);
+    for (const alpha of separators) expect(alpha).toBeLessThanOrEqual(90);
+
+  });
+
+  test('public navigation uses the same scrolling navbar on menu pages', async ({ page }) => {
+    for (const path of ['/agencies', '/features', '/pricing', '/about', '/contact']) {
+      await page.goto(path);
+      const header = page.getByRole('banner');
+      await expect(header).toBeVisible();
+      await expect(header).toHaveCSS('position', 'absolute');
+      await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(header).toHaveCSS('border-bottom-width', '0px');
+      await page.evaluate(() => window.scrollTo({ top: window.innerHeight, behavior: 'instant' }));
+      await expect.poll(() => header.evaluate(element => element.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0);
+    }
+  });
+
   test('pricing page lists plans', async ({ page, consoleIssues }) => {
     await page.goto('/pricing');
     await expect(page.getByText(/free/i).first()).toBeVisible();

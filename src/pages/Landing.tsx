@@ -203,7 +203,7 @@ const Landing = () => {
         </section>
 
         {/* ── GEO pain points Presora fixes ─────────────────────────── */}
-        <section id="geo-pain" className="scroll-mt-28 border-t border-[hsl(var(--glass-border))] bg-background px-4 py-14 sm:py-16">
+        <section id="geo-pain" className="scroll-mt-28 border-t border-border/30 bg-background px-4 py-14 sm:py-16">
           <div className="max-w-6xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
@@ -248,7 +248,7 @@ const Landing = () => {
           </div>
         </section>
 
-        <section className="border-t border-[hsl(var(--glass-border))] bg-card/30 px-4 py-14 sm:py-16">
+        <section className="border-t border-border/30 bg-card/30 px-4 py-14 sm:py-16">
           <div className="max-w-5xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
@@ -306,7 +306,7 @@ const Landing = () => {
 
 
       {/* ── Reputation Guard: from a report to continuous protection ─ */}
-      <section id="reputation-guard" className="bg-card/30 py-16 px-4 border-t border-[hsl(var(--glass-border))] scroll-mt-28 sm:py-20">
+      <section id="reputation-guard" className="bg-card/30 py-16 px-4 border-t border-border/30 scroll-mt-28 sm:py-20">
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -378,7 +378,7 @@ const Landing = () => {
           these prices can't drift from /pricing or from Stripe checkout.
           Every CTA goes to /register: nobody is signed in here, and the
           checkout on /pricing requires a session anyway. */}
-      <section id="pricing" className="py-16 px-4 border-t border-[hsl(var(--glass-border))] scroll-mt-28 sm:py-20">
+      <section id="pricing" className="py-16 px-4 border-t border-border/30 scroll-mt-28 sm:py-20">
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -451,7 +451,7 @@ const Landing = () => {
       </section>
 
       {/* ── FAQ ───────────────────────────────────────────────────── */}
-      <section id="faq" className="scroll-mt-28 bg-card/30 py-16 px-4 border-t border-[hsl(var(--glass-border))] sm:py-20">
+      <section id="faq" className="scroll-mt-28 bg-card/30 py-16 px-4 border-t border-border/30 sm:py-20">
         <div className="max-w-3xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -482,7 +482,7 @@ const Landing = () => {
                 <AccordionItem
                   key={idx}
                   value={`q${idx + 1}`}
-                  className="border-0 border-b border-[hsl(var(--glass-border))] last:border-b-0 px-6 transition-colors data-[state=open]:bg-primary/5 sm:px-8"
+                  className="border-0 border-b border-border/30 last:border-b-0 px-6 transition-colors data-[state=open]:bg-primary/5 sm:px-8"
                 >
                   <AccordionTrigger className="gap-4 text-left text-sm sm:text-base font-medium text-foreground hover:no-underline py-5 [&>svg]:text-primary">
                     <span className="flex items-baseline gap-4">
@@ -503,7 +503,7 @@ const Landing = () => {
           </p>
         </div>
       </section>
-        <section className="border-t border-[hsl(var(--glass-border))] px-4 py-16 sm:py-20">
+        <section className="border-t border-border/30 px-4 py-16 sm:py-20">
           <div className="relative mx-auto max-w-4xl overflow-hidden rounded-3xl border border-[hsl(var(--glass-border))] bg-card px-6 py-12 text-center shadow-sm sm:px-12">
             <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-10rem] h-[22rem] w-[40rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(124,103,238,0.18),transparent_68%)]" />
             <h2 className="relative mb-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
@@ -522,7 +522,7 @@ const Landing = () => {
         </section>
       </main>
 
-      <Footer />
+      <Footer subtleDividers />
 
       <CookiePanel privacyHref="/polityka-prywatnosci" termsHref="/regulamin" />
       <SalesChatWidget />
