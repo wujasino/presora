@@ -6,12 +6,19 @@ test.describe('Register', () => {
 
   test('successful signup moves to the email-code step', async ({ page, registerPage }) => {
     await mockAuth(page, buildSession({ email: 'new.user@example.com' }));
+    let recaptchaRequested = false;
+    page.on('request', request => {
+      if (request.url().includes('/recaptcha/api.js') || request.url().includes('/.netlify/functions/verify-recaptcha')) {
+        recaptchaRequested = true;
+      }
+    });
 
     await registerPage.goto();
     await registerPage.fill('new.user@example.com', 'Str0ng!Passw0rd', 'Str0ng!Passw0rd');
     await registerPage.submit();
 
     await registerPage.expectOnVerifyCodeStep();
+    expect(recaptchaRequested).toBe(false);
   });
 
   test('mismatched passwords are flagged before submit', async ({ registerPage }) => {

@@ -2,10 +2,8 @@
  * POST /.netlify/functions/verify-recaptcha
  * Body: { token: string, action: string }
  *
- * Standalone check used by registerUser() (src/lib/auth.ts) before it calls
- * supabase.auth.signUp() directly from the browser — signUp() has no
- * backend function of its own to hook a reCAPTCHA check into, so this
- * gates registration as a separate pre-flight call instead.
+ * Legacy standalone reCAPTCHA check. Registration now uses the Turnstile
+ * token validated by Supabase Auth and does not depend on this endpoint.
  */
 const RECAPTCHA_MIN_SCORE = 0.5;
 

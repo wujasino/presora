@@ -18,9 +18,6 @@ export class RegisterPage {
 
   async goto() {
     await mockTurnstile(this.page);
-    await this.page.route('**/.netlify/functions/verify-recaptcha', route =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }),
-    );
     await this.page.goto('/register');
   }
 

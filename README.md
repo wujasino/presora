@@ -149,7 +149,9 @@ Email login and registration use Cloudflare Turnstile with the public site key i
 `src/components/Turnstile.tsx`. The widget's matching secret must be configured
 in Supabase Auth's CAPTCHA settings, and the widget must allow the site hostname.
 Tokens are single-use; failed attempts require a fresh challenge. Google
-reCAPTCHA is a separate check used by registration, password reset and contact.
+reCAPTCHA is a separate check used by password reset and contact.
+Those forms require a valid reCAPTCHA v3 site key for the deployed hostname
+and its matching `RECAPTCHA_SECRET_KEY` in Netlify.
 
 Google sign-in uses Google's consent screen and Supabase Auth sessions; it does
 not require the Supabase OAuth Server. Register the exact
