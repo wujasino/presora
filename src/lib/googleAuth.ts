@@ -7,12 +7,12 @@
 // www.presora.app, which is what exposed the drift as real "Invalid
 // redirect_uri" errors). Both call sites must use this one function.
 export function getGoogleRedirectUri(): string {
-  const origin = (import.meta.env.VITE_SITE_URL as string | undefined) ?? window.location.origin;
-  return `${origin}/auth/google/callback`;
+  const origin = (import.meta.env.VITE_SITE_URL as string | undefined)?.trim() || window.location.origin;
+  return `${origin.replace(/\/+$/, '')}/auth/google/callback`;
 }
 
-function generateCodeVerifier(): string {
-  const array = new Uint8Array(64);
+function randomUrlSafeString(length: number): string {
+  const array = new Uint8Array(length);
   crypto.getRandomValues(array);
   return btoa(String.fromCharCode(...array))
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -25,6 +25,39 @@ async function generateCodeChallenge(verifier: string): Promise<string> {
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+const STATE_PREFIX = 'google-oauth:';
+const STATE_MAX_AGE_MS = 10 * 60 * 1000;
+
+export function consumeGoogleState(state: string | null): { codeVerifier: string; redirectUri: string; returnTo: string | null } {
+  if (!state || !/^[A-Za-z0-9_-]{43}$/.test(state)) {
+    throw new Error('Nieprawidłowa sesja logowania Google. Spróbuj ponownie.');
+  }
+  const key = STATE_PREFIX + state;
+  const stored = sessionStorage.getItem(key);
+  sessionStorage.removeItem(key);
+  if (!stored) throw new Error('Sesja logowania Google wygasła. Spróbuj ponownie.');
+
+  let data: unknown;
+  try {
+    data = JSON.parse(stored);
+  } catch {
+    throw new Error('Nieprawidłowa sesja logowania Google. Spróbuj ponownie.');
+  }
+  if (!data || typeof data !== 'object') throw new Error('Nieprawidłowa sesja logowania Google. Spróbuj ponownie.');
+  const entry = data as Record<string, unknown>;
+  if (typeof entry.codeVerifier !== 'string' || !/^[A-Za-z0-9_-]{86}$/.test(entry.codeVerifier) ||
+      typeof entry.redirectUri !== 'string' || entry.redirectUri !== getGoogleRedirectUri() ||
+      typeof entry.createdAt !== 'number' || Date.now() - entry.createdAt > STATE_MAX_AGE_MS ||
+      entry.createdAt > Date.now() || (entry.returnTo !== null && typeof entry.returnTo !== 'string')) {
+    throw new Error('Nieprawidłowa lub wygasła sesja logowania Google. Spróbuj ponownie.');
+  }
+  const returnTo = typeof entry.returnTo === 'string' &&
+    (entry.returnTo === '/onboarding' || entry.returnTo.startsWith('/onboarding?')) &&
+    new URL(entry.returnTo, window.location.origin).origin === window.location.origin
+    ? entry.returnTo : null;
+  return { codeVerifier: entry.codeVerifier, redirectUri: entry.redirectUri, returnTo };
+}
+
 export async function signInWithGoogle(returnTo?: string): Promise<void> {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 
@@ -32,20 +65,20 @@ export async function signInWithGoogle(returnTo?: string): Promise<void> {
     throw new Error('VITE_GOOGLE_CLIENT_ID is not set');
   }
 
-  const codeVerifier = generateCodeVerifier();
+  const codeVerifier = randomUrlSafeString(64);
+  const state = randomUrlSafeString(32);
   const codeChallenge = await generateCodeChallenge(codeVerifier);
 
-  // The verifier used to go through sessionStorage, keyed by whatever origin
-  // the user was on when they clicked "Sign in with Google". That broke
-  // whenever the callback landed on a different origin than the one that
-  // started the flow (e.g. www.presora.app -> presora.app, since
-  // getGoogleRedirectUri() below prefers a fixed VITE_SITE_URL over
-  // window.location.origin) — sessionStorage is strictly origin-scoped, so
-  // the write on one host is invisible on the other, producing "Missing
-  // code verifier". Routing it through `state` instead makes it travel with
-  // the redirect itself (Google echoes `state` back verbatim), independent
-  // of any storage origin.
   const redirectUri = getGoogleRedirectUri();
+  const redirectOrigin = new URL(redirectUri).origin;
+  const redirectsToCurrentOrigin = redirectOrigin === window.location.origin ||
+    (window.location.origin === 'https://presora.app' && redirectOrigin === 'https://www.presora.app');
+  if (!redirectsToCurrentOrigin) {
+    throw new Error('Google sign-in redirect does not return to this site. Check VITE_SITE_URL.');
+  }
+  sessionStorage.setItem(STATE_PREFIX + state, JSON.stringify({
+    codeVerifier, redirectUri, returnTo: returnTo ?? null, createdAt: Date.now(),
+  }));
 
   const params = new URLSearchParams({
     client_id: clientId,
@@ -55,7 +88,7 @@ export async function signInWithGoogle(returnTo?: string): Promise<void> {
     code_challenge: codeChallenge,
     code_challenge_method: 'S256',
     prompt: 'select_account',
-    state: returnTo ? `${codeVerifier}:${encodeURIComponent(returnTo)}` : codeVerifier,
+    state,
   });
 
   window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params}`;

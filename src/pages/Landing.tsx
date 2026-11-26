@@ -8,7 +8,7 @@ import { Footer } from '@/components/layout/Footer';
 import { SectionNav } from '@/components/SectionNav';
 import { SAMPLE_AUDIT } from '@/lib/sampleAudit';
 import { MODEL_CATALOG } from '@/lib/models';
-import { ModelMarquee } from '@/components/ModelMarquee';
+import { HeroBeams } from '@/components/HeroBeams';
 import { CookiePanel } from '@/components/ui/cookie-banner-1';
 import { SalesChatWidget } from '@/components/ui/sales-chat-widget';
 import { ScrollProgressBar } from '@/components/ui/scroll-progress-bar';
@@ -57,6 +57,7 @@ const Landing = () => {
         <section id="landing-hero" className="relative isolate overflow-hidden         bg-background px-4 pb-16 pt-28 text-foreground sm:pb-24 sm:pt-36">
                   <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,hsl(var(--glass-border)/0.35)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--glass-border)/0.35)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_40%,transparent_100%)]" />
                   <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-12rem] h-[34rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(124,103,238,0.2),transparent_68%)]" />
+          <HeroBeams />
           <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center gap-14">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -95,10 +96,6 @@ const Landing = () => {
                 </Link>
               </div>
 
-              <div className="mt-8 flex w-full max-w-2xl flex-col items-center gap-3">
-                <span className="text-xs font-medium text-muted-foreground sm:text-sm">{t('landing_hero_models_label')}</span>
-                <ModelMarquee />
-              </div>
             </motion.div>
 
             <motion.aside

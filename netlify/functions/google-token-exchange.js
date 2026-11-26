@@ -26,8 +26,9 @@ export const handler = async (event) => {
   try {
     const { code, redirect_uri, code_verifier } = JSON.parse(event.body ?? '{}');
 
-    if (!code || !redirect_uri) {
-      return { statusCode: 400, body: JSON.stringify({ error: 'Missing code or redirect_uri' }) };
+    if (typeof code !== 'string' || !code || typeof redirect_uri !== 'string' ||
+        typeof code_verifier !== 'string' || !/^[A-Za-z0-9_-]{86}$/.test(code_verifier)) {
+      return { statusCode: 400, body: JSON.stringify({ error: 'Missing or invalid authorization parameters' }) };
     }
 
     if (!ALLOWED_REDIRECT_URIS.has(redirect_uri)) {
@@ -49,7 +50,7 @@ export const handler = async (event) => {
       client_secret: clientSecret,
     });
 
-    if (code_verifier) body.set('code_verifier', code_verifier);
+    body.set('code_verifier', code_verifier);
 
     const res = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',

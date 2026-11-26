@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
-import { getGoogleRedirectUri } from '@/lib/googleAuth';
+import { consumeGoogleState } from '@/lib/googleAuth';
 import { GradientMeshBg } from '@/components/ui/gradient-mesh-bg';
 import { Wordmark } from '@/components/Wordmark';
 
@@ -19,6 +19,7 @@ export default function GoogleCallback() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
     const error = params.get('error');
+    window.history.replaceState(window.history.state, '', window.location.pathname);
 
     if (error) {
       setErrorMsg(error === 'access_denied' ? 'Anulowano logowanie przez Google.' : error);
@@ -34,25 +35,7 @@ export default function GoogleCallback() {
 
     const exchangeCode = async () => {
       try {
-        // Round-tripped via `state` (see googleAuth.ts) rather than
-        // sessionStorage, which broke whenever the callback landed on a
-        // different origin (www vs apex) than the one that started the flow.
-        const returnedState = params.get('state') || '';
-        const separator = returnedState.indexOf(':');
-        const codeVerifier = separator >= 0 ? returnedState.slice(0, separator) : returnedState;
-        let returnTo: string | null = null;
-        if (separator >= 0) {
-          try {
-            const candidate = decodeURIComponent(returnedState.slice(separator + 1));
-            if ((candidate === '/onboarding' || candidate.startsWith('/onboarding?')) &&
-              new URL(candidate, window.location.origin).origin === window.location.origin) {
-              returnTo = candidate;
-            }
-          } catch {
-            returnTo = null;
-          }
-        }
-        const redirectUri = getGoogleRedirectUri();
+        const { codeVerifier, redirectUri, returnTo } = consumeGoogleState(params.get('state'));
 
         const res = await fetch('/.netlify/functions/google-token-exchange', {
           method: 'POST',

@@ -74,6 +74,8 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_URL: 'https://e2e-placeholder.supabase.co',
       VITE_SUPABASE_ANON_KEY: 'e2e-placeholder-anon-key',
+      VITE_GOOGLE_CLIENT_ID: 'e2e-placeholder-client-id',
+      VITE_SITE_URL: '',
     },
   },
 });

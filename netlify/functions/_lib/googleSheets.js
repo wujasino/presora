@@ -44,7 +44,9 @@ let cachedToken = null;
 async function getAccessToken() {
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   const rawKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;
-  if (!email || !rawKey) return null;
+  if (!email || !rawKey) {
+    throw new Error('Google Sheets is configured but its service account credentials are missing');
+  }
 
   if (cachedToken && cachedToken.expiresAt > Date.now() + 30_000) {
     return cachedToken.accessToken;
@@ -99,8 +101,6 @@ async function appendRow(sheetName, values) {
   if (!sheetId) return;
 
   const accessToken = await getAccessToken();
-  if (!accessToken) return;
-
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(sheetName)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
   const res = await fetch(url, {
     method: 'POST',

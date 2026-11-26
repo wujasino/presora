@@ -27,6 +27,20 @@ test.describe('Public pages', () => {
     expect(consoleIssues, JSON.stringify(consoleIssues)).toEqual([]);
   });
 
+  test('hero beams animate and respect reduced motion', async ({ page }) => {
+    await page.goto('/');
+    const hero = page.locator('#landing-hero');
+    const gradients = hero.locator('div[aria-hidden="true"] svg linearGradient');
+    await expect(gradients).toHaveCount(4);
+    await expect(hero.locator('.model-marquee')).toHaveCount(0);
+    const first = gradients.first();
+    const initial = await first.getAttribute('x1');
+    await expect.poll(() => first.getAttribute('x1')).not.toBe(initial);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(gradients).toHaveCount(0);
+  });
+
   test('pricing page lists plans', async ({ page, consoleIssues }) => {
     await page.goto('/pricing');
     await expect(page.getByText(/free/i).first()).toBeVisible();

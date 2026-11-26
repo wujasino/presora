@@ -151,6 +151,15 @@ in Supabase Auth's CAPTCHA settings, and the widget must allow the site hostname
 Tokens are single-use; failed attempts require a fresh challenge. Google
 reCAPTCHA is a separate check used by registration, password reset and contact.
 
+Google sign-in uses Google's consent screen and Supabase Auth sessions; it does
+not require the Supabase OAuth Server. Register the exact
+`VITE_SITE_URL/auth/google/callback` URI in Google Cloud, and configure the same
+Google client ID for the frontend and Netlify function. The login attempt must
+return to the same browser tab and origin so its one-time OAuth state and PKCE
+verifier can be checked; production redirects `www.presora.app` to `presora.app`.
+The optional Google Sheets integration uses a service account rather than
+user consent; an incomplete service-account configuration is logged by callers.
+
 ### Resend lifecycle automations
 
 Presora emits lifecycle events after account activation, successful scans,
