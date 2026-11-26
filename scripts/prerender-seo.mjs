@@ -196,7 +196,8 @@ for (const [route, config] of Object.entries(seoConfig)) {
   }
 
   const snapshot = renderSeoPage(page);
-  html = html.replace('<div id="root"></div>', `<div id="root">${snapshot}</div>`);
+  const rootContent = route === '/' && snapshot ? `<noscript>${snapshot}</noscript>` : snapshot;
+  html = html.replace('<div id="root"></div>', `<div id="root">${rootContent}</div>`);
   const structuredData = renderStructuredData(route, config, page);
   if (structuredData) html = html.replace('</head>', `${structuredData}\n  </head>`);
 

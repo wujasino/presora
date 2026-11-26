@@ -65,24 +65,21 @@ const OtpInput = ({ value, onChange }: { value: string; onChange: (v: string) =>
 
 type Strength = 'weak' | 'medium' | 'strong';
 
+const rules = [
+  { label: 'password_rule_length', test: (p: string) => p.length >= 8 },
+  { label: 'password_rule_lowercase', test: (p: string) => /[a-z]/.test(p) },
+  { label: 'password_rule_uppercase', test: (p: string) => /[A-Z]/.test(p) },
+  { label: 'password_rule_number', test: (p: string) => /[0-9]/.test(p) },
+  { label: 'password_rule_special', test: (p: string) => [...p].some(char => `!@#$%^&*()_+-=[]{};':"\\|<>?,./\`~`.includes(char)) },
+];
+
 const getStrength = (pwd: string): Strength | null => {
   if (!pwd) return null;
-  let score = 0;
-  if (pwd.length >= 8) score++;
-  if (/[A-Z]/.test(pwd)) score++;
-  if (/[0-9]/.test(pwd)) score++;
-  if (/[^A-Za-z0-9]/.test(pwd)) score++;
+  const score = rules.filter(rule => rule.test(pwd)).length;
   if (score <= 1) return 'weak';
-  if (score <= 3) return 'medium';
+  if (score < rules.length) return 'medium';
   return 'strong';
 };
-
-const rules = [
-  { label: 'Min. 8 chars',            test: (p: string) => p.length >= 8 },
-  { label: 'Uppercase letter',        test: (p: string) => /[A-Z]/.test(p) },
-  { label: 'Number',                  test: (p: string) => /[0-9]/.test(p) },
-  { label: 'Special char',            test: (p: string) => /[^A-Za-z0-9]/.test(p) },
-];
 
 const SuccessScreen = ({ email }: { email: string }) => {
   const navigate = useNavigate();
@@ -248,6 +245,7 @@ const Register = () => {
     e.preventDefault();
     setError('');
     if (password !== confirm) { setError(t('passwords_no_match')); return; }
+    if (!rules.every(rule => rule.test(password))) { setError(t('password_rules_error')); return; }
     if (!captchaToken) { setError('Please complete the security verification.'); return; }
     setLoading(true);
     try {
@@ -257,6 +255,8 @@ const Register = () => {
       captchaRef.current?.reset();
       if (err.status === 429 || /rate limit|failed to fetch|network/i.test(err.message || '')) {
         setError('Servers are busy right now — please try again in a few seconds.');
+      } else if (/password should contain at least one character of each/i.test(err.message || '')) {
+        setError(`${t('password_server_error')} ${err.message}`);
       } else {
         setError(err.message || 'Registration error');
       }
@@ -389,7 +389,7 @@ const Register = () => {
                             ? <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
                             : <Circle className="w-3 h-3 text-muted-foreground/40 shrink-0" />}
                           <span className={cn('text-[11px]', ok ? 'text-foreground/80' : 'text-muted-foreground/60')}>
-                            {label}
+                            {t(label)}
                           </span>
                         </div>
                       );
