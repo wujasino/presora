@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, useId } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MessageCircle, X, ArrowUp, Loader2 } from 'lucide-react';
+import { MessageCircle, X, ArrowUp, Loader2, Mic, MicOff, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ChatMessageContent } from './chat-message-content';
 import { useTranslation } from '@/lib/locale';
@@ -38,6 +38,14 @@ interface ChatWidgetShellProps {
    * behavior for result-chat-widget, which never renders over a hero).
    */
   hideUntilScrolled?: boolean;
+  voice?: {
+    supported: boolean;
+    listening: boolean;
+    speaking: boolean;
+    error: string;
+    onToggle: () => void;
+    onStopSpeaking: () => void;
+  };
 }
 
 // Shared visual chrome (launcher button, panel, message list, input) for
@@ -59,6 +67,7 @@ export function ChatWidgetShell({
   onOpenChange,
   positionClassName = 'bottom-24 right-6',
   hideUntilScrolled = false,
+  voice,
 }: ChatWidgetShellProps) {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -197,7 +206,12 @@ export function ChatWidgetShell({
               )}
             </div>
 
-            <form onSubmit={handleSubmit} className="flex items-end gap-2 p-3 border-t border-[hsl(var(--glass-border))]">
+            {voice && <div className="px-3 pt-2 border-t border-[hsl(var(--glass-border))] text-xs text-muted-foreground">
+              <p>{voice.supported ? t('sales_voice_notice') : t('sales_voice_unsupported')}</p>
+              {voice.listening && <p role="status">{t('sales_voice_listening')}</p>}
+              {voice.error && <p role="alert" className="text-destructive">{voice.error}</p>}
+            </div>}
+            <form onSubmit={handleSubmit} className={cn('flex items-end gap-2 p-3', !voice && 'border-t border-[hsl(var(--glass-border))]')}>
               <textarea
                 ref={inputRef}
                 id={`${panelId}-input`}
@@ -216,6 +230,22 @@ export function ChatWidgetShell({
                 maxLength={2000}
                 className="flex-1 min-w-0 resize-none px-3 py-2 rounded-xl bg-background border border-[hsl(var(--glass-border))] text-base sm:text-sm text-foreground placeholder:text-muted-foreground/60 outline-hidden focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
               />
+              {voice && <>
+                {voice.speaking && <button
+                  type="button"
+                  onClick={voice.onStopSpeaking}
+                  className="w-9 h-9 shrink-0 rounded-lg flex items-center justify-center hover:bg-muted"
+                  aria-label={t('sales_voice_stop_speaking')}
+                ><VolumeX className="w-4 h-4" /></button>}
+                <button
+                  type="button"
+                  onClick={voice.onToggle}
+                  disabled={!voice.supported || loading}
+                  className="w-9 h-9 shrink-0 rounded-lg flex items-center justify-center hover:bg-muted disabled:opacity-40"
+                  aria-label={t(voice.listening ? 'sales_voice_stop' : 'sales_voice_start')}
+                  aria-pressed={voice.listening}
+                >{voice.listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}</button>
+              </>}
               <button
                 type="submit"
                 disabled={loading || !input.trim()}

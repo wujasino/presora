@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ChatWidgetShell, type ChatMsg } from '@/components/ui/chat-widget-shell';
 import { useTranslation } from '@/lib/locale';
+import { useBrowserVoice } from '@/hooks/useBrowserVoice';
 
 const getRouteLink = (text: string, t: (key: string) => string): ChatMsg['link'] => {
   const question = text.toLowerCase();
@@ -28,13 +29,26 @@ const getRouteLink = (text: string, t: (key: string) => string): ChatMsg['link']
 };
 
 export function SalesChatWidget() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const inFlight = useRef(false);
+  const lastRequestSpoken = useRef(false);
+  const openRef = useRef(false);
+  const voiceGeneration = useRef(0);
+  const voice = useBrowserVoice(locale, t);
+  const cancelVoice = voice.cancel;
+  const handleOpenChange = useCallback((next: boolean) => {
+    openRef.current = next;
+    if (!next) {
+      voiceGeneration.current++;
+      cancelVoice();
+    }
+    setOpen(next);
+  }, [cancelVoice]);
   const greeting: ChatMsg = { role: 'assistant', text: t('sales_chat_greeting') };
   const suggestions = [
     t('sales_chat_suggestion_agency'),
@@ -42,15 +56,17 @@ export function SalesChatWidget() {
     t('sales_chat_suggestion_models'),
   ];
 
-  const send = async (text: string, retry = false) => {
+  const send = async (text: string, retry = false, spoken = false) => {
     const trimmed = text.trim();
     if (!trimmed || inFlight.current) return;
+    if (!retry) lastRequestSpoken.current = spoken;
+    const requestVoiceGeneration = voiceGeneration.current;
     inFlight.current = true;
     setError('');
     const currentMessages = messages.length ? messages : [greeting];
     const next = retry ? currentMessages : [...currentMessages, { role: 'user' as const, text: trimmed }];
     setMessages(next);
-    setInput('');
+    if (!spoken) setInput('');
     setLoading(true);
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 30_000);
@@ -77,6 +93,7 @@ export function SalesChatWidget() {
         text: data.reply.trim(),
         link: getRouteLink(trimmed, t),
       }]);
+      if (spoken && openRef.current && requestVoiceGeneration === voiceGeneration.current) voice.speak(data.reply.trim());
     } catch (err) {
       console.error('Sales chat request failed:', err);
       setError(err instanceof Error && err.name === 'AbortError'
@@ -97,17 +114,31 @@ export function SalesChatWidget() {
       subtitle={t('sales_chat_subtitle')}
       onRetry={() => {
         const last = messages[messages.length - 1];
-        if (last?.role === 'user') void send(last.text, true);
+        if (last?.role === 'user') void send(last.text, true, lastRequestSpoken.current);
       }}
       messages={messages.length ? messages : [greeting]}
       loading={loading}
       error={error}
       input={input}
       onInputChange={setInput}
-      onSend={send}
+      onSend={text => {
+        voice.cancel();
+        void send(text);
+      }}
       suggestions={suggestions}
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
+      voice={{
+        supported: voice.supported,
+        listening: voice.listening,
+        speaking: voice.speaking,
+        error: voice.error,
+        onToggle: () => {
+          if (voice.listening) voice.stop();
+          else voice.start(text => { void send(text, false, true); });
+        },
+        onStopSpeaking: voice.stopSpeech,
+      }}
       hideUntilScrolled
     />
   );

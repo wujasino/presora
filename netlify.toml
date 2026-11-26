@@ -85,8 +85,8 @@
     Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
     # Limit referrer info sent to third parties
     Referrer-Policy = "strict-origin-when-cross-origin"
-    # Disable browser features not needed by the app
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(self)"
+    # Voice chat requires same-origin microphone access, subject to browser permission.
+    Permissions-Policy = "camera=(), microphone=(self), geolocation=(), payment=(self)"
     # Content-Security-Policy — restrictive but functional
     # The script hash allows an inline script Stripe.js
     # itself injects into a same-origin `srcdoc` iframe it creates for

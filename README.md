@@ -160,6 +160,13 @@ verifier can be checked; production redirects `www.presora.app` to `presora.app`
 The optional Google Sheets integration uses a service account rather than
 user consent; an incomplete service-account configuration is logged by callers.
 
+The public sales chat offers optional push-to-talk via the browser's speech
+recognition and synthesis APIs. Browser support varies; recognition may send
+audio to the browser provider, and recognized text is sent to the chat service.
+Microphone access requires user permission and is restricted to the site origin.
+Closing the chat stops recognition and speech playback; text chat remains
+available when voice is unsupported.
+
 ### Resend lifecycle automations
 
 Presora emits lifecycle events after account activation, successful scans,
