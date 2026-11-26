@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from '@playwright/test';
+import { mockTurnstile } from '../mocks/supabase';
 
 export class RegisterPage {
   readonly emailInput: Locator;
@@ -16,6 +17,10 @@ export class RegisterPage {
   }
 
   async goto() {
+    await mockTurnstile(this.page);
+    await this.page.route('**/.netlify/functions/verify-recaptcha', route =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }),
+    );
     await this.page.goto('/register');
   }
 

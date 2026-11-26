@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { Wordmark } from '@/components/Wordmark';
 import { GoogleIcon } from '@/components/ui/google-icon';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Turnstile, type TurnstileHandle } from '@/components/Turnstile';
 
 // 6 individual digit inputs — paste-aware, auto-advancing
 const OtpInput = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => {
@@ -225,6 +226,8 @@ const Register = () => {
   const [showCfm, setShowCfm]   = useState(false);
   const [error, setError]       = useState('');
   const [loading, setLoading]   = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<TurnstileHandle>(null);
   const [success, setSuccess]   = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
@@ -245,11 +248,13 @@ const Register = () => {
     e.preventDefault();
     setError('');
     if (password !== confirm) { setError(t('passwords_no_match')); return; }
+    if (!captchaToken) { setError('Please complete the security verification.'); return; }
     setLoading(true);
     try {
-      await registerUser(email, password, referralCode || undefined, marketingConsent);
+      await registerUser(email, password, captchaToken, referralCode || undefined, marketingConsent);
       setSuccess(true);
     } catch (err: any) {
+      captchaRef.current?.reset();
       if (err.status === 429 || /rate limit|failed to fetch|network/i.test(err.message || '')) {
         setError('Servers are busy right now — please try again in a few seconds.');
       } else {
@@ -444,10 +449,12 @@ const Register = () => {
               </Label>
             </div>
 
+            <Turnstile ref={captchaRef} onToken={setCaptchaToken} />
+
             <Button
               type="submit"
               className="w-full h-11 gap-2"
-              disabled={!email || !password || !confirm || pwdMismatch || loading}
+              disabled={!email || !password || !confirm || pwdMismatch || loading || !captchaToken}
             >
               {loading ? (
                 <span className="flex items-center gap-2">

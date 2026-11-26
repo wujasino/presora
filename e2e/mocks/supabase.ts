@@ -90,6 +90,19 @@ export function buildSession(overrides: Partial<MockSession['user']> = {}): Mock
 const json = (route: Route, status: number, body: unknown) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
+export async function mockTurnstile(page: Page) {
+  await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js*', route =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.turnstile = {
+        render: (_container, options) => { queueMicrotask(() => options.callback('e2e-turnstile-token')); return 'e2e-widget'; },
+        reset: () => {},
+        remove: () => {}
+      };`,
+    }),
+  );
+}
+
 /** Returns `body` as-is for `.single()`/`.maybeSingle()` callers, wrapped in an array otherwise. */
 const singleAware = (route: Route, row: Record<string, unknown> | null, rows: Record<string, unknown>[]) => {
   const accept = route.request().headers()['accept'] || '';

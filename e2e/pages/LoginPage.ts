@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from '@playwright/test';
+import { mockTurnstile } from '../mocks/supabase';
 
 export class LoginPage {
   readonly emailInput: Locator;
@@ -19,6 +20,7 @@ export class LoginPage {
   }
 
   async goto() {
+    await mockTurnstile(this.page);
     await this.page.goto('/login');
   }
 

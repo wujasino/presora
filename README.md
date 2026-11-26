@@ -145,6 +145,12 @@ Frontend-only (`npm run dev`, port 4000) works, but any route hitting
 | Limits | `RATE_LIMIT_WINDOW_MS`, `MAX_REQUESTS_PER_WINDOW`, `MAX_REQUESTS_PER_DAY` |
 | Observability *(optional)* | `VITE_SENTRY_DSN` (error monitoring, off until set), `VITE_PLAUSIBLE_DOMAIN` (cookieless analytics, off until set) |
 
+Email login and registration use Cloudflare Turnstile with the public site key in
+`src/components/Turnstile.tsx`. The widget's matching secret must be configured
+in Supabase Auth's CAPTCHA settings, and the widget must allow the site hostname.
+Tokens are single-use; failed attempts require a fresh challenge. Google
+reCAPTCHA is a separate check used by registration, password reset and contact.
+
 ### Resend lifecycle automations
 
 Presora emits lifecycle events after account activation, successful scans,

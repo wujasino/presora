@@ -14,6 +14,7 @@ import { supabase } from '@/lib/supabase';
 import { getRecaptchaToken } from '@/lib/recaptcha';
 import { Wordmark } from '@/components/Wordmark';
 import { GoogleIcon } from '@/components/ui/google-icon';
+import { Turnstile, type TurnstileHandle } from '@/components/Turnstile';
 
 
 const pwdRules = [
@@ -100,6 +101,8 @@ const Login = () => {
   const [remember, setRemember]     = useState(false);
   const [error, setError]           = useState('');
   const [loading, setLoading]       = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<TurnstileHandle>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
 
   const [mode, setMode]             = useState<'login' | 'forgot' | 'otp' | 'reset' | 'forgot_sent' | 'totp' | 'sso'>(
@@ -252,9 +255,13 @@ const Login = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!captchaToken) {
+      setError('Please complete the security verification.');
+      return;
+    }
     setLoading(true);
     try {
-      await loginUser(email, password);
+      await loginUser(email, password, captchaToken);
       if (remember) {
         localStorage.setItem('rememberMe', 'true');
         localStorage.setItem('rememberEmail', email);
@@ -280,6 +287,7 @@ const Login = () => {
       navigate(from, { replace: true });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
+      captchaRef.current?.reset();
       if (err.message?.includes('Invalid login credentials')) {
         setError('Incorrect email or password. Please check your details and try again.');
       } else if (err.message?.includes('Email not confirmed')) {
@@ -421,7 +429,9 @@ const Login = () => {
                     <Label htmlFor="remember" className="mb-0! text-sm text-muted-foreground cursor-pointer">{t('remember')}</Label>
                   </div>
 
-                  <Button type="submit" className="w-full h-11 gap-2" disabled={loading}>
+                  <Turnstile ref={captchaRef} onToken={setCaptchaToken} />
+
+                  <Button type="submit" className="w-full h-11 gap-2" disabled={loading || !captchaToken}>
                     {loading ? (
                       <span className="flex items-center gap-2">
                         <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
