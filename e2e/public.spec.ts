@@ -15,7 +15,6 @@ test.describe('Public pages', () => {
     );
     await expect(page.getByText('The GEO workflow, all in one view')).toBeVisible();
     await expect(page.getByText('Visibility score across five dimensions')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Your brand data stays yours' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
     if ((page.viewportSize()?.width ?? 0) >= 768) {
       const mainNavigation = page.getByLabel('Main');

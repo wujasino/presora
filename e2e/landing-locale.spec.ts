@@ -59,7 +59,10 @@ test.describe('Landing language and theme', () => {
     });
     const topBefore = await insight.evaluate((element) => element.getBoundingClientRect().top);
 
-    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'Polski' }).click();
+    // The navbar is absolutely positioned at the page top, so a regular click would
+    // scroll the toggle into view first. Dispatch the click in place to keep the
+    // scrolled-down position this test is anchoring.
+    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'Polski' }).dispatchEvent('click');
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
     const translatedInsight = page.getByText('Wynik widoczności w pięciu wymiarach', { exact: true });
     await expect(translatedInsight).toBeVisible();

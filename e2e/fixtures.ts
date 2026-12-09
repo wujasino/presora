@@ -15,6 +15,7 @@ const IGNORED_PATTERNS = [
   // External assets such as Google Fonts are blocked in restricted E2E
   // environments; Chromium reports those expected network denials as errors.
   /Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED/,
+  /Failed to load resource: net::ERR_NAME_NOT_RESOLVED/,
 ];
 
 type Fixtures = {
@@ -41,13 +42,15 @@ export const test = base.extend<Fixtures>({
   },
 
   consoleIssues: async ({ page }, use) => {
+    // Analytics beacon has no dev-server handler (Netlify redirect only), so it 404s in CI.
+    await page.route('**/api/track', route => route.fulfill({ status: 204 }));
     const issues: ConsoleIssue[] = [];
     page.on('pageerror', e => issues.push({ type: 'pageerror', text: e.message }));
     page.on('console', msg => {
       if (msg.type() !== 'error') return;
       const text = msg.text();
       if (IGNORED_PATTERNS.some(p => p.test(text))) return;
-      issues.push({ type: 'console-error', text });
+      issues.push({ type: 'console-error', text: `${text} (${msg.location().url})` });
     });
     await use(issues);
   },
