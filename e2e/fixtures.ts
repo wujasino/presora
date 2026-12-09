@@ -42,6 +42,8 @@ export const test = base.extend<Fixtures>({
   },
 
   consoleIssues: async ({ page }, use) => {
+    // Analytics beacon has no dev-server handler (Netlify redirect only), so it 404s in CI.
+    await page.route('**/api/track', route => route.fulfill({ status: 204 }));
     const issues: ConsoleIssue[] = [];
     page.on('pageerror', e => issues.push({ type: 'pageerror', text: e.message }));
     page.on('console', msg => {
