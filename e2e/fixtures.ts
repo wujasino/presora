@@ -15,6 +15,7 @@ const IGNORED_PATTERNS = [
   // External assets such as Google Fonts are blocked in restricted E2E
   // environments; Chromium reports those expected network denials as errors.
   /Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED/,
+  /Failed to load resource: net::ERR_NAME_NOT_RESOLVED/,
 ];
 
 type Fixtures = {
