@@ -48,7 +48,7 @@ export const test = base.extend<Fixtures>({
       if (msg.type() !== 'error') return;
       const text = msg.text();
       if (IGNORED_PATTERNS.some(p => p.test(text))) return;
-      issues.push({ type: 'console-error', text });
+      issues.push({ type: 'console-error', text: `${text} (${msg.location().url})` });
     });
     await use(issues);
   },
