@@ -21,7 +21,7 @@ const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUP
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
-// Same secret/scheme used to sign the link in newsletter.js's buildWelcomeEmail
+// Same secret/scheme used to sign the link in newsletter.js
 // — must stay identical between the two functions or every link 404s.
 const UNSUBSCRIBE_SECRET = process.env.NEWSLETTER_UNSUBSCRIBE_SECRET || SUPABASE_SERVICE_KEY;
 const sign = (email) =>
