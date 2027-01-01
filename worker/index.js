@@ -85,8 +85,8 @@ export default {
     // point at this Worker independently.
     //
     // presora.app is the primary domain; www stays alive for links in emails
-    // and Google. wrangler.toml's `run_worker_first` sends pages here before
-    // the static assets, otherwise www pages would never be redirected.
+    // and Google. A Cloudflare Redirect Rule normally handles this before the
+    // Worker runs (see wrangler.toml); this is the fallback.
     //
     // This must stay below the API routes: a page still open on www would
     // have its same-origin requests blocked by the CSP (connect-src 'self')
