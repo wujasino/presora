@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/lib/supabase';
+import { getRecaptchaToken } from '@/lib/recaptcha';
 import { cn } from '@/lib/utils';
 
 type Tab = 'account' | 'notifications' | 'security' | 'privacy' | 'billing' | 'referral';
@@ -242,6 +243,9 @@ export default function Settings() {
       const { data: { user } } = await supabase.auth.getUser();
       const userEmail = user?.email ?? email;
       const body = `FORMULARZ ODSTAPIENIA OD UMOWY\n\nAdresat: Patryk Rybacki\nE-mail: contact.presora@gmail.com\n\nJa, niniejszym informuje o moim odstąpieniu od umowy o swiadczenie nastepujacej uslugi:\n${withdrawalService}\n\nData zawarcia umowy: ${withdrawalDate}\n\nImię i nazwisko / e-mail konsumenta: ${userEmail}\n\nData złożenia oswiadczenia: ${new Date().toLocaleDateString('pl-PL')}`;
+      // A blocked or broken reCAPTCHA script must not stop a legal declaration
+      // in the browser; the function decides whether a missing token is OK.
+      const recaptchaToken = await getRecaptchaToken('withdrawal').catch(() => null);
       const res = await fetch('/.netlify/functions/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -250,6 +254,7 @@ export default function Settings() {
           email: userEmail,
           subject: 'Odstapienie od umowy',
           message: body,
+          recaptchaToken,
         }),
       });
       if (!res.ok) throw new Error('send failed');
