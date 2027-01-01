@@ -81,8 +81,8 @@ export const SectionNav = ({ sections }: { sections: NavSection[] }) => {
         // rendered and reported the right styles; it just scrolled away
         // instead of sticking. `fixed` sidesteps that without touching a
         // global rule that exists for its own good reason.
-        // Sits directly under the fixed h-16 navbar.
-        'fixed top-16 inset-x-0 z-30 hidden md:block border-b border-[hsl(var(--glass-border))] bg-background/80 backdrop-blur-xl transition-opacity duration-300',
+        // The navbar scrolls away with the page, so this takes the top edge.
+        'fixed top-0 inset-x-0 z-30 hidden md:block border-b border-[hsl(var(--glass-border))] bg-background/80 backdrop-blur-xl transition-opacity duration-300',
         visible ? 'opacity-100' : 'pointer-events-none opacity-0'
       )}
     >

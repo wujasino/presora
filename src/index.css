@@ -708,3 +708,52 @@
     print-color-adjust: exact;
   }
 }
+
+/* ── Landing: highlighted passages in an AI answer ─────────────────
+   Each kind has its own underline as well as its own tint, so the
+   meaning never depends on colour alone. */
+.answer-mark-brand { --mark-tint: 252 90% 90%; --mark-line: 252 55% 52%; --mark-style: solid; }
+.answer-mark-rival { --mark-tint: 38 92% 86%; --mark-line: 30 80% 36%; --mark-style: dashed; }
+.answer-mark-error { --mark-tint: 0 90% 93%; --mark-line: 0 70% 44%; --mark-style: wavy; }
+
+.answer-mark {
+  color: inherit;
+  background: linear-gradient(hsl(var(--mark-tint)), hsl(var(--mark-tint))) no-repeat 0 0 / 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 0.2em;
+  padding: 0.05em 0.15em;
+}
+
+/* In tight display type, stay clear of the descenders above. */
+h1 .answer-mark {
+  margin-right: -0.08em;
+  background-position: 0 75%;
+  background-size: 100% 76%;
+}
+
+mark.answer-mark {
+  text-decoration: underline var(--mark-style) hsl(var(--mark-line)) 2px;
+  text-underline-offset: 0.3em;
+}
+
+.answer-note {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: hsl(var(--mark-tint));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One staged moment: the passages are marked in reading order. */
+  mark.answer-mark { animation: answer-mark 500ms cubic-bezier(0.23, 1, 0.32, 1) 350ms backwards; }
+  mark.answer-mark-brand { animation-delay: 650ms; }
+  mark.answer-mark-error { animation-delay: 950ms; }
+  @keyframes answer-mark { from { background-size: 0 100%; } }
+}
