@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
-const SITE_URL = 'https://www.presora.app';
+const SITE_URL = 'https://presora.app';
 
 const seoConfig = JSON.parse(await readFile(path.join(ROOT, 'seo-config.json'), 'utf8'));
 const seoPages = JSON.parse(await readFile(path.join(ROOT, 'src', 'content', 'seo-pages.json'), 'utf8'));

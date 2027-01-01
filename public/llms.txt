@@ -10,17 +10,17 @@ Eligible plans support six model sources: GPT-4o, Claude, Gemini, Perplexity, Mi
 
 ## Public pages
 
-- [Homepage](https://www.presora.app/): product overview and brand visibility scan.
-- [Pricing](https://www.presora.app/pricing): plan features and current prices.
-- [About Presora](https://www.presora.app/about): founder, product scope and high-level technology.
-- [FAQ](https://www.presora.app/faq): answers about ChatGPT mentions, Perplexity, GEO, SEO and reputation management.
-- [Knowledge base](https://www.presora.app/blog): original guides with primary-source references.
-- [How to check brand mentions in ChatGPT](https://www.presora.app/blog/how-to-check-brand-mentions-in-chatgpt): a repeatable manual evidence log.
-- [What affects an AI Visibility Score](https://www.presora.app/blog/what-affects-ai-visibility-score): the five Presora measurement dimensions.
-- [AI visibility vs. SEO and ORM](https://www.presora.app/blog/ai-visibility-vs-seo-and-orm): a comparison of related disciplines.
-- [Improve brand visibility in Perplexity](https://www.presora.app/blog/improve-brand-visibility-in-perplexity): crawlability and content clarity guidance.
-- [API documentation](https://www.presora.app/docs/api): REST API and webhooks.
-- [Changelog](https://www.presora.app/changelog): product updates.
+- [Homepage](https://presora.app/): product overview and brand visibility scan.
+- [Pricing](https://presora.app/pricing): plan features and current prices.
+- [About Presora](https://presora.app/about): founder, product scope and high-level technology.
+- [FAQ](https://presora.app/faq): answers about ChatGPT mentions, Perplexity, GEO, SEO and reputation management.
+- [Knowledge base](https://presora.app/blog): original guides with primary-source references.
+- [How to check brand mentions in ChatGPT](https://presora.app/blog/how-to-check-brand-mentions-in-chatgpt): a repeatable manual evidence log.
+- [What affects an AI Visibility Score](https://presora.app/blog/what-affects-ai-visibility-score): the five Presora measurement dimensions.
+- [AI visibility vs. SEO and ORM](https://presora.app/blog/ai-visibility-vs-seo-and-orm): a comparison of related disciplines.
+- [Improve brand visibility in Perplexity](https://presora.app/blog/improve-brand-visibility-in-perplexity): crawlability and content clarity guidance.
+- [API documentation](https://presora.app/docs/api): REST API and webhooks.
+- [Changelog](https://presora.app/changelog): product updates.
 
 ## Company and technology
 
@@ -28,7 +28,7 @@ Eligible plans support six model sources: GPT-4o, Claude, Gemini, Perplexity, Mi
 - Founded: 2024.
 - High-level stack: React, TypeScript, Vite, PostgreSQL and Supabase, Netlify Functions, and external AI model providers.
 - Social profiles: [Instagram](https://www.instagram.com/presora.app), [TikTok](https://www.tiktok.com/@presora.app).
-- [Terms of service](https://www.presora.app/regulamin)
-- [Privacy policy](https://www.presora.app/polityka-prywatnosci)
+- [Terms of service](https://presora.app/regulamin)
+- [Privacy policy](https://presora.app/polityka-prywatnosci)
 
 Presora does not currently publish customer case studies or quantified customer outcomes. Product metrics describe the product, not customer results.

@@ -84,9 +84,13 @@ export default {
     // Domains, so it has to be replicated here now that both hostnames
     // point at this Worker independently.
     //
-    // This must stay below the API routes: static pages are served on www
-    // without reaching this Worker, and their same-origin requests would be
-    // blocked by the CSP (connect-src 'self') if redirected to the apex.
+    // presora.app is the primary domain; www stays alive for links in emails
+    // and Google. wrangler.toml's `run_worker_first` sends pages here before
+    // the static assets, otherwise www pages would never be redirected.
+    //
+    // This must stay below the API routes: a page still open on www would
+    // have its same-origin requests blocked by the CSP (connect-src 'self')
+    // if they were redirected to the apex.
     if (url.hostname === 'www.presora.app') {
       url.hostname = 'presora.app';
       return Response.redirect(url.toString(), 301);
@@ -97,12 +101,16 @@ export default {
     // Vite emits content-hashed filenames under /assets/, so they can be
     // cached forever. Everything else keeps the default revalidation.
     const isHashedAsset = url.pathname.startsWith('/assets/') && response.ok;
+    // Defaults only: public/_headers sets stricter values on static files.
     const withSecurityHeaders = (res) => {
       const headers = new Headers(res.headers);
-      headers.set('X-Content-Type-Options', 'nosniff');
-      headers.set('X-Frame-Options', 'SAMEORIGIN');
-      headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-      headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+      const setDefault = (name, value) => {
+        if (!headers.has(name)) headers.set(name, value);
+      };
+      setDefault('X-Content-Type-Options', 'nosniff');
+      setDefault('X-Frame-Options', 'SAMEORIGIN');
+      setDefault('Referrer-Policy', 'strict-origin-when-cross-origin');
+      setDefault('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
       if (isHashedAsset) {
         headers.set('Cache-Control', 'public, max-age=31536000, immutable');
       }

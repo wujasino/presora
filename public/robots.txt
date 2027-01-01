@@ -207,4 +207,4 @@ Disallow: /reset-password
 Disallow: /auth/confirm
 Disallow: /onboarding
 
-Sitemap: https://www.presora.app/sitemap.xml
+Sitemap: https://presora.app/sitemap.xml
