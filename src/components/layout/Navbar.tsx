@@ -19,7 +19,7 @@ import { useSessionUser, useAvatarUrl } from '@/hooks/useAccountInfo';
 import { useTranslation, type Locale } from '@/lib/locale';
 
 interface NavbarProps {
-  /** Opt-in — swaps the "Sign up" button copy for "Start free trial" on the
+  /** Opt-in — swaps the "Sign up" button copy for "Start for free" on the
       landing page (Sign in stays the same either way). */
   landingCta?: boolean;
 }

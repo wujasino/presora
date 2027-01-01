@@ -13,7 +13,7 @@ test.describe('Public pages', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'See what ChatGPT, Claude and Gemini say about your brand.',
     );
-    await expect(page.getByText('The GEO workflow, all in one view')).toBeVisible();
+    await expect(page.getByText('Example AI answer')).toBeVisible();
     await expect(page.getByText('Visibility score across five dimensions')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
     if ((page.viewportSize()?.width ?? 0) >= 768) {
@@ -26,18 +26,14 @@ test.describe('Public pages', () => {
     expect(consoleIssues, JSON.stringify(consoleIssues)).toEqual([]);
   });
 
-  test('hero beams animate and respect reduced motion', async ({ page }) => {
-    await page.goto('/');
-    const hero = page.locator('#landing-hero');
-    const gradients = hero.locator('div[aria-hidden="true"] svg linearGradient');
-    await expect(gradients).toHaveCount(4);
-    await expect(hero.locator('.model-marquee')).toHaveCount(0);
-    const first = gradients.first();
-    const initial = await first.getAttribute('x1');
-    await expect.poll(() => first.getAttribute('x1')).not.toBe(initial);
-
+  test('hero marks the AI answer and respects reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(gradients).toHaveCount(0);
+    await page.goto('/');
+    const marks = page.locator('#landing-hero mark');
+    await expect(marks).toHaveCount(3);
+    await expect(marks.first()).toHaveCSS('animation-name', 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(marks.first()).toHaveCSS('animation-name', 'answer-mark');
   });
 
   test('landing navigation blends into the hero and scrolls with the page', async ({ page }) => {

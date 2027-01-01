@@ -14,13 +14,13 @@ test.describe('Landing language and theme', () => {
       'Sprawdź, co ChatGPT, Claude i Gemini mówią o Twojej marce.',
     );
     await expect(page.getByText('Presora pyta modele AI o Twoją markę i pokazuje, jak jest opisywana, którzy konkurenci są polecani zamiast niej i co poprawić, by AI polecało właśnie Ciebie. Dla firm i agencji.')).toBeVisible();
-    await expect(page.getByRole('link', { name: /Zarejestruj się/ }).first()).toHaveAttribute('href', '/register');
-    await expect(page.locator('#landing-hero').getByRole('link', { name: 'Skontaktuj się z nami' })).toHaveAttribute('href', '/contact');
-    await expect(page.getByText('Stały monitoring', { exact: true })).toBeVisible();
-    await expect(page.getByText('Sygnały oparte na dowodach', { exact: true })).toBeVisible();
-    await expect(page.getByText('Dalsze działania', { exact: true })).toBeVisible();
+    await expect(page.locator('#landing-hero').getByRole('link', { name: 'Rozpocznij bezpłatnie' })).toHaveAttribute('href', '/register');
+    await expect(page.locator('#landing-hero').getByRole('link', { name: 'Zobacz przykładowy raport' })).toHaveAttribute('href', '#sample-report');
+    await expect(page.getByRole('heading', { name: 'Śledź zmiany w czasie' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sprawdź, co się zmieniło' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Obserwuj poprawę' })).toBeVisible();
     await expect(page.getByText(/landing_guard_/)).toHaveCount(0);
-    await expect(page.getByText('Wyzwania GEO', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Zamień niepewność w konkretne działania' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Od odpowiedzi AI do planu działania' })).toBeVisible();
     await expect(page.getByText(/landing_(geo_feature|pain|how)_/)).toHaveCount(0);
     await expect(page.getByText('Wszystko z planu Starter')).toBeVisible();
@@ -39,11 +39,11 @@ test.describe('Landing language and theme', () => {
     expect(consoleIssues, JSON.stringify(consoleIssues)).toEqual([]);
   });
 
-  test('keeps the GEO workspace anchored when changing language', async ({ page }) => {
+  test('keeps the sample report anchored when changing language', async ({ page }) => {
     await page.goto('/');
     const insight = page.getByText('Visibility score across five dimensions', { exact: true });
     await expect(insight).toBeVisible();
-    // The workspace card slides in on load; wait for it to settle before measuring.
+    // Wait for the layout to settle before measuring.
     await expect.poll(async () => {
       const first = await insight.evaluate((element) => element.getBoundingClientRect().top);
       await page.waitForTimeout(150);
@@ -85,11 +85,11 @@ test.describe('Landing language and theme', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('See what ChatGPT, Claude and Gemini say about your brand.');
     await expect(page.getByText('Presora asks AI models about your brand and shows how it is described, which competitors get recommended instead, and what to fix so AI recommends you. For businesses and agencies.')).toBeVisible();
     await expect(page.locator('#landing-hero').getByLabel('Brand name to scan')).toHaveCount(0);
-    await expect(page.getByText('Ongoing monitoring', { exact: true })).toBeVisible();
-    await expect(page.getByText('Evidence-backed signals', { exact: true })).toBeVisible();
-    await expect(page.getByText('Follow-up', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Track changes over time' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'See what changed' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Track recovery' })).toBeVisible();
     await expect(page.getByText(/landing_guard_/)).toHaveCount(0);
-    await expect(page.getByText('GEO challenges', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Turn uncertainty into clear next steps' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'From AI answers to an action plan' })).toBeVisible();
     await expect(page.getByText(/landing_(geo_feature|pain|how)_/)).toHaveCount(0);
     await expect(page.getByRole('slider')).toHaveCount(0);
@@ -101,8 +101,8 @@ test.describe('Landing language and theme', () => {
 
     const hero = page.locator('#landing-hero');
     await expect(hero.getByLabel('Nazwa marki do skanowania')).toHaveCount(0);
-    await expect(hero.getByRole('link', { name: /Zarejestruj się/ })).toHaveAttribute('href', '/register');
-    await expect(hero.getByRole('link', { name: 'Skontaktuj się z nami' })).toHaveAttribute('href', '/contact');
+    await expect(hero.getByRole('link', { name: 'Rozpocznij bezpłatnie' })).toHaveAttribute('href', '/register');
+    await expect(page.locator('#faq').getByRole('link', { name: 'Skontaktuj się z nami' })).toHaveAttribute('href', '/contact');
     expect(consoleIssues, JSON.stringify(consoleIssues)).toEqual([]);
   });
 });

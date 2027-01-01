@@ -107,7 +107,7 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
               className="gap-2 rounded-full px-6 py-2 text-sm font-medium text-muted-foreground transition-colors data-[state=on]:bg-foreground data-[state=on]:text-background"
             >
               {t('billing_cycle_yearly')}
-              <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-emerald-600">
+              <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-xs font-semibold leading-none text-emerald-800">
                 {t('pricing_save_chip')}
               </span>
             </ToggleGroupItem>
@@ -173,10 +173,10 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
 
                 <div className="mt-4 flex items-baseline gap-1.5">
                   <span className="font-display text-5xl font-semibold leading-none tracking-tight text-foreground">
-                    {currentPrice}
+                    {currentPrice === 'Free' ? t('pricing_price_free') : currentPrice}
                   </span>
                   {currentPeriod && (
-                    <span className="text-sm font-medium text-muted-foreground">{currentPeriod}</span>
+                    <span className="text-sm font-medium text-muted-foreground">{t(isYearly ? 'tier_period_year' : 'tier_period_month')}</span>
                   )}
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">{subline}</p>
