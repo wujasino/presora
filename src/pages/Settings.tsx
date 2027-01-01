@@ -17,7 +17,6 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/lib/supabase';
-import { getRecaptchaToken } from '@/lib/recaptcha';
 import { cn } from '@/lib/utils';
 
 type Tab = 'account' | 'notifications' | 'security' | 'privacy' | 'billing' | 'referral';
@@ -227,6 +226,8 @@ export default function Settings() {
   const [withdrawalService, setWithdrawalService] = useState('');
   const [withdrawalDate, setWithdrawalDate] = useState('');
   const [withdrawalStatus, setWithdrawalStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [withdrawalError, setWithdrawalError] = useState('');
+  const [withdrawalConfirmed, setWithdrawalConfirmed] = useState(false);
 
   // Delete account
   const [showDeleteForm, setShowDeleteForm] = useState(false);
@@ -239,27 +240,21 @@ export default function Settings() {
   const handleWithdrawal = async () => {
     if (!withdrawalService.trim() || !withdrawalDate) return;
     setWithdrawalStatus('sending');
+    setWithdrawalError('');
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      const userEmail = user?.email ?? email;
-      const body = `FORMULARZ ODSTAPIENIA OD UMOWY\n\nAdresat: Patryk Rybacki\nE-mail: contact.presora@gmail.com\n\nJa, niniejszym informuje o moim odstąpieniu od umowy o swiadczenie nastepujacej uslugi:\n${withdrawalService}\n\nData zawarcia umowy: ${withdrawalDate}\n\nImię i nazwisko / e-mail konsumenta: ${userEmail}\n\nData złożenia oswiadczenia: ${new Date().toLocaleDateString('pl-PL')}`;
-      // A blocked or broken reCAPTCHA script must not stop a legal declaration
-      // in the browser; the function decides whether a missing token is OK.
-      const recaptchaToken = await getRecaptchaToken('withdrawal').catch(() => null);
-      const res = await fetch('/.netlify/functions/contact', {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Your session expired. Please sign in again.');
+      const res = await fetch('/.netlify/functions/withdrawal', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: userEmail,
-          email: userEmail,
-          subject: 'Odstapienie od umowy',
-          message: body,
-          recaptchaToken,
-        }),
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ service: withdrawalService, contractDate: withdrawalDate }),
       });
-      if (!res.ok) throw new Error('send failed');
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.success) throw new Error(result.error || 'Your declaration could not be sent.');
+      setWithdrawalConfirmed(result.confirmationSent === true);
       setWithdrawalStatus('sent');
-    } catch {
+    } catch (err) {
+      setWithdrawalError(err instanceof Error ? err.message : 'Your declaration could not be sent.');
       setWithdrawalStatus('error');
     }
   };
@@ -1397,7 +1392,7 @@ export default function Settings() {
                           <Input id="withdrawal-date" name="withdrawalDate" type="date" value={withdrawalDate} onChange={e => setWithdrawalDate(e.target.value)} className="text-sm" />
                         </div>
                         {withdrawalStatus === 'error' && (
-                          <p className="text-xs text-destructive">An error occurred while sending. Try again or write directly to <strong>contact.presora@gmail.com</strong>.</p>
+                          <p role="alert" className="text-xs text-destructive">{withdrawalError} You can also send your declaration to <strong>contact.presora@gmail.com</strong>.</p>
                         )}
                         <Button size="sm" onClick={handleWithdrawal} disabled={!withdrawalService.trim() || !withdrawalDate || withdrawalStatus === 'sending'} className="w-full gap-1.5">
                           {withdrawalStatus === 'sending'
@@ -1411,7 +1406,11 @@ export default function Settings() {
                       <div className="flex flex-col items-center gap-2 py-5 text-center p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
                         <CheckCircle2 className="w-8 h-8 text-emerald-400" />
                         <p className="text-sm font-medium text-foreground">Declaration sent</p>
-                        <p className="text-xs text-muted-foreground max-w-xs">Confirmation has been sent to your email address. We will respond within 14 days.</p>
+                        <p className="text-xs text-muted-foreground max-w-xs">
+                          {withdrawalConfirmed
+                            ? 'We emailed you a copy. We will respond within 14 days.'
+                            : <>Your declaration is saved, but we could not email you a copy. To get one, write to <strong>contact.presora@gmail.com</strong>. We will respond within 14 days.</>}
+                        </p>
                       </div>
                     )}
                   </div>
