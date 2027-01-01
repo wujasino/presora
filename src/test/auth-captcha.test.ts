@@ -21,13 +21,13 @@ describe('Supabase authentication CAPTCHA', () => {
     mocks.signUp.mockResolvedValue({ data: { user: null }, error: null });
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    await registerUser('test@example.com', 'password', 'turnstile-token', 'referral', true);
+    await registerUser('test@example.com', 'password', 'turnstile-token', 'referral', true, 'pl');
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(mocks.signUp).toHaveBeenCalledWith({
       email: 'test@example.com',
       password: 'password',
-      options: { captchaToken: 'turnstile-token', data: { referral_code: 'referral', marketing_consent: true } },
+      options: { captchaToken: 'turnstile-token', data: { referral_code: 'referral', marketing_consent: true, app_language: 'pl' } },
     });
   });
 

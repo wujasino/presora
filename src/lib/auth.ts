@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { queryClient } from './queryClient';
+import type { Locale } from './locale';
 
 export type AuthUser = {
   id: string;
@@ -7,7 +8,7 @@ export type AuthUser = {
   name?: string;
 };
 
-export async function registerUser(email: string, password: string, captchaToken: string, referralCode?: string, marketingConsent = false) {
+export async function registerUser(email: string, password: string, captchaToken: string, referralCode?: string, marketingConsent = false, language: Locale = 'en') {
   // referral_code lands in raw_user_meta_data, which handle_new_user() reads
   // to record the referral atomically at account-creation time — see
   // supabase/migrations/20240117_referrals.sql.
@@ -16,6 +17,8 @@ export async function registerUser(email: string, password: string, captchaToken
     data: {
       ...(referralCode ? { referral_code: referralCode } : {}),
       marketing_consent: marketingConsent,
+      // Supabase picks the language of account emails from this.
+      app_language: language,
     },
   };
   const attemptSignUp = () => supabase.auth.signUp({ email, password, options });

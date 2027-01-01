@@ -81,9 +81,9 @@ export const handler = async (event) => {
     return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many requests. Please try again later.' }) };
   }
 
-  let email;
+  let email, locale;
   try {
-    ({ email } = JSON.parse(event.body || '{}'));
+    ({ email, locale } = JSON.parse(event.body || '{}'));
   } catch {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
@@ -144,8 +144,7 @@ export const handler = async (event) => {
         body: JSON.stringify({
           from: process.env.RESEND_FROM || 'Presora <noreply@presora.app>',
           to: normalizedEmail,
-          subject: 'Jesteś zapisany do newslettera Presora',
-          html: newsletterWelcomeEmail(unsubscribeUrl),
+          ...newsletterWelcomeEmail(unsubscribeUrl, locale),
         }),
       });
       if (!resendRes.ok) {

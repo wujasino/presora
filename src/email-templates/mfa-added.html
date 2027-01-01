@@ -1,4 +1,45 @@
-<!DOCTYPE html>
+{{ if eq .Data.app_language "en" }}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light only" />
+<meta name="supported-color-schemes" content="light" />
+<title>Two-step sign-in added | Presora</title>
+<style>
+@media (max-width: 480px) {
+  .card { padding: 28px 20px !important; }
+  .title { font-size: 24px !important; }
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#F6F5F4;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">If this was not you, act right away.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F6F5F4" style="background-color:#F6F5F4;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;text-align:left;">
+<tr><td style="padding:0 0 20px;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td valign="middle" style="padding-right:8px;"><img src="https://presora.app/presora-mark-new.png" width="32" height="32" alt="" style="display:block;border:0;" /></td>
+    <td valign="middle" style="font-size:18px;line-height:32px;font-weight:700;color:#151A28;">Presora</td>
+  </tr></table>
+</td></tr>
+<tr><td class="card" bgcolor="#FFFFFF" style="padding:40px;background-color:#FFFFFF;border:1px solid #D8DAE0;border-radius:16px;">
+<h1 class="title" style="margin:0 0 16px;font-size:28px;line-height:1.3;font-weight:700;letter-spacing:-0.01em;color:#151A28;">Two-step sign-in was added</h1>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#151A28;">When you sign in to {{ .Email }}, we will now also ask for a code from your authenticator app.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr><td style="padding:20px 0 0;border-top:1px solid #D8DAE0;font-size:14px;line-height:1.6;color:#5F6570;">
+    <strong style="font-weight:600;color:#151A28;"><span style="background-color:#FDDDDD;border-bottom:2px solid #BF2222;padding:0 3px;">Not you?</span></strong><br />Someone may have access to your account. <a href="https://www.presora.app/login" style="color:#151A28;text-decoration:underline;word-break:break-word;">Reset your password</a> right away and write to us: <a href="mailto:contact.presora@gmail.com" style="color:#151A28;text-decoration:underline;word-break:break-word;">contact.presora@gmail.com</a>.
+  </td></tr>
+</table>
+</td></tr>
+<tr><td style="padding:20px 0 0;font-size:13px;line-height:1.6;color:#5F6570;">This is an automated message. Questions? Write to <a href="mailto:contact.presora@gmail.com" style="color:#151A28;text-decoration:underline;word-break:break-word;">contact.presora@gmail.com</a>.</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
+{{ else }}<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8" />
@@ -39,3 +80,4 @@
 </table>
 </body>
 </html>
+{{ end }}

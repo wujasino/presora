@@ -209,7 +209,7 @@ const SuccessScreen = ({ email }: { email: string }) => {
 };
 
 const Register = () => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [searchParams] = useSearchParams();
   const referralCode = searchParams.get('ref');
 
@@ -249,7 +249,7 @@ const Register = () => {
     if (!captchaToken) { setError('Please complete the security verification.'); return; }
     setLoading(true);
     try {
-      await registerUser(email, password, captchaToken, referralCode || undefined, marketingConsent);
+      await registerUser(email, password, captchaToken, referralCode || undefined, marketingConsent, locale);
       setSuccess(true);
     } catch (err: any) {
       captchaRef.current?.reset();

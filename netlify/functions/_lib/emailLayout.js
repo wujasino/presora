@@ -62,10 +62,14 @@ export const notYou = (lead, text) => `<table role="presentation" width="100%" c
   </td></tr>
 </table>`;
 
-const defaultFooter = `Wiadomość wysłana automatycznie. Pytania? Napisz na ${link(`mailto:${CONTACT}`, CONTACT)}.`;
+const contactLink = link(`mailto:${CONTACT}`, CONTACT);
+const defaultFooter = {
+  pl: `Wiadomość wysłana automatycznie. Pytania? Napisz na ${contactLink}.`,
+  en: `This is an automated message. Questions? Write to ${contactLink}.`,
+};
 
-export const renderEmail = ({ title, preheader, heading, body, footer = defaultFooter }) => `<!DOCTYPE html>
-<html lang="pl">
+export const renderEmail = ({ lang = 'pl', title, preheader, heading, body, footer = defaultFooter[lang] }) => `<!DOCTYPE html>
+<html lang="${lang}">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />

@@ -9,6 +9,7 @@ import { OfflineBanner } from "@/components/ui/offline-banner";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { applySeo } from "@/hooks/useSeo";
 import { useFaviconTheme } from "@/hooks/useFaviconTheme";
+import { useSyncAccountLanguage } from "@/hooks/useSyncAccountLanguage";
 
 // AppShell (sidebar, app navbar, AI chat) is only used on authenticated app routes —
 // code-split it so it stays out of the initial bundle served on landing/login/register.
@@ -74,6 +75,11 @@ const PageLoader = () => (
   </div>
 );
 
+const AccountLanguage = () => {
+  useSyncAccountLanguage();
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -83,6 +89,7 @@ const App = () => (
         <OfflineBanner />
         <PageTitle />
         <FaviconTheme />
+        <AccountLanguage />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Landing />} />

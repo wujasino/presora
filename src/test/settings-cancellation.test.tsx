@@ -21,6 +21,7 @@ vi.mock('@/lib/supabase', () => ({ supabase: {
 vi.mock('@/hooks/useTTS', () => ({
   loadVoicePrefs: () => ({ enabled: false }), saveVoicePrefs: vi.fn(), AVAILABLE_VOICES: [], fetchAvailableVoices: vi.fn(),
 }));
+import { LocaleProvider } from '@/lib/locale';
 import Settings from '@/pages/Settings';
 
 describe('subscription cancellation in Settings', () => {
@@ -38,7 +39,7 @@ describe('subscription cancellation in Settings', () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
   it('lets a trial subscriber confirm cancellation and see the saved outcome', async () => {
-    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><Settings /></MemoryRouter></QueryClientProvider>);
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><LocaleProvider><Settings /></LocaleProvider></MemoryRouter></QueryClientProvider>);
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel subscription' }));
     expect(screen.getByRole('dialog')).toHaveTextContent('Automatic renewal will stop');
     expect(m.fetch.mock.calls.some(([url]) => url.includes('manage-subscription'))).toBe(false);
@@ -51,7 +52,7 @@ describe('subscription cancellation in Settings', () => {
 
   it('keeps the dialog open and shows an error if Stripe rejects cancellation', async () => {
     m.fetch.mockImplementation(async (url: string) => ({ ok: !url.includes('manage-subscription'), json: async () => ({ error: 'Billing is unavailable' }) }));
-    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><Settings /></MemoryRouter></QueryClientProvider>);
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><LocaleProvider><Settings /></LocaleProvider></MemoryRouter></QueryClientProvider>);
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel subscription' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm cancellation' }));
     await waitFor(() => expect(screen.getByRole('dialog')).toHaveTextContent('Billing is unavailable'));
