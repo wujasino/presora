@@ -9,6 +9,7 @@ import { SAMPLE_AUDIT } from '@/lib/sampleAudit';
 import { MODEL_CATALOG } from '@/lib/models';
 import { AnnotatedAnswer } from '@/components/landing/AnnotatedAnswer';
 import { SignalTimeline } from '@/components/landing/SignalTimeline';
+import { UnfinishedAnswer } from '@/components/landing/UnfinishedAnswer';
 import { CookiePanel } from '@/components/ui/cookie-banner-1';
 import { SalesChatWidget } from '@/components/ui/sales-chat-widget';
 import { ScrollProgressBar } from '@/components/ui/scroll-progress-bar';
@@ -248,54 +249,54 @@ const Landing = () => {
       </section>
 
       {/* ── FAQ ───────────────────────────────────────────────────── */}
-      <section id="faq" className="scroll-mt-28 bg-card/30 py-16 px-4 border-t border-border/30 sm:py-20">
-        <div className="max-w-3xl mx-auto">
-          <div
-            className="text-center mb-8"
-          >
-            <h2 className="text-3xl sm:text-4xl font-display text-foreground">
+      <section id="faq" className="scroll-mt-28 border-t border-border/30 bg-card/30 px-4 py-16 sm:py-24">
+        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-20">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 className="mb-3 text-balance font-display text-3xl text-foreground sm:text-4xl">
               {t('landing_faq_title')}
             </h2>
-            <p className="text-muted-foreground text-sm mt-3 max-w-lg mx-auto">
-              {t('landing_faq_description')}
+            <p className="leading-relaxed text-muted-foreground">{t('landing_faq_description')}</p>
+            <p className="mt-6 text-muted-foreground">
+              {t('landing_faq_contact_prefix')}{' '}
+              <Link
+                to="/contact"
+                className="font-medium text-foreground underline decoration-muted-foreground/50 underline-offset-4 transition-colors hover:decoration-foreground"
+              >
+                {t('landing_faq_contact')}
+              </Link>
             </p>
           </div>
 
-          <div
-            className="rounded-2xl border border-[hsl(var(--glass-border))] bg-card overflow-hidden"
-          >
-            <Accordion type="single" collapsible className="w-full">
-              {homeFaq.map((item, idx) => (
-                <AccordionItem
-                  key={idx}
-                  value={`q${idx + 1}`}
-                  className="border-0 border-b border-border/30 last:border-b-0 px-6 transition-colors data-[state=open]:bg-primary/5 sm:px-8"
-                >
-                  <AccordionTrigger className="gap-4 text-left text-sm sm:text-base font-medium text-foreground hover:no-underline py-5 [&>svg]:text-primary">
-                    {item.q}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-sm text-muted-foreground leading-relaxed pb-6 pr-6">
-                    {item.a}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            {t('landing_faq_contact_prefix')}{' '}<Link to="/contact" className="text-primary hover:underline">{t('landing_faq_contact')}</Link>.
-          </p>
+          <Accordion type="single" collapsible defaultValue="q1" className="w-full border-t border-border">
+            {homeFaq.map((item, idx) => (
+              <AccordionItem key={idx} value={`q${idx + 1}`} className="border-border">
+                <AccordionTrigger className="gap-6 rounded-sm py-5 text-left text-lg font-semibold text-foreground decoration-muted-foreground/50 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  {item.q}
+                </AccordionTrigger>
+                <AccordionContent className="max-w-[65ch] pb-6 text-base leading-relaxed text-muted-foreground">
+                  {item.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </section>
-        <section className="border-t border-border/30 px-4 py-20 text-center sm:py-28">
-          <h2 className="mx-auto mb-4 max-w-2xl text-balance text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-            {t('landing_final_title')}
-          </h2>
-          <p className="mb-8 text-muted-foreground">{t('landing_final_description')}</p>
-          <Link to="/register" className={primaryCta}>
-            {t('landing_nav_trial')}
-          </Link>
-        </section>
+
+      {/* ── Final action: the hero's answer, with the brand left blank ─ */}
+      <section className="border-t border-border/30 bg-background px-4 py-16 sm:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 rounded-2xl border border-border bg-card p-6 sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
+          <div>
+            <h2 className="mb-4 text-balance text-3xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-5xl">
+              {t('landing_final_title')}
+            </h2>
+            <p className="mb-8 text-muted-foreground sm:text-lg">{t('landing_final_description')}</p>
+            <Link to="/register" className={`${primaryCta} w-full sm:w-auto`}>
+              {t('landing_nav_trial')}
+            </Link>
+          </div>
+          <UnfinishedAnswer />
+        </div>
+      </section>
       </main>
 
       <Footer subtleDividers />

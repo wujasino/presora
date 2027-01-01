@@ -89,6 +89,7 @@ const dict: Record<string, string> = {
     landing_answer_note1: 'Konkurent jest polecany jako pierwszy',
     landing_answer_note2: 'Twoja marka się pojawia, ale na drugim miejscu',
     landing_answer_note3: 'Model podaje błędny fakt: sprzedajesz też online',
+    landing_signal_quote_right: 'sprzedaje też online',
     landing_signal_chart: 'Przykładowy wykres: wynik marki jest stabilny, spada po zmianie odpowiedzi AI, a potem wraca do normy.',
     landing_final_title: 'Sprawdź, co AI mówi Twoim klientom',
     landing_final_description: 'Trzy analizy marki są bezpłatne. Bez podawania karty.',
