@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import dns from 'node:dns/promises';
 import net from 'node:net';
-import { JSDOM } from 'jsdom';
+import parse5 from 'parse5';
 import ws from 'ws';
 
 // supabase-js reaches for a global WebSocket (realtime) that Node doesn't
@@ -151,18 +151,43 @@ const fetchPageSafely = async (startUrl) => {
 };
 
 // === Checks ===
-const textOf = (el) => (el?.textContent || '').trim();
-const attr = (el, name) => el?.getAttribute(name) || '';
+// Keep parse5 on 6.x. Netlify bundles functions to CommonJS, and ESM-only
+// parsers (parse5 7+, htmlparser2 12, current jsdom) break there at runtime even
+// though the unit tests pass.
+//
+// The audited pages are untrusted, so the tree is walked with an explicit stack:
+// deeply nested markup must not overflow the call stack.
+const walk = (root, visit) => {
+  const stack = [root];
+  while (stack.length) {
+    const node = stack.pop();
+    visit(node);
+    const children = node.childNodes || [];
+    for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
+  }
+};
+const textOf = (el) => {
+  const parts = [];
+  if (el) walk(el, (node) => { if (node.nodeName === '#text') parts.push(node.value); });
+  return parts.join('').trim();
+};
+const attr = (el, name) => el?.attrs?.find((a) => a.name === name)?.value || '';
+const byTag = (doc, tag) => {
+  const found = [];
+  walk(doc, (node) => { if (node.tagName === tag) found.push(node); });
+  return found;
+};
+const first = (doc, tag, name, value) =>
+  byTag(doc, tag).find((el) => !name || attr(el, name) === value);
 
 const check = (id, label, status, detail) => ({ id, label, status, detail });
 
-const runChecks = (html, finalUrl) => {
-  const dom = new JSDOM(html, { url: finalUrl });
-  const doc = dom.window.document;
+export const runChecks = (html, finalUrl) => {
+  const doc = parse5.parse(html, { scriptingEnabled: false });
   const results = [];
 
   // Title
-  const title = textOf(doc.querySelector('title'));
+  const title = textOf(first(doc, 'title'));
   if (!title) {
     results.push(check('title', 'Page title', 'fail', 'No <title> tag found. This is the headline Google shows in search results.'));
   } else if (title.length > 60) {
@@ -174,7 +199,7 @@ const runChecks = (html, finalUrl) => {
   }
 
   // Meta description
-  const description = attr(doc.querySelector('meta[name="description"]'), 'content').trim();
+  const description = attr(first(doc, 'meta', 'name', 'description'), 'content').trim();
   if (!description) {
     results.push(check('description', 'Meta description', 'fail', 'No meta description — Google will generate its own snippet, which you don\'t control.'));
   } else if (description.length > 160) {
@@ -186,13 +211,13 @@ const runChecks = (html, finalUrl) => {
   }
 
   // Canonical
-  const canonical = attr(doc.querySelector('link[rel="canonical"]'), 'href');
+  const canonical = attr(first(doc, 'link', 'rel', 'canonical'), 'href');
   results.push(canonical
     ? check('canonical', 'Canonical URL', 'pass', canonical)
     : check('canonical', 'Canonical URL', 'warn', 'No canonical link — recommended when the same content can be reached at more than one URL.'));
 
   // H1
-  const h1s = Array.from(doc.querySelectorAll('h1'));
+  const h1s = byTag(doc, 'h1');
   if (h1s.length === 0) {
     results.push(check('h1', 'H1 heading', 'fail', 'No <h1> found — every page should have exactly one main heading.'));
   } else if (h1s.length > 1) {
@@ -202,19 +227,19 @@ const runChecks = (html, finalUrl) => {
   }
 
   // lang attribute
-  const lang = attr(doc.querySelector('html'), 'lang');
+  const lang = attr(first(doc, 'html'), 'lang');
   results.push(lang
     ? check('lang', 'Language declared', 'pass', `lang="${lang}"`)
     : check('lang', 'Language declared', 'warn', 'No lang attribute on <html> — helps search engines and screen readers match content to language.'));
 
   // Viewport (mobile-friendliness signal)
-  const viewport = attr(doc.querySelector('meta[name="viewport"]'), 'content');
+  const viewport = attr(first(doc, 'meta', 'name', 'viewport'), 'content');
   results.push(viewport
     ? check('viewport', 'Mobile viewport', 'pass', viewport)
     : check('viewport', 'Mobile viewport', 'fail', 'No viewport meta tag — the page likely won\'t render correctly on mobile, which affects mobile search ranking.'));
 
   // Robots
-  const robotsMeta = attr(doc.querySelector('meta[name="robots"]'), 'content').toLowerCase();
+  const robotsMeta = attr(first(doc, 'meta', 'name', 'robots'), 'content').toLowerCase();
   if (robotsMeta.includes('noindex')) {
     results.push(check('robots', 'Indexing allowed', 'fail', `meta robots is "${robotsMeta}" — this page is telling Google NOT to index it.`));
   } else {
@@ -222,9 +247,9 @@ const runChecks = (html, finalUrl) => {
   }
 
   // Open Graph
-  const ogTitle = attr(doc.querySelector('meta[property="og:title"]'), 'content');
-  const ogImage = attr(doc.querySelector('meta[property="og:image"]'), 'content');
-  const ogDescription = attr(doc.querySelector('meta[property="og:description"]'), 'content');
+  const ogTitle = attr(first(doc, 'meta', 'property', 'og:title'), 'content');
+  const ogImage = attr(first(doc, 'meta', 'property', 'og:image'), 'content');
+  const ogDescription = attr(first(doc, 'meta', 'property', 'og:description'), 'content');
   if (ogTitle && ogImage) {
     results.push(check('og', 'Open Graph tags', 'pass', 'og:title and og:image are present — links shared on social/chat apps will show a proper preview card.'));
   } else {
@@ -232,11 +257,12 @@ const runChecks = (html, finalUrl) => {
   }
 
   // Structured data (JSON-LD)
-  const ldScripts = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'));
+  const ldScripts = byTag(doc, 'script')
+    .filter((el) => attr(el, 'type').trim().toLowerCase() === 'application/ld+json');
   let ldTypes = [];
   for (const s of ldScripts) {
     try {
-      const parsed = JSON.parse(s.textContent || '{}');
+      const parsed = JSON.parse(textOf(s) || '{}');
       const items = Array.isArray(parsed) ? parsed : [parsed];
       for (const item of items) {
         if (item && item['@type']) ldTypes.push(item['@type']);
@@ -252,7 +278,7 @@ const runChecks = (html, finalUrl) => {
   }
 
   // Images without alt text
-  const images = Array.from(doc.querySelectorAll('img'));
+  const images = byTag(doc, 'img');
   const missingAlt = images.filter((img) => !attr(img, 'alt').trim()).length;
   if (images.length === 0) {
     results.push(check('img-alt', 'Image alt text', 'pass', 'No images on this page.'));
@@ -263,7 +289,7 @@ const runChecks = (html, finalUrl) => {
   }
 
   // Thin content
-  const bodyText = textOf(doc.body).replace(/\s+/g, ' ');
+  const bodyText = textOf(first(doc, 'body')).replace(/\s+/g, ' ');
   const wordCount = bodyText ? bodyText.split(' ').filter(Boolean).length : 0;
   if (wordCount < 150) {
     results.push(check('content', 'Content length', 'warn', `~${wordCount} words of visible text — thin pages tend to rank worse for competitive terms.`));
