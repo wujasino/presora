@@ -120,7 +120,8 @@ export const handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: corsHeaders(event) };
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' }, event);
 
-  if ((event.body?.length ?? 0) > 512) return json(400, { error: 'Payload too large' }, event);
+  // A reCAPTCHA v3 token alone is over 2,000 characters.
+  if ((event.body?.length ?? 0) > 8 * 1024) return json(400, { error: 'Payload too large' }, event);
 
   if (shouldRateLimit(getIp(event))) {
     return json(429, { error: 'Zbyt wiele prób. Spróbuj za 10 minut.' }, event);
