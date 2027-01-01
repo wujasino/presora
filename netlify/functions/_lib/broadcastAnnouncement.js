@@ -77,4 +77,4 @@ async function broadcastAnnouncement(supabaseAdmin, { title, body, planScope, ex
   return { ok: true, sent: rows.length };
 }
 
-module.exports = { broadcastAnnouncement, PLAN_RAW_VALUES, MAX_TITLE_LEN, MAX_BODY_LEN };
+export { broadcastAnnouncement, PLAN_RAW_VALUES, MAX_TITLE_LEN, MAX_BODY_LEN };

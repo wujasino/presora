@@ -19,8 +19,8 @@
  * protect_plan_changes() (migration 20240134), which only accepts a
  * service-role write — this function's supabaseAdmin client satisfies that.
  */
-const { createClient } = require('@supabase/supabase-js');
-const ws = require('ws');
+import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -66,7 +66,7 @@ const shouldRateLimit = (key) => {
   return entry.count > MAX_REQUESTS_PER_WINDOW;
 };
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const headers = corsHeaders(event.headers.origin || '');
 
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers };

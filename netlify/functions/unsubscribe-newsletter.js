@@ -6,9 +6,9 @@
  * this is opened directly in a browser from an email client, not called by
  * the app.
  */
-const { createClient } = require('@supabase/supabase-js');
-const crypto = require('crypto');
-const ws = require('ws');
+import { createClient } from '@supabase/supabase-js';
+import crypto from 'crypto';
+import ws from 'ws';
 
 if (!globalThis.WebSocket) {
   globalThis.WebSocket = ws;
@@ -43,7 +43,7 @@ const page = (title, body) => ({
 </table></td></tr></table></body></html>`,
 });
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   if (!['GET', 'POST'].includes(event.httpMethod)) {
     return { statusCode: 405, headers: { Allow: 'GET, POST' }, body: 'Method not allowed' };
   }

@@ -14,8 +14,8 @@
  * any non-service-role write to these columns regardless, so this is
  * defense in depth, not the only guard.
  */
-const { createClient } = require('@supabase/supabase-js');
-const ws = require('ws');
+import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -61,7 +61,7 @@ const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,253}\.[a-zA-Z]{2,}$/;
 // matches the NUMERIC(10,2) column, and rules out negative-price nonsense.
 const isValidPrice = (v) => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 999999.99);
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const headers = corsHeaders(event.headers.origin || '');
 
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers };
