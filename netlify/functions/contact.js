@@ -10,8 +10,8 @@ import { appendRow } from './_lib/googleSheets.js';
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
 const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_KEY
+  process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
 const ALLOWED_ORIGINS = new Set(['https://presora.app', 'https://www.presora.app']);
