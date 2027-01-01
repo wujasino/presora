@@ -16,7 +16,7 @@
  */
 
 const NETLIFY_ORIGIN = 'https://presora-app.netlify.app';
-const SUPABASE_AUTH_CALLBACK = 'https://wxwdymchrmhxeiccnzg.supabase.co/auth/v1/callback';
+const SUPABASE_AUTH_CALLBACK = 'https://wxwdymchrmhxeiccznzg.supabase.co/auth/v1/callback';
 
 // Known crawlers that must be able to read public marketing pages even when
 // Cloudflare's edge bot management would otherwise challenge them. This is a
@@ -39,16 +39,6 @@ function proxy(request, targetUrl) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
-    // www → apex redirect. Netlify's own "primary domain" setting used to
-    // do this; that config lived on Netlify's side, not in this repo, and
-    // stopped applying once the DNS records moved to Cloudflare Custom
-    // Domains, so it has to be replicated here now that both hostnames
-    // point at this Worker independently.
-    if (url.hostname === 'www.presora.app') {
-      url.hostname = 'presora.app';
-      return Response.redirect(url.toString(), 301);
-    }
 
     // Anonymous landing-page section tracking → Workers Analytics Engine.
     if (url.pathname === '/api/track' && request.method === 'POST') {
@@ -86,6 +76,20 @@ export default {
     }
     if (url.pathname === '/api/v1/analyses') {
       return proxy(request, NETLIFY_ORIGIN + '/.netlify/functions/api-analyses' + url.search);
+    }
+
+    // www → apex redirect. Netlify's own "primary domain" setting used to
+    // do this; that config lived on Netlify's side, not in this repo, and
+    // stopped applying once the DNS records moved to Cloudflare Custom
+    // Domains, so it has to be replicated here now that both hostnames
+    // point at this Worker independently.
+    //
+    // This must stay below the API routes: static pages are served on www
+    // without reaching this Worker, and their same-origin requests would be
+    // blocked by the CSP (connect-src 'self') if redirected to the apex.
+    if (url.hostname === 'www.presora.app') {
+      url.hostname = 'presora.app';
+      return Response.redirect(url.toString(), 301);
     }
 
     const response = await env.ASSETS.fetch(request);
