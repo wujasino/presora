@@ -28,6 +28,14 @@ describe('monthly analysis allowance', () => {
     }, now)).toEqual({ limit: 50, used: 49, allowed: true });
   });
 
+  it('gives the business alias the same limit as growth', () => {
+    expect(getAnalysisLimit({
+      plan: 'business',
+      analyses_this_month: 49,
+      analyses_reset_at: '2026-10-01T00:00:00.000Z',
+    }, now)).toEqual({ limit: 50, used: 49, allowed: true });
+  });
+
   it('fails closed to the free allowance for an unknown plan', () => {
     expect(getAnalysisLimit({
       plan: 'unexpected',

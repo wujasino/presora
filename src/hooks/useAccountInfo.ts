@@ -13,6 +13,7 @@ export const PLAN_LIMITS: Record<string, number> = {
   Starter: 5,
   Solo: 15,
   Growth: 50,
+  Business: 50, // alias of 'Growth' (see PLAN_ALIASES in shared/planEntitlements.js)
   Enterprise: 999999,
   Agency: 999999, // some accounts have this stored instead of 'Enterprise' (same tier, matches the Pricing page's "Agency" tier)
 };
