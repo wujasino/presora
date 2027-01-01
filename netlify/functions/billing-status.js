@@ -12,16 +12,16 @@
  * mentioned in the report itself. It reports partial-month revenue by
  * design; it is not meant to be a final, complete-month total.
  */
-const { createClient } = require('@supabase/supabase-js');
-const ws = require('ws');
-const Stripe = require('stripe');
+import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
+import Stripe from 'stripe';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const headers = { 'Content-Type': 'application/json' };
   const isCron = event.headers?.['x-netlify-event'] === 'schedule';
   const authHeader = event.headers?.authorization || event.headers?.Authorization;

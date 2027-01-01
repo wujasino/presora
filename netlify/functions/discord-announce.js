@@ -12,10 +12,10 @@
  * scripts/register-discord-command.mjs — this file only *handles* the
  * command once Discord has been told it exists.
  */
-const nacl = require('tweetnacl');
-const { createClient } = require('@supabase/supabase-js');
-const ws = require('ws');
-const { broadcastAnnouncement } = require('./_lib/broadcastAnnouncement');
+import nacl from 'tweetnacl';
+import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
+import { broadcastAnnouncement } from './_lib/broadcastAnnouncement.js';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -71,7 +71,7 @@ const ephemeral = (content) => ({
   body: JSON.stringify({ type: 4, data: { content, flags: 64 } }),
 });
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method not allowed' };
   }

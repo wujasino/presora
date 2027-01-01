@@ -15,8 +15,8 @@
  * `credits` is real money (stripe-webhook.js tops it up from paid payment
  * links) so the change is written to the log with who did it.
  */
-const { createClient } = require('@supabase/supabase-js');
-const ws = require('ws');
+import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -72,7 +72,7 @@ const shouldRateLimit = (key) => {
 
 const SNAPSHOT_COLUMNS = 'id, email, plan, credits, analyses_this_month, analyses_reset_at, is_admin, subscription_status';
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const headers = corsHeaders(event.headers.origin || '');
 
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers };

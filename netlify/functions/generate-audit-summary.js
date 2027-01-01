@@ -9,8 +9,8 @@
  * and cached on analyses.audit_summary; re-opening the report is a plain
  * read, no repeat LLM call.
  */
-const { createClient } = require('@supabase/supabase-js');
-const ws = require('ws');
+import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -147,7 +147,7 @@ const callClaude = async (prompt) => {
   return JSON.parse(jsonMatch[0]);
 };
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const headers = corsHeaders(event.headers.origin || '');
 
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers };

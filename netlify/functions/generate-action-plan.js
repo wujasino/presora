@@ -19,8 +19,8 @@
  * dimension scores only, and explicitly forbids inventing a specific
  * competitor, publication, or page that isn't actually named in the data.
  */
-const { createClient } = require('@supabase/supabase-js');
-const ws = require('ws');
+import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -193,7 +193,7 @@ const callClaude = async (prompt) => {
   return parsed;
 };
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const headers = corsHeaders(event.headers.origin || '');
 
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers };
