@@ -6,6 +6,7 @@
 import { createClient } from '@supabase/supabase-js';
 import ws from 'ws';
 import { appendRow } from './_lib/googleSheets.js';
+import { contactNotificationEmail } from './_lib/emails.js';
 
 if (!globalThis.WebSocket) globalThis.WebSocket = ws;
 
@@ -126,7 +127,7 @@ export const handler = async (event) => {
   // Optional: Resend email notification
   if (process.env.RESEND_API_KEY) {
     try {
-      await fetch('https://api.resend.com/emails', {
+      const resendRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
@@ -135,12 +136,14 @@ export const handler = async (event) => {
         body: JSON.stringify({
           from: 'Presora <noreply@presora.app>',
           to: ['contact.presora@gmail.com'],
-          subject: `[Contact] ${payload.subject}`,
-          text: `From: ${payload.name} <${payload.email}>\n\n${payload.message}`,
+          reply_to: payload.email,
+          ...contactNotificationEmail(payload),
         }),
       });
-    } catch {
-      // Non-fatal
+      // Non-fatal: the message is already saved. Log it, or nobody notices.
+      if (!resendRes.ok) console.error('Contact email rejected: HTTP', resendRes.status, await resendRes.text());
+    } catch (err) {
+      console.error('Contact email failed:', err.message);
     }
   }
 
