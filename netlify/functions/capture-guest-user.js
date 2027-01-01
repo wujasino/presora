@@ -80,7 +80,7 @@ const buildWelcomeEmail = (unsubscribeUrl) => `<!DOCTYPE html>
         <h1 style="margin:0 0 12px;font-size:22px;">Dziękujemy za dołączenie do Presora</h1>
         <p style="margin:0 0 24px;font-size:15px;color:#CBD5E1;">Twoje konto gościa zostało zapisane. Wkrótce otrzymasz pełny raport na podany adres e-mail.</p>
         <p style="margin:0;font-size:13px;color:#94A3B8;">
-          Nie chcesz otrzymywać wiadomości? <a href="{{{UNSUBSCRIBE_URL}}}" style="color:#60A5FA;text-decoration:underline;">Wypisz się w jednym kliknięciu</a>.
+          Nie chcesz otrzymywać wiadomości? <a href="${unsubscribeUrl}" style="color:#60A5FA;text-decoration:underline;">Wypisz się w jednym kliknięciu</a>.
         </p>
       </td></tr>
     </table>
@@ -151,7 +151,7 @@ export const handler = async (event) => {
   // Welcome email — best-effort, signup already succeeded either way.
   if (process.env.RESEND_API_KEY) {
     try {
-      const unsubscribeUrl = `${process.env.URL || 'https://www.presora.app'}/.netlify/functions/unsubscribe-newsletter?email=${encodeURIComponent(normalizedEmail)}&sig=${signUnsubscribe(normalizedEmail)}`;
+      const unsubscribeUrl = `${process.env.URL || 'https://www.presora.app'}/.netlify/functions/unsubscribe-guest-user?email=${encodeURIComponent(normalizedEmail)}&sig=${signUnsubscribe(normalizedEmail)}`;
       const resendRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
