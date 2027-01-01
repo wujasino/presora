@@ -111,7 +111,8 @@ export const handler = async (event) => {
   const { error: dbError } = await supabase.from('contact_messages').insert(payload);
   if (dbError) {
     console.error('Contact DB error:', dbError.message);
-    // Don't fail — still try email notification
+    // Still try the sheet and email below so a copy can reach us, but the
+    // sender gets an error at the end: Supabase is the record of truth.
   }
 
   // Optional: mirror to a Google Sheet (see _lib/googleSheets.js for setup).
@@ -141,6 +142,10 @@ export const handler = async (event) => {
     } catch {
       // Non-fatal
     }
+  }
+
+  if (dbError) {
+    return { statusCode: 500, headers, body: JSON.stringify({ error: 'Could not save your message. Please try again.' }) };
   }
 
   return { statusCode: 200, headers, body: JSON.stringify({ success: true }) };
