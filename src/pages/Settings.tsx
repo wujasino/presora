@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/lib/supabase';
+import { useLocale } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 
 type Tab = 'account' | 'notifications' | 'security' | 'privacy' | 'billing' | 'referral';
@@ -53,6 +54,7 @@ interface ReferralStatus {
 }
 
 export default function Settings() {
+  const { locale } = useLocale();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   // Settings edits auth user_metadata directly (avatar, display name), which
@@ -518,7 +520,7 @@ export default function Settings() {
       const res = await fetch('/.netlify/functions/send-reset-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, locale }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Error sending code.');

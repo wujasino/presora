@@ -18,10 +18,11 @@ vi.mock('@/lib/supabase', () => ({ supabase: {
 vi.mock('@/hooks/useTTS', () => ({
   loadVoicePrefs: () => ({ enabled: false }), saveVoicePrefs: vi.fn(), AVAILABLE_VOICES: [], fetchAvailableVoices: vi.fn(),
 }));
+import { LocaleProvider } from '@/lib/locale';
 import Settings from '@/pages/Settings';
 
 const submitWithdrawal = async () => {
-  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><Settings /></MemoryRouter></QueryClientProvider>);
+  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><LocaleProvider><Settings /></LocaleProvider></MemoryRouter></QueryClientProvider>);
   fireEvent.click(await screen.findByRole('button', { name: 'Submit declaration' }));
   fireEvent.change(screen.getByLabelText(/Name of service/), { target: { value: 'Solo' } });
   fireEvent.change(screen.getByLabelText(/Contract date/), { target: { value: '2026-12-30' } });

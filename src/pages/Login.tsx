@@ -90,7 +90,7 @@ const OtpInput = ({ value, onChange }: { value: string; onChange: (v: string) =>
 };
 
 const Login = () => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname || '/profile';
@@ -142,7 +142,7 @@ const Login = () => {
       const res = await fetch('/.netlify/functions/send-reset-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: resetEmail.trim(), recaptchaToken }),
+        body: JSON.stringify({ email: resetEmail.trim(), recaptchaToken, locale }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Error sending code.');

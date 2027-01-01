@@ -95,9 +95,9 @@ export const handler = async (event) => {
     return json(429, { error: 'Zbyt wiele prób. Spróbuj za 10 minut.' }, event);
   }
 
-  let email, recaptchaToken;
+  let email, recaptchaToken, locale;
   try {
-    ({ email, recaptchaToken } = JSON.parse(event.body ?? '{}'));
+    ({ email, recaptchaToken, locale } = JSON.parse(event.body ?? '{}'));
   } catch {
     return json(400, { error: 'Invalid JSON' }, event);
   }
@@ -147,8 +147,7 @@ export const handler = async (event) => {
     body: JSON.stringify({
       from: process.env.RESEND_FROM || 'noreply@presora.app',
       to: normalizedEmail,
-      subject: `${otp} — kod resetowania hasła Presora`,
-      html: resetCodeEmail(otp),
+      ...resetCodeEmail(otp, locale),
     }),
   });
 
