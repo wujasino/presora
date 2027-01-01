@@ -25,21 +25,15 @@ binding = "ASSETS"
 # worker/index.js's comment; that file's declarative SPA rule also tripped
 # an "infinite loop" lint error once external proxy rules were removed).
 not_found_handling = "single-page-application"
-# Pages go through the Worker first so www.presora.app can redirect to
-# presora.app. Static files skip it: they don't need the redirect, and every
-# Worker request counts towards the plan's limit. The Google verification file
-# must keep answering on www (html_handling also serves it without .html).
-run_worker_first = [
-  "/*",
-  "!/assets/*",
-  "!/social/*",
-  "!/*.png",
-  "!/*.ico",
-  "!/site.webmanifest",
-  "!/robots.txt",
-  "!/googleea017ce245caf0c9.html",
-  "!/googleea017ce245caf0c9",
-]
+# Opening one of these paths as a page (an unsubscribe link in an email, for
+# example) would otherwise get the SPA fallback instead of the Worker's proxy.
+run_worker_first = ["/.netlify/*", "/api/*", "/auth/callback"]
+# Don't add pages to that list: static files are free and unlimited,
+# while Worker requests have a daily limit on the free plan and pages would
+# fail once it is used up. www.presora.app pages are redirected to presora.app
+# by a Redirect Rule in the Cloudflare dashboard (presora.app > Rules), which
+# runs before the Worker. It must skip /.netlify/*, /api/*, /assets/*,
+# /auth/callback and the Google verification file.
 
 [[analytics_engine_datasets]]
 binding = "SECTION_VIEWS"
