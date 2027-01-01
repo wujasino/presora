@@ -6,7 +6,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const m = vi.hoisted(() => ({
   user: { id: 'user-1', email: 'test@example.com', name: 'Test' },
   fetch: vi.fn(),
-  token: vi.fn(),
 }));
 vi.mock('@/hooks/useAccountInfo', () => ({
   usePlan: () => ({ data: 'Solo' }), tierOf: () => 1, PLAN_LABELS: { Solo: 'Solo' },
@@ -14,15 +13,11 @@ vi.mock('@/hooks/useAccountInfo', () => ({
 }));
 vi.mock('@/lib/supabase', () => ({ supabase: {
   from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
-  auth: {
-    getSession: async () => ({ data: { session: { access_token: 'test-token' } } }),
-    getUser: async () => ({ data: { user: m.user } }),
-  },
+  auth: { getSession: async () => ({ data: { session: { access_token: 'test-token' } } }) },
 } }));
 vi.mock('@/hooks/useTTS', () => ({
   loadVoicePrefs: () => ({ enabled: false }), saveVoicePrefs: vi.fn(), AVAILABLE_VOICES: [], fetchAvailableVoices: vi.fn(),
 }));
-vi.mock('@/lib/recaptcha', () => ({ getRecaptchaToken: m.token }));
 import Settings from '@/pages/Settings';
 
 const submitWithdrawal = async () => {
@@ -32,33 +27,41 @@ const submitWithdrawal = async () => {
   fireEvent.change(screen.getByLabelText(/Contract date/), { target: { value: '2026-12-30' } });
   fireEvent.click(screen.getByRole('button', { name: 'Send withdrawal declaration' }));
 };
-const sentBody = () => {
-  const call = m.fetch.mock.calls.find(([url]) => url === '/.netlify/functions/contact');
-  return JSON.parse(call?.[1].body);
-};
+const respond = (ok: boolean, body: object) =>
+  m.fetch.mockImplementation(async (url: string) => url.includes('/withdrawal')
+    ? { ok, json: async () => body }
+    : { ok: true, json: async () => ({}) });
 
 describe('withdrawal declaration in Settings', () => {
   beforeEach(() => {
     localStorage.clear();
     window.history.replaceState({}, '', '/settings?tab=billing');
-    m.token.mockReset();
-    m.fetch.mockReset().mockResolvedValue({ ok: true, json: async () => ({ success: true }) });
+    m.fetch.mockReset();
     vi.stubGlobal('fetch', m.fetch);
   });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-  it('sends a reCAPTCHA token with the declaration', async () => {
-    m.token.mockResolvedValue('token-1');
+  it('sends the declaration with the session and confirms the emailed copy', async () => {
+    respond(true, { success: true, confirmationSent: true });
     await submitWithdrawal();
-    expect(await screen.findByText('Declaration sent')).toBeInTheDocument();
-    expect(m.token).toHaveBeenCalledWith('withdrawal');
-    expect(sentBody()).toMatchObject({ subject: 'Odstapienie od umowy', recaptchaToken: 'token-1' });
+    expect(await screen.findByText(/We emailed you a copy/)).toBeInTheDocument();
+    expect(m.fetch).toHaveBeenCalledWith('/.netlify/functions/withdrawal', expect.objectContaining({
+      headers: expect.objectContaining({ Authorization: 'Bearer test-token' }),
+      body: JSON.stringify({ service: 'Solo', contractDate: '2026-12-30' }),
+    }));
   });
 
-  it('still sends the declaration when reCAPTCHA is blocked', async () => {
-    m.token.mockRejectedValue(new Error('blocked'));
+  it('does not claim a copy was emailed when it was not', async () => {
+    respond(true, { success: true, confirmationSent: false });
     await submitWithdrawal();
-    expect(await screen.findByText('Declaration sent')).toBeInTheDocument();
-    expect(sentBody().recaptchaToken).toBeNull();
+    expect(await screen.findByText(/could not email you a copy/)).toBeInTheDocument();
+    expect(screen.queryByText(/We emailed you a copy/)).toBeNull();
+  });
+
+  it('shows the reason when the server rejects the declaration', async () => {
+    respond(false, { error: 'Could not save your declaration. Please try again.' });
+    await submitWithdrawal();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not save your declaration');
+    expect(screen.queryByText('Declaration sent')).toBeNull();
   });
 });
