@@ -1,6 +1,6 @@
 import seoConfigJson from '../../seo-config.json';
 
-const SITE_URL = 'https://www.presora.app';
+const SITE_URL = 'https://presora.app';
 
 interface SeoConfig {
   title: string;

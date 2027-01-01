@@ -25,6 +25,21 @@ binding = "ASSETS"
 # worker/index.js's comment; that file's declarative SPA rule also tripped
 # an "infinite loop" lint error once external proxy rules were removed).
 not_found_handling = "single-page-application"
+# Pages go through the Worker first so www.presora.app can redirect to
+# presora.app. Static files skip it: they don't need the redirect, and every
+# Worker request counts towards the plan's limit. The Google verification file
+# must keep answering on www (html_handling also serves it without .html).
+run_worker_first = [
+  "/*",
+  "!/assets/*",
+  "!/social/*",
+  "!/*.png",
+  "!/*.ico",
+  "!/site.webmanifest",
+  "!/robots.txt",
+  "!/googleea017ce245caf0c9.html",
+  "!/googleea017ce245caf0c9",
+]
 
 [[analytics_engine_datasets]]
 binding = "SECTION_VIEWS"

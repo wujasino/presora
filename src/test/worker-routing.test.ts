@@ -31,8 +31,19 @@ describe.each(['www.presora.app', 'presora.app'])('Worker on %s', (host) => {
   });
 });
 
-it('still redirects other www requests to the apex domain', async () => {
-  const response = await worker.fetch(new Request('https://www.presora.app/dashboard?a=1'), env);
-  expect(response.status).toBe(301);
-  expect(response.headers.get('location')).toBe('https://presora.app/dashboard?a=1');
+it.each(['/', '/pricing?utm_source=email', '/dashboard?a=1', '/auth/google/callback?code=1&state=2'])(
+  'redirects the www page %s to the apex domain',
+  async (path) => {
+    const response = await worker.fetch(new Request(`https://www.presora.app${path}`), env);
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe(`https://presora.app${path}`);
+  },
+);
+
+it('keeps the stricter security headers set on static files', async () => {
+  env.ASSETS.fetch.mockResolvedValueOnce(new Response('page', { headers: { 'X-Frame-Options': 'DENY' } }));
+  const response = await worker.fetch(new Request('https://presora.app/'), env);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('X-Frame-Options')).toBe('DENY');
+  expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
 });
